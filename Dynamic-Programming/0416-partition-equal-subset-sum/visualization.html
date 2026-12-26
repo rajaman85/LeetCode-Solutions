@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>416. Partition Equal Subset Sum — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.2);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.22);
+    --sky: #38bdf8;
+    --sky-soft: rgba(56, 189, 248, 0.2);
+    --red: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #17203d 0%, var(--bg) 55%);
+    color: var(--text); min-height: 100vh; padding: 24px 16px 48px;
+  }
+  .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 18px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; }
+  header .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; transition: 0.15s;
+  }
+  .preset-btn.active, .preset-btn:hover { color: var(--text); border-color: var(--indigo); background: var(--indigo-soft); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .stage-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+  .nums-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .num-chip {
+    min-width: 58px; padding: 10px 12px; border-radius: 10px; text-align: center;
+    background: var(--panel-2); border: 2px solid var(--border); font-weight: 700; font-size: 1.15rem; font-family: Consolas, monospace; transition: 0.2s;
+  }
+  .num-chip.done { opacity: 0.45; }
+  .num-chip.active { border-color: var(--indigo); background: var(--indigo-soft); transform: translateY(-3px); box-shadow: 0 6px 16px rgba(99,102,241,0.3); }
+  .dp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 9px; }
+  .dp-cell {
+    background: var(--panel-2); border: 2px solid var(--border); border-radius: 10px;
+    padding: 9px 4px; text-align: center; transition: all 0.22s;
+  }
+  .dp-cell .idx { font-size: 0.7rem; color: var(--muted); font-family: Consolas, monospace; }
+  .dp-cell .val { font-size: 0.95rem; font-weight: 700; margin-top: 3px; font-family: Consolas, monospace; color: #64748b; }
+  .dp-cell.is-true { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.12); }
+  .dp-cell.is-true .val { color: var(--green); }
+  .dp-cell.active { border-color: var(--indigo); background: var(--indigo-soft); transform: translateY(-3px); }
+  .dp-cell.dep { border-color: var(--amber); background: var(--amber-soft); }
+  .dp-cell.flipped { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 14px rgba(34,197,94,0.35); transform: translateY(-4px); }
+  .dp-cell.flipped .val { color: #86efac; }
+  .dp-cell.target-hit { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+  .odd-box {
+    padding: 24px; text-align: center; border-radius: 12px;
+    background: rgba(244, 63, 94, 0.12); border: 2px solid rgba(244, 63, 94, 0.5); color: #fecdd3; font-size: 1.05rem;
+  }
+  .bottom-grid { display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 16px; }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .var-box .name { font-size: 0.74rem; color: var(--muted); font-family: Consolas, monospace; }
+  .var-box .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; font-family: Consolas, monospace; }
+  .var-box.c-indigo .v { color: #a5b4fc; }
+  .var-box.c-amber .v { color: var(--amber); }
+  .var-box.c-sky .v { color: var(--sky); }
+  .var-box.c-green .v { color: var(--green); }
+  .explain {
+    background: var(--panel-2); border-left: 4px solid var(--indigo); border-radius: 10px;
+    padding: 14px 16px; line-height: 1.55; font-size: 0.94rem;
+  }
+  .explain strong { color: #c7d2fe; }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-ind { font-family: Consolas, monospace; font-size: 0.92rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .kbd { font-size: 0.75rem; color: var(--muted); }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; color: var(--text); font-family: Consolas, monospace; }
+  @media (max-width: 720px) { .bottom-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>416. Partition Equal Subset Sum <span class="badge">Medium</span></h1>
+      <div class="sub">1D 0/1 Knapsack DP (backward sweep): <code>dp[j] = dp[j] || dp[j - num]</code></div>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" id="pEx1">Example 1: [1,5,11,5]</button>
+      <button class="preset-btn" id="pEx2">Example 2: [1,2,3,5]</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="stage-label">Input Array: nums</div>
+    <div class="nums-row" id="numsRow"></div>
+
+    <div class="stage-label" id="dpLabel">Reachable Subset Sums dp[0..target] (sweep right → left)</div>
+    <div id="dpContainer"></div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:var(--indigo)"></i>Current index j</span>
+      <span><i class="dot" style="background:var(--amber)"></i>Lookback dp[j - num]</span>
+      <span><i class="dot" style="background:var(--green)"></i>Reachable (true) / Newly flipped</span>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="card">
+      <div class="stage-label">Live Variables</div>
+      <div class="vars">
+        <div class="var-box c-sky"><div class="name">sum / target</div><div class="v" id="vTarget">—</div></div>
+        <div class="var-box c-indigo"><div class="name">num (idx)</div><div class="v" id="vNum">—</div></div>
+        <div class="var-box c-amber"><div class="name">j (backward)</div><div class="v" id="vJ">—</div></div>
+        <div class="var-box c-green"><div class="name">dp[target]</div><div class="v" id="vAns">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stage-label">Step Explanation</div>
+      <div class="explain" id="explain"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btnReset">Reset</button>
+      <button class="ctrl" id="btnPrev">Prev</button>
+      <button class="ctrl primary" id="btnPlay">Play</button>
+      <button class="ctrl" id="btnNext">Next</button>
+    </div>
+    <div class="step-ind" id="stepInd">Step 1 / 1</div>
+    <div class="kbd">Shortcuts: <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const presets = {
+    ex1: [1, 5, 11, 5],
+    ex2: [1, 2, 3, 5]
+  };
+  let nums = presets.ex1;
+  let steps = [];
+  let idx = 0;
+  let timer = null;
+
+  function buildSteps(arr) {
+    const sum = arr.reduce((a, b) => a + b, 0);
+    if (sum % 2 !== 0) {
+      return [{
+        sum, target: null, odd: true, numIdx: -1, num: "—", j: "—", dep: -1, flipped: false, dp: [],
+        text: `<strong>Early exit!</strong> Total sum is <code>${arr.join(" + ")} = ${sum}</code>, which is <strong>odd</strong>. Two equal integer subsets cannot sum to an odd number — return <strong>false</strong> immediately.`
+      }];
+    }
+
+    const target = sum / 2;
+    const dp = new Array(target + 1).fill(false);
+    dp[0] = true;
+    const out = [{
+      sum, target, odd: false, numIdx: -1, num: "—", j: "—", dep: -1, flipped: false, dp: [...dp], done: false,
+      text: `<strong>Initialize:</strong> Total <code>sum = ${sum}</code> (even), so <code>target = ${target}</code>. Set <code>dp[0] = true</code> (empty subset) and all other sums to <code>false</code>.`
+    }];
+
+    for (let k = 0; k < arr.length; k++) {
+      const num = arr[k];
+      for (let j = target; j >= num; j--) {
+        const was = dp[j];
+        const from = dp[j - num];
+        const now = was || from;
+        const flipped = !was && now;
+        dp[j] = now;
+        out.push({
+          sum, target, odd: false, numIdx: k, num, j, dep: j - num, flipped, dp: [...dp], done: false,
+          text: flipped
+            ? `<strong>num = ${num}, j = ${j}:</strong> <code>dp[${j - num}]</code> is <strong>true</strong>, so adding <code>${num}</code> makes sum <code>${j}</code> reachable! Flip <code>dp[${j}] = true</code>.`
+            : was
+              ? `<strong>num = ${num}, j = ${j}:</strong> <code>dp[${j}]</code> was already <strong>true</strong> — stays true.`
+              : `<strong>num = ${num}, j = ${j}:</strong> Both <code>dp[${j}]</code> and <code>dp[${j - num}]</code> are <strong>false</strong> — stays false.`
+        });
+      }
+    }
+
+    out.push({
+      sum, target, odd: false, numIdx: arr.length, num: "—", j: "—", dep: -1, flipped: false, dp: [...dp], done: true,
+      text: `<strong>Done!</strong> Return <code>dp[${target}] = ${dp[target]}</code>. ${dp[target] ? `A subset summing to <strong>${target}</strong> exists, so the remaining elements also sum to <strong>${target}</strong>!` : `No subset can reach <strong>${target}</strong>.`}`
+    });
+
+    return out;
+  }
+
+  function render() {
+    const s = steps[idx];
+    const numsEl = document.getElementById("numsRow");
+    numsEl.innerHTML = "";
+    nums.forEach((v, i) => {
+      const el = document.createElement("div");
+      el.className = "num-chip";
+      if (!s.odd) {
+        if (i < s.numIdx) el.classList.add("done");
+        if (i === s.numIdx) el.classList.add("active");
+      }
+      el.textContent = v;
+      numsEl.appendChild(el);
+    });
+
+    const container = document.getElementById("dpContainer");
+    const label = document.getElementById("dpLabel");
+    if (s.odd) {
+      label.textContent = "Parity Check Failed";
+      container.innerHTML = `<div class="odd-box">Total sum = <strong>${s.sum}</strong> (odd) &rarr; cannot be split into two equal integers &rarr; return <strong>false</strong></div>`;
+    } else {
+      label.textContent = `Reachable Subset Sums dp[0..${s.target}] (backward sweep: j = ${s.target} → num)`;
+      const grid = document.createElement("div");
+      grid.className = "dp-grid";
+      s.dp.forEach((val, j) => {
+        const cell = document.createElement("div");
+        cell.className = "dp-cell";
+        if (val) cell.classList.add("is-true");
+        if (s.done && j === s.target && val) cell.classList.add("target-hit");
+        if (j === s.j) cell.classList.add(s.flipped ? "flipped" : "active");
+        if (j === s.dep) cell.classList.add("dep");
+        cell.innerHTML = `<div class="idx">dp[${j}]</div><div class="val">${val ? "T" : "F"}</div>`;
+        grid.appendChild(cell);
+      });
+      container.innerHTML = "";
+      container.appendChild(grid);
+    }
+
+    document.getElementById("vTarget").textContent = s.odd ? `${s.sum} (odd)` : `${s.sum} / ${s.target}`;
+    document.getElementById("vNum").textContent = s.num === "—" ? "—" : `${s.num} (i=${s.numIdx})`;
+    document.getElementById("vJ").textContent = s.j;
+    document.getElementById("vAns").textContent = s.odd ? "false" : String(s.dp[s.target]);
+    document.getElementById("explain").innerHTML = s.text;
+    document.getElementById("stepInd").textContent = `Step ${idx + 1} / ${steps.length}`;
+    document.getElementById("btnPrev").disabled = idx === 0;
+    document.getElementById("btnNext").disabled = idx === steps.length - 1;
+    document.getElementById("btnPlay").textContent = timer ? "Pause" : "Play";
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function loadPreset(key) {
+    stopPlay();
+    nums = presets[key];
+    steps = buildSteps(nums);
+    idx = 0;
+    document.getElementById("pEx1").classList.toggle("active", key === "ex1");
+    document.getElementById("pEx2").classList.toggle("active", key === "ex2");
+    render();
+  }
+
+  document.getElementById("btnReset").addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); if (idx > 0) idx--; render(); });
+  document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) idx++; render(); });
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    if (timer) { stopPlay(); render(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); render(); }
+    }, 650);
+    render();
+  });
+  document.getElementById("pEx1").addEventListener("click", () => loadPreset("ex1"));
+  document.getElementById("pEx2").addEventListener("click", () => loadPreset("ex2"));
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) idx++; render(); }
+    else if (e.key === "ArrowLeft") { stopPlay(); if (idx > 0) idx--; render(); }
+    else if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+  });
+
+  loadPreset("ex1");
+})();
+</script>
+</body>
+</html>

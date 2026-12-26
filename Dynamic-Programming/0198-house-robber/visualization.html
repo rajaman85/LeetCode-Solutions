@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>198. House Robber — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.18);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.2);
+    --sky: #38bdf8;
+    --sky-soft: rgba(56, 189, 248, 0.2);
+    --red: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #17203d 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+  .container { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 18px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  header .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .preset-btn {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; transition: 0.15s;
+  }
+  .preset-btn.active, .preset-btn:hover { color: var(--text); border-color: var(--indigo); background: var(--indigo-soft); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+  }
+  .stage-label {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; font-weight: 600;
+  }
+  .houses {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 14px; margin-bottom: 22px;
+  }
+  .house {
+    background: var(--panel-2); border: 2px solid var(--border); border-radius: 12px;
+    padding: 14px 10px; text-align: center; position: relative; transition: all 0.25s ease;
+  }
+  .house .roof {
+    width: 0; height: 0; border-left: 24px solid transparent; border-right: 24px solid transparent;
+    border-bottom: 16px solid #475569; margin: 0 auto 8px; transition: border-bottom-color 0.25s;
+  }
+  .house .idx { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .house .val { font-size: 1.45rem; font-weight: 700; }
+  .house .dp-val {
+    margin-top: 8px; font-size: 0.8rem; padding: 3px 8px; border-radius: 6px;
+    background: rgba(148, 163, 184, 0.12); color: var(--muted); display: inline-block;
+  }
+  .house .tag {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .house.active { border-color: var(--indigo); background: var(--indigo-soft); transform: translateY(-4px); box-shadow: 0 8px 20px rgba(99,102,241,0.28); }
+  .house.active .roof { border-bottom-color: var(--indigo); }
+  .house.active .tag { background: var(--indigo); color: white; }
+  .house.prev1 { border-color: var(--sky); background: var(--sky-soft); }
+  .house.prev1 .roof { border-bottom-color: var(--sky); }
+  .house.prev1 .tag { background: var(--sky); color: #0f172a; }
+  .house.prev2 { border-color: var(--amber); background: var(--amber-soft); }
+  .house.prev2 .roof { border-bottom-color: var(--amber); }
+  .house.prev2 .tag { background: var(--amber); color: #0f172a; }
+  .house.robbed { border-color: var(--green); box-shadow: 0 0 0 1px rgba(34,197,94,0.35); }
+  .house.robbed .dp-val { background: var(--green-soft); color: var(--green); font-weight: 600; }
+  .decision-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;
+  }
+  .opt-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    transition: all 0.2s;
+  }
+  .opt-box.win { border-color: var(--green); background: var(--green-soft); }
+  .opt-box .title { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .opt-box .expr { font-size: 1.05rem; font-weight: 700; margin-top: 4px; font-family: "SFMono-Regular", Consolas, monospace; }
+  .bottom-grid { display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 16px; }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+  .var-box .name { font-size: 0.75rem; color: var(--muted); font-family: Consolas, monospace; }
+  .var-box .v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; font-family: Consolas, monospace; }
+  .var-box.c-amber .v { color: var(--amber); }
+  .var-box.c-sky .v { color: var(--sky); }
+  .var-box.c-indigo .v { color: #a5b4fc; }
+  .var-box.c-green .v { color: var(--green); }
+  .explain {
+    background: var(--panel-2); border-left: 4px solid var(--indigo); border-radius: 10px;
+    padding: 14px 16px; line-height: 1.55; font-size: 0.95rem;
+  }
+  .explain strong { color: #c7d2fe; }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-ind { font-family: Consolas, monospace; font-size: 0.92rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .kbd { font-size: 0.75rem; color: var(--muted); }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; color: var(--text); font-family: Consolas, monospace; }
+  @media (max-width: 720px) {
+    .bottom-grid, .decision-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>198. House Robber <span class="badge">Medium</span></h1>
+      <div class="sub">Constant-space rolling DP: <code>curr = max(prev1, prev2 + money)</code></div>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" id="pEx2">Example 2: [2,7,9,3,1]</button>
+      <button class="preset-btn" id="pEx1">Example 1: [1,2,3,1]</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="stage-label">Street of Houses &amp; Rolling DP Window</div>
+    <div class="houses" id="houses"></div>
+    <div class="decision-grid">
+      <div class="opt-box" id="optSkip">
+        <div class="title">Option 1 — Skip current house</div>
+        <div class="expr" id="skipExpr">—</div>
+      </div>
+      <div class="opt-box" id="optRob">
+        <div class="title">Option 2 — Rob current house</div>
+        <div class="expr" id="robExpr">—</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--indigo)"></i>Current house (i)</span>
+      <span><i class="dot" style="background:var(--sky)"></i>prev1 (i - 1)</span>
+      <span><i class="dot" style="background:var(--amber)"></i>prev2 (i - 2)</span>
+      <span><i class="dot" style="background:var(--green)"></i>Optimal loot chosen</span>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="card">
+      <div class="stage-label">Live Variables</div>
+      <div class="vars">
+        <div class="var-box c-amber"><div class="name">prev2</div><div class="v" id="vPrev2">0</div></div>
+        <div class="var-box c-sky"><div class="name">prev1</div><div class="v" id="vPrev1">0</div></div>
+        <div class="var-box c-indigo"><div class="name">curr</div><div class="v" id="vCurr">—</div></div>
+        <div class="var-box c-green"><div class="name">money</div><div class="v" id="vMoney">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stage-label">Step Explanation</div>
+      <div class="explain" id="explain"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btnReset">Reset</button>
+      <button class="ctrl" id="btnPrev">Prev</button>
+      <button class="ctrl primary" id="btnPlay">Play</button>
+      <button class="ctrl" id="btnNext">Next</button>
+    </div>
+    <div class="step-ind" id="stepInd">Step 1 / 1</div>
+    <div class="kbd">Shortcuts: <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const presets = {
+    ex2: [2, 7, 9, 3, 1],
+    ex1: [1, 2, 3, 1]
+  };
+  let nums = presets.ex2;
+  let steps = [];
+  let idx = 0;
+  let timer = null;
+
+  function buildSteps(arr) {
+    const out = [];
+    const dpHistory = new Array(arr.length).fill(null);
+    let prev2 = 0, prev1 = 0;
+
+    out.push({
+      i: -1, money: "—", prev2: 0, prev1: 0, curr: "—",
+      skipVal: null, robVal: null, action: "init",
+      dpHistory: [...dpHistory], chosen: [],
+      text: `<strong>Initialize:</strong> Before looking at any house, both rolling states start at <code>prev2 = 0</code> and <code>prev1 = 0</code>. We will walk left to right across <code>[${arr.join(", ")}]</code>.`
+    });
+
+    for (let i = 0; i < arr.length; i++) {
+      const money = arr[i];
+      const skipVal = prev1;
+      const robVal = prev2 + money;
+      const curr = Math.max(skipVal, robVal);
+      const took = robVal >= skipVal;
+      dpHistory[i] = curr;
+
+      const text = took
+        ? `<strong>House ${i} (money = ${money}):</strong> Compare skipping (<code>prev1 = ${skipVal}</code>) vs. robbing (<code>prev2 + ${money} = ${prev2} + ${money} = ${robVal}</code>). Robbing wins (or ties), so <code>curr = ${curr}</code>. Then shift window: <code>prev2 = ${prev1}</code>, <code>prev1 = ${curr}</code>.`
+        : `<strong>House ${i} (money = ${money}):</strong> Compare skipping (<code>prev1 = ${skipVal}</code>) vs. robbing (<code>prev2 + ${money} = ${prev2} + ${money} = ${robVal}</code>). Skipping is strictly better, so <code>curr = ${curr}</code>. Then shift window: <code>prev2 = ${prev1}</code>, <code>prev1 = ${curr}</code>.`;
+
+      out.push({
+        i, money, prev2Before: prev2, prev1Before: prev1,
+        prev2: prev1, prev1: curr, curr,
+        skipVal, robVal, action: took ? "rob" : "skip",
+        dpHistory: [...dpHistory], chosen: [],
+        text
+      });
+
+      prev2 = prev1;
+      prev1 = curr;
+    }
+
+    // Backtrack optimal set for final highlight
+    const chosen = [];
+    let k = arr.length - 1;
+    while (k >= 0) {
+      const prev = k >= 1 ? dpHistory[k - 1] : 0;
+      const prevTwo = k >= 2 ? dpHistory[k - 2] : 0;
+      if (prevTwo + arr[k] >= prev) {
+        chosen.push(k);
+        k -= 2;
+      } else {
+        k -= 1;
+      }
+    }
+
+    out.push({
+      i: arr.length, money: "—", prev2, prev1, curr: prev1,
+      skipVal: null, robVal: null, action: "done",
+      dpHistory: [...dpHistory], chosen,
+      text: `<strong>Done!</strong> Return <code>prev1 = ${prev1}</code>. Optimal houses to rob: <code>{${chosen.slice().reverse().map(x => `idx ${x} (${arr[x]})`).join(", ")}}</code>, totaling <strong>${prev1}</strong>.`
+    });
+
+    return out;
+  }
+
+  function render() {
+    const s = steps[idx];
+    const housesEl = document.getElementById("houses");
+    housesEl.innerHTML = "";
+
+    nums.forEach((val, i) => {
+      const div = document.createElement("div");
+      div.className = "house";
+      let tag = "";
+
+      if (s.action === "done" && s.chosen.includes(i)) {
+        div.classList.add("robbed");
+        tag = "ROBBED";
+      } else if (i === s.i) {
+        div.classList.add("active");
+        tag = "curr (i)";
+      } else if (s.i >= 1 && i === s.i - 1 && s.action !== "done") {
+        div.classList.add("prev1");
+        tag = "prev1";
+      } else if (s.i >= 2 && i === s.i - 2 && s.action !== "done") {
+        div.classList.add("prev2");
+        tag = "prev2";
+      }
+
+      const dpTxt = s.dpHistory[i] !== null ? `dp[${i}] = ${s.dpHistory[i]}` : `dp[${i}] = ?`;
+      div.innerHTML = `${tag ? `<div class="tag">${tag}</div>` : ""}<div class="roof"></div><div class="idx">House ${i}</div><div class="val">$${val}</div><div class="dp-val">${dpTxt}</div>`;
+      housesEl.appendChild(div);
+    });
+
+    const optSkip = document.getElementById("optSkip");
+    const optRob = document.getElementById("optRob");
+    optSkip.classList.remove("win");
+    optRob.classList.remove("win");
+
+    if (s.skipVal !== null) {
+      document.getElementById("skipExpr").textContent = `prev1 = ${s.skipVal}`;
+      document.getElementById("robExpr").textContent = `${s.prev2Before} + ${s.money} = ${s.robVal}`;
+      if (s.action === "skip") optSkip.classList.add("win");
+      if (s.action === "rob") optRob.classList.add("win");
+    } else {
+      document.getElementById("skipExpr").textContent = s.action === "done" ? `Final Answer = ${s.prev1}` : "—";
+      document.getElementById("robExpr").textContent = s.action === "done" ? `O(n) time, O(1) space` : "—";
+    }
+
+    document.getElementById("vPrev2").textContent = s.prev2;
+    document.getElementById("vPrev1").textContent = s.prev1;
+    document.getElementById("vCurr").textContent = s.curr;
+    document.getElementById("vMoney").textContent = s.money;
+    document.getElementById("explain").innerHTML = s.text;
+    document.getElementById("stepInd").textContent = `Step ${idx + 1} / ${steps.length}`;
+    document.getElementById("btnPrev").disabled = idx === 0;
+    document.getElementById("btnNext").disabled = idx === steps.length - 1;
+    document.getElementById("btnPlay").textContent = timer ? "Pause" : "Play";
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function loadPreset(key) {
+    stopPlay();
+    nums = presets[key];
+    steps = buildSteps(nums);
+    idx = 0;
+    document.getElementById("pEx2").classList.toggle("active", key === "ex2");
+    document.getElementById("pEx1").classList.toggle("active", key === "ex1");
+    render();
+  }
+
+  document.getElementById("btnReset").addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); if (idx > 0) idx--; render(); });
+  document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) idx++; render(); });
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    if (timer) { stopPlay(); render(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); render(); }
+    }, 1100);
+    render();
+  });
+  document.getElementById("pEx2").addEventListener("click", () => loadPreset("ex2"));
+  document.getElementById("pEx1").addEventListener("click", () => loadPreset("ex1"));
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) idx++; render(); }
+    else if (e.key === "ArrowLeft") { stopPlay(); if (idx > 0) idx--; render(); }
+    else if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+  });
+
+  loadPreset("ex2");
+})();
+</script>
+</body>
+</html>

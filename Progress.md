@@ -20,9 +20,9 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B14 | Graphs (Part 2) & DP (Part 1) | 12/12 | 3/3 | Completed |
 | B15 | Dynamic-Programming (Part 2) | 11/11 | 2/2 | Completed |
 | B16 | Dynamic-Programming (Part 3) | 11/11 | 4/4 | Completed |
-| B17 | Dynamic-Programming (Part 4) | 8/11 | 1/1 | In Progress (8/11) |
+| B17 | Dynamic-Programming (Part 4) | 11/11 | 1/1 | Completed |
 
-**Overall:** `196 / 199` documented (`49` interactive visualizations, `197` Mermaid diagrams).
+**Overall:** `199 / 199` documented (`49` interactive visualizations, `200` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -270,6 +270,6 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `1879` [Minimum XOR Sum of Two Arrays](./Dynamic-Programming/1879-minimum-xor-sum-of-two-arrays/README.md) — Hard
 - [x] `2060` [Check if an Original String Exists Given Two Encoded Strings](./Dynamic-Programming/2060-check-if-an-original-string-exists-given-two-encoded-strings/README.md) — Hard
 - [x] `2088` [Count Fertile Pyramids in a Land](./Dynamic-Programming/2088-count-fertile-pyramids-in-a-land/README.md) — Hard
-- [ ] `2262` [Total Appeal of A String](./Dynamic-Programming/2262-total-appeal-of-a-string/README.md) — Hard
-- [ ] `3500` [Minimum Cost to Divide Array Into Subarrays](./Dynamic-Programming/3500-minimum-cost-to-divide-array-into-subarrays/README.md) — Hard
-- [ ] `3738` [Longest Non-Decreasing Subarray After Replacing at Most One Element](./Dynamic-Programming/3738-longest-non-decreasing-subarray-after-replacing-at-most-one-element/README.md) — Medium
+- [x] `2262` [Total Appeal of A String](./Dynamic-Programming/2262-total-appeal-of-a-string/README.md) — Hard
+- [x] `3500` [Minimum Cost to Divide Array Into Subarrays](./Dynamic-Programming/3500-minimum-cost-to-divide-array-into-subarrays/README.md) — Hard
+- [x] `3738` [Longest Non-Decreasing Subarray After Replacing at Most One Element](./Dynamic-Programming/3738-longest-non-decreasing-subarray-after-replacing-at-most-one-element/README.md) — Medium

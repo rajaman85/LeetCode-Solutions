@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>322. Coin Change — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.2);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.2);
+    --sky: #38bdf8;
+    --sky-soft: rgba(56, 189, 248, 0.2);
+    --red: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #17203d 0%, var(--bg) 55%);
+    color: var(--text); min-height: 100vh; padding: 24px 16px 48px;
+  }
+  .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 18px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; }
+  header .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; transition: 0.15s;
+  }
+  .preset-btn.active, .preset-btn:hover { color: var(--text); border-color: var(--indigo); background: var(--indigo-soft); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .stage-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+  .coins { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .coin {
+    width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1.05rem; background: var(--panel-2); border: 2px solid var(--border); transition: 0.2s;
+  }
+  .coin.active { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); transform: scale(1.1); }
+  .dp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; }
+  .dp-cell {
+    background: var(--panel-2); border: 2px solid var(--border); border-radius: 10px;
+    padding: 10px 6px; text-align: center; transition: all 0.22s; position: relative;
+  }
+  .dp-cell .idx { font-size: 0.72rem; color: var(--muted); font-family: Consolas, monospace; }
+  .dp-cell .val { font-size: 1.3rem; font-weight: 700; margin-top: 3px; font-family: Consolas, monospace; }
+  .dp-cell.inf .val { color: #64748b; font-size: 1rem; }
+  .dp-cell.active { border-color: var(--indigo); background: var(--indigo-soft); transform: translateY(-4px); box-shadow: 0 8px 18px rgba(99,102,241,0.28); }
+  .dp-cell.dep { border-color: var(--amber); background: var(--amber-soft); }
+  .dp-cell.updated { border-color: var(--green); background: var(--green-soft); }
+  .dp-cell.final-ok { border-color: var(--green); background: var(--green-soft); }
+  .dp-cell.final-bad { border-color: var(--red); background: rgba(244, 63, 94, 0.18); }
+  .bottom-grid { display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 16px; }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .var-box .name { font-size: 0.74rem; color: var(--muted); font-family: Consolas, monospace; }
+  .var-box .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; font-family: Consolas, monospace; }
+  .var-box.c-indigo .v { color: #a5b4fc; }
+  .var-box.c-amber .v { color: var(--amber); }
+  .var-box.c-sky .v { color: var(--sky); }
+  .var-box.c-green .v { color: var(--green); }
+  .explain {
+    background: var(--panel-2); border-left: 4px solid var(--indigo); border-radius: 10px;
+    padding: 14px 16px; line-height: 1.55; font-size: 0.94rem;
+  }
+  .explain strong { color: #c7d2fe; }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-ind { font-family: Consolas, monospace; font-size: 0.92rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .kbd { font-size: 0.75rem; color: var(--muted); }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; color: var(--text); font-family: Consolas, monospace; }
+  @media (max-width: 720px) { .bottom-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>322. Coin Change <span class="badge">Medium</span></h1>
+      <div class="sub">Bottom-up unbounded knapsack DP: <code>dp[i] = min(dp[i], dp[i - coin] + 1)</code></div>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" id="pEx1">Example 1: [1,2,5], amount=11</button>
+      <button class="preset-btn" id="pEx2">Example 2: [2], amount=3</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="stage-label">Available Coins (infinite supply)</div>
+    <div class="coins" id="coinsRow"></div>
+
+    <div class="stage-label">DP Table (minimum coins to make amount i)</div>
+    <div class="dp-grid" id="dpGrid"></div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:var(--indigo)"></i>Current amount (i)</span>
+      <span><i class="dot" style="background:var(--amber)"></i>Lookback dp[i - coin]</span>
+      <span><i class="dot" style="background:var(--green)"></i>Improved dp[i]</span>
+      <span><i class="dot" style="background:#64748b"></i>Sentinel (amount + 1)</span>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="card">
+      <div class="stage-label">Live Variables</div>
+      <div class="vars">
+        <div class="var-box c-indigo"><div class="name">amount i</div><div class="v" id="vI">—</div></div>
+        <div class="var-box c-amber"><div class="name">coin</div><div class="v" id="vCoin">—</div></div>
+        <div class="var-box c-sky"><div class="name">dp[i - coin] + 1</div><div class="v" id="vCand">—</div></div>
+        <div class="var-box c-green"><div class="name">dp[i]</div><div class="v" id="vDpI">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stage-label">Step Explanation</div>
+      <div class="explain" id="explain"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btnReset">Reset</button>
+      <button class="ctrl" id="btnPrev">Prev</button>
+      <button class="ctrl primary" id="btnPlay">Play</button>
+      <button class="ctrl" id="btnNext">Next</button>
+    </div>
+    <div class="step-ind" id="stepInd">Step 1 / 1</div>
+    <div class="kbd">Shortcuts: <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const presets = {
+    ex1: { coins: [1, 2, 5], amount: 11 },
+    ex2: { coins: [2], amount: 3 }
+  };
+  let config = presets.ex1;
+  let steps = [];
+  let idx = 0;
+  let timer = null;
+
+  function buildSteps({ coins, amount }) {
+    const inf = amount + 1;
+    const dp = new Array(amount + 1).fill(inf);
+    dp[0] = 0;
+    const out = [];
+
+    out.push({
+      i: 0, coin: null, dep: -1, cand: "—", updated: false, done: false, dp: [...dp],
+      text: `<strong>Initialize:</strong> Set <code>dp[0] = 0</code> (0 coins make amount 0) and fill <code>dp[1..${amount}]</code> with sentinel <code>${inf}</code> (<code>amount + 1</code>).`
+    });
+
+    for (let i = 1; i <= amount; i++) {
+      for (const coin of coins) {
+        if (coin <= i) {
+          const prevDp = dp[i];
+          const cand = dp[i - coin] + 1;
+          const improved = cand < dp[i];
+          if (improved) dp[i] = cand;
+          const showCand = dp[i - coin] >= inf ? `∞` : `${cand}`;
+          out.push({
+            i, coin, dep: i - coin, cand: showCand, updated: improved, done: false, dp: [...dp],
+            text: improved
+              ? `<strong>i = ${i}, coin = ${coin}:</strong> Check <code>dp[${i} - ${coin}] + 1 = dp[${i - coin}] + 1 = ${dp[i - coin]} + 1 = ${cand}</code>. Since <code>${cand} &lt; ${prevDp >= inf ? "∞" : prevDp}</code>, update <code>dp[${i}] = ${cand}</code>!`
+              : `<strong>i = ${i}, coin = ${coin}:</strong> Check <code>dp[${i - coin}] + 1 = ${showCand}</code>. Not better than current <code>dp[${i}] = ${dp[i] >= inf ? "∞" : dp[i]}</code>, keep it.`
+          });
+        }
+      }
+    }
+
+    const ans = dp[amount] > amount ? -1 : dp[amount];
+    out.push({
+      i: amount, coin: null, dep: -1, cand: "—", updated: false, done: true, dp: [...dp],
+      text: ans === -1
+        ? `<strong>Done!</strong> <code>dp[${amount}] = ${dp[amount]} &gt; ${amount}</code> (still sentinel), so amount <code>${amount}</code> is unreachable. Return <strong>-1</strong>.`
+        : `<strong>Done!</strong> <code>dp[${amount}] = ${ans} &lt;= ${amount}</code>. Minimum coins needed to make <code>${amount}</code> is <strong>${ans}</strong>!`
+    });
+
+    return out;
+  }
+
+  function render() {
+    const s = steps[idx];
+    const inf = config.amount + 1;
+
+    const coinsEl = document.getElementById("coinsRow");
+    coinsEl.innerHTML = "";
+    config.coins.forEach((c) => {
+      const el = document.createElement("div");
+      el.className = "coin" + (c === s.coin ? " active" : "");
+      el.textContent = c;
+      coinsEl.appendChild(el);
+    });
+
+    const gridEl = document.getElementById("dpGrid");
+    gridEl.innerHTML = "";
+    s.dp.forEach((v, i) => {
+      const cell = document.createElement("div");
+      cell.className = "dp-cell";
+      const isInf = v >= inf;
+      if (isInf) cell.classList.add("inf");
+      if (s.done && i === config.amount) {
+        cell.classList.add(v > config.amount ? "final-bad" : "final-ok");
+      } else {
+        if (i === s.i) cell.classList.add(s.updated ? "updated" : "active");
+        if (i === s.dep) cell.classList.add("dep");
+      }
+      cell.innerHTML = `<div class="idx">dp[${i}]</div><div class="val">${isInf ? `∞ (${v})` : v}</div>`;
+      gridEl.appendChild(cell);
+    });
+
+    document.getElementById("vI").textContent = s.i;
+    document.getElementById("vCoin").textContent = s.coin ?? "—";
+    document.getElementById("vCand").textContent = s.cand;
+    const curVal = s.dp[s.i];
+    document.getElementById("vDpI").textContent = curVal >= inf ? `∞ (${curVal})` : curVal;
+    document.getElementById("explain").innerHTML = s.text;
+    document.getElementById("stepInd").textContent = `Step ${idx + 1} / ${steps.length}`;
+    document.getElementById("btnPrev").disabled = idx === 0;
+    document.getElementById("btnNext").disabled = idx === steps.length - 1;
+    document.getElementById("btnPlay").textContent = timer ? "Pause" : "Play";
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function loadPreset(key) {
+    stopPlay();
+    config = presets[key];
+    steps = buildSteps(config);
+    idx = 0;
+    document.getElementById("pEx1").classList.toggle("active", key === "ex1");
+    document.getElementById("pEx2").classList.toggle("active", key === "ex2");
+    render();
+  }
+
+  document.getElementById("btnReset").addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); if (idx > 0) idx--; render(); });
+  document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) idx++; render(); });
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    if (timer) { stopPlay(); render(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); render(); }
+    }, 650);
+    render();
+  });
+  document.getElementById("pEx1").addEventListener("click", () => loadPreset("ex1"));
+  document.getElementById("pEx2").addEventListener("click", () => loadPreset("ex2"));
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) idx++; render(); }
+    else if (e.key === "ArrowLeft") { stopPlay(); if (idx > 0) idx--; render(); }
+    else if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+  });
+
+  loadPreset("ex1");
+})();
+</script>
+</body>
+</html>
