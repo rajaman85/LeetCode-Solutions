@@ -1,0 +1,36 @@
+/*
+ * Problem: 214. Shortest Palindrome
+ * Difficulty: Hard
+ * Primary Topic: Strings
+ * Approach: KMP prefix function (LPS) on s + "#" + reverse(s)
+ * Time Complexity: O(n)
+ * Space Complexity: O(n)
+ * Link: https://leetcode.com/problems/shortest-palindrome/
+ */
+
+class Solution {
+public:
+    string shortestPalindrome(string s) {
+        string rev = s;
+        reverse(rev.begin(), rev.end());
+
+        string temp = s + "#" + rev;
+        vector<int> lps(temp.size(), 0);
+
+        for (int i = 1; i < temp.size(); i++) {
+            int j = lps[i - 1];
+
+            while (j > 0 && temp[i] != temp[j])
+                j = lps[j - 1];
+
+            if (temp[i] == temp[j])
+                j++;
+
+            lps[i] = j;
+        }
+
+        int len = lps.back();
+
+        return rev.substr(0, s.size() - len) + s;
+    }
+};
