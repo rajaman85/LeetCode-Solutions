@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>48. Rotate Image — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-alt: #162032; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --indigo: #6366f1; --indigo-soft: rgba(99,102,241,0.22);
+    --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.24);
+    --emerald: #10b981; --emerald-soft: rgba(16,185,129,0.22);
+    --cyan: #06b6d4; --cyan-soft: rgba(6,182,212,0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at bottom right, #1e1b4b 0%, var(--bg) 52%);
+    color: var(--text); min-height: 100vh; padding: 24px 16px 40px;
+  }
+  .container { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px;
+  }
+  .title-wrap h1 { font-size: 1.35rem; font-weight: 700; }
+  .title-wrap p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45);
+  }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .presets span { font-size: 0.82rem; color: var(--muted); }
+  .preset-btn {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: monospace;
+  }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+
+  .stage {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .phase-pill {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px; background: var(--indigo-soft); color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,0.45);
+  }
+  .phase-pill.transpose { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+  .phase-pill.reverse { background: var(--cyan-soft); color: #67e8f9; border-color: rgba(6,182,212,0.45); }
+  .phase-pill.done { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+
+  .matrix { display: grid; gap: 10px; padding: 12px; background: #0f172a; border-radius: 14px; border: 1px solid var(--border); }
+  .cell {
+    position: relative; width: 76px; height: 76px; border-radius: 12px;
+    background: var(--panel-alt); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.45rem; font-weight: 700; transition: all 0.24s ease;
+  }
+  .cell.diag { border-color: #475569; background: rgba(148,163,184,0.1); }
+  .cell.swap-a { border-color: var(--amber); background: var(--amber-soft); color: #fef3c7; transform: scale(1.07); }
+  .cell.swap-b { border-color: var(--indigo); background: var(--indigo-soft); color: #e0e7ff; transform: scale(1.07); }
+  .cell.row-active { border-color: var(--cyan); background: var(--cyan-soft); color: #cffafe; }
+  .cell.done { border-color: var(--emerald); background: var(--emerald-soft); color: #d1fae5; }
+  .coord {
+    position: absolute; top: 5px; left: 7px; font-size: 0.65rem; font-family: monospace; color: var(--muted);
+  }
+  @media (max-width: 500px) { .cell { width: 60px; height: 60px; font-size: 1.15rem; } }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+  .var-name { font-size: 0.75rem; color: var(--muted); font-family: monospace; }
+  .var-val { font-size: 1.02rem; font-weight: 700; font-family: monospace; margin-top: 2px; }
+  .explain { font-size: 0.96rem; line-height: 1.55; color: #e2e8f0; }
+  .code-hint {
+    margin-top: 12px; font-family: monospace; font-size: 0.82rem; color: #a5b4fc;
+    background: var(--panel-alt); border-left: 3px solid var(--indigo); padding: 8px 12px; border-radius: 0 8px 8px 0;
+  }
+
+  .controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: #263349; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.88rem; font-weight: 600; color: var(--muted); font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>48. Rotate Image <span class="badge">Medium</span></h1>
+      <p>90° clockwise rotation in place = Transpose + Reverse each row</p>
+    </div>
+    <div class="presets" id="presets"><span>Official Examples:</span></div>
+  </header>
+
+  <section class="stage">
+    <div class="phase-pill" id="phasePill">ORIGINAL</div>
+    <div class="matrix" id="matrix"></div>
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:rgba(148,163,184,0.35)"></span>Diagonal (stays fixed during transpose)</div>
+      <div class="legend-item"><span class="dot" style="background:var(--amber)"></span>(i, j)</div>
+      <div class="legend-item"><span class="dot" style="background:var(--indigo)"></span>(j, i)</div>
+      <div class="legend-item"><span class="dot" style="background:var(--cyan)"></span>Reversed row</div>
+      <div class="legend-item"><span class="dot" style="background:var(--emerald)"></span>Rotated 90° CW</div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsBox"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+      <div class="code-hint" id="codeHint"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="resetBtn">Reset</button>
+      <button class="ctrl" id="prevBtn">Prev</button>
+      <button class="ctrl primary" id="playBtn">Play</button>
+      <button class="ctrl" id="nextBtn">Next</button>
+    </div>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = [
+    { label: "3×3 Example 1", mat: [[1,2,3],[4,5,6],[7,8,9]] },
+    { label: "4×4 Example 2", mat: [[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]] }
+  ];
+
+  const cloneMat = (m) => m.map(r => r.slice());
+
+  function buildSteps(initial) {
+    const m = cloneMat(initial);
+    const n = m.length;
+    const steps = [];
+    const snap = (phase, phaseClass, info, code, opts = {}) => {
+      steps.push({
+        mat: cloneMat(m), n,
+        i: opts.i ?? null,
+        j: opts.j ?? null,
+        pair: opts.pair || null,
+        activeRow: opts.activeRow ?? null,
+        done: !!opts.done,
+        phase, phaseClass, info, code
+      });
+    };
+
+    snap("ORIGINAL", "",
+      `Start with ${n}×${n} matrix. Step 1: transpose across the main diagonal (j starts at i + 1 so each pair swaps once).`,
+      "Phase 1: Transpose | Phase 2: Reverse rows", {});
+
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const a = m[i][j], b = m[j][i];
+        snap("TRANSPOSE", "transpose",
+          `Swap matrix[${i}][${j}] (${a}) with matrix[${j}][${i}] (${b}).`,
+          `swap(matrix[${i}][${j}], matrix[${j}][${i}]);`,
+          { i, j, pair: [[i, j], [j, i]] });
+        m[i][j] = b; m[j][i] = a;
+        snap("TRANSPOSE", "transpose",
+          `Swapped! (${i},${j}) is now ${b} and (${j},${i}) is now ${a}.`,
+          `// (${i},${j})=${b}, (${j},${i})=${a}`,
+          { i, j, pair: [[i, j], [j, i]] });
+      }
+    }
+
+    snap("TRANSPOSED", "transpose",
+      `Transpose complete! Rows have become columns. Now reverse each row left-to-right to finish the 90° clockwise rotation.`,
+      "for (int i = 0; i < n; i++) reverse(matrix[i].begin(), matrix[i].end());", {});
+
+    for (let i = 0; i < n; i++) {
+      const before = m[i].slice();
+      m[i].reverse();
+      snap("REVERSE ROW", "reverse",
+        `Reverse row ${i}: [${before.join(", ")}] → [${m[i].join(", ")}].`,
+        `reverse(matrix[${i}].begin(), matrix[${i}].end());`,
+        { i, activeRow: i });
+    }
+
+    snap("DONE", "done",
+      `Matrix rotated 90° clockwise in place! Every original cell (i, j) moved to (j, ${n - 1} - i).`,
+      "Time: O(n^2) | Space: O(1) in-place", { done: true });
+    return steps;
+  }
+
+  let steps = buildSteps(PRESETS[0].mat);
+  let idx = 0;
+  let timer = null;
+
+  const presetsEl = document.getElementById("presets");
+  PRESETS.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (k === 0 ? " active" : "");
+    b.textContent = p.label;
+    b.onclick = () => {
+      stop();
+      document.querySelectorAll(".preset-btn").forEach((el, m) => el.classList.toggle("active", m === k));
+      steps = buildSteps(p.mat);
+      idx = 0;
+      render();
+    };
+    presetsEl.appendChild(b);
+  });
+
+  function render() {
+    const s = steps[idx];
+    const pill = document.getElementById("phasePill");
+    pill.textContent = s.phase;
+    pill.className = "phase-pill " + s.phaseClass;
+
+    const matEl = document.getElementById("matrix");
+    matEl.style.gridTemplateColumns = `repeat(${s.n}, auto)`;
+    matEl.innerHTML = "";
+    for (let r = 0; r < s.n; r++) {
+      for (let c = 0; c < s.n; c++) {
+        const cell = document.createElement("div");
+        let cls = "cell";
+        if (s.done) cls += " done";
+        else if (s.activeRow === r) cls += " row-active";
+        else if (s.pair && s.pair[0][0] === r && s.pair[0][1] === c) cls += " swap-a";
+        else if (s.pair && s.pair[1][0] === r && s.pair[1][1] === c) cls += " swap-b";
+        else if (r === c && s.phaseClass === "transpose") cls += " diag";
+        cell.className = cls;
+        cell.innerHTML = `<span class="coord">${r},${c}</span>${s.mat[r][c]}`;
+        matEl.appendChild(cell);
+      }
+    }
+
+    const vars = [
+      ["n", `${s.n} × ${s.n}`],
+      ["i", s.i === null ? "—" : s.i],
+      ["j", s.j === null ? "—" : s.j],
+      ["Phase", s.phase]
+    ];
+    document.getElementById("varsBox").innerHTML = vars.map(([name, val]) =>
+      `<div class="var-box"><div class="var-name">${name}</div><div class="var-val">${val}</div></div>`
+    ).join("");
+
+    document.getElementById("explainText").textContent = s.info;
+    document.getElementById("codeHint").textContent = s.code;
+    document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${steps.length}`;
+    document.getElementById("prevBtn").disabled = idx === 0;
+    document.getElementById("nextBtn").disabled = idx === steps.length - 1;
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("playBtn").textContent = "Play";
+  }
+
+  document.getElementById("resetBtn").onclick = () => { stop(); idx = 0; render(); };
+  document.getElementById("prevBtn").onclick = () => { stop(); if (idx > 0) { idx--; render(); } };
+  document.getElementById("nextBtn").onclick = () => { stop(); if (idx < steps.length - 1) { idx++; render(); } };
+  document.getElementById("playBtn").onclick = () => {
+    if (timer) { stop(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    document.getElementById("playBtn").textContent = "Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else stop();
+    }, 1050);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("nextBtn").click(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("prevBtn").click(); }
+    else if (e.code === "Space") { e.preventDefault(); document.getElementById("playBtn").click(); }
+  });
+
+  render();
+</script>
+</body>
+</html>

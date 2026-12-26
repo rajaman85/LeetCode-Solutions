@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>315. Count of Smaller Numbers After Self — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-alt: #162032; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --indigo: #6366f1; --indigo-soft: rgba(99,102,241,0.22);
+    --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.22);
+    --emerald: #10b981; --emerald-soft: rgba(16,185,129,0.22);
+    --rose: #f43f5e; --rose-soft: rgba(244,63,94,0.22);
+    --cyan: #06b6d4; --cyan-soft: rgba(6,182,212,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 52%);
+    color: var(--text); min-height: 100vh; padding: 22px 16px 40px;
+  }
+  .container { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 22px;
+  }
+  .title-wrap h1 { font-size: 1.3rem; font-weight: 700; }
+  .title-wrap p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244,63,94,0.45);
+  }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .presets span { font-size: 0.82rem; color: var(--muted); }
+  .preset-btn {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: monospace;
+  }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+
+  .stage {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 18px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .phase-pill {
+    font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px; background: var(--indigo-soft); color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,0.45);
+  }
+  .phase-pill.right-win { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+  .phase-pill.left-win { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+  .phase-pill.done { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+  .stack-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+  .chip {
+    background: var(--panel-alt); border: 1px solid var(--border); color: #cbd5e1;
+    padding: 3px 9px; border-radius: 7px; font-family: monospace; font-size: 0.76rem;
+  }
+  .chip.top { border-color: var(--indigo); color: #e0e7ff; background: var(--indigo-soft); font-weight: 700; }
+
+  .sub-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .sub-panels { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  }
+  .box-title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+  .tile-row { display: flex; flex-wrap: wrap; gap: 10px; min-height: 62px; align-items: center; }
+  .tile {
+    min-width: 64px; padding: 8px 10px; border-radius: 10px; background: #0f172a;
+    border: 2px solid var(--border); text-align: center; transition: all 0.22s ease;
+  }
+  .tile .big { font-size: 1.25rem; font-weight: 700; font-family: monospace; }
+  .tile .small { font-size: 0.68rem; color: var(--muted); font-family: monospace; margin-top: 2px; }
+  .tile.left-ptr { border-color: var(--indigo); background: var(--indigo-soft); }
+  .tile.right-ptr { border-color: var(--amber); background: var(--amber-soft); }
+  .tile.ans-hit { border-color: var(--emerald); background: var(--emerald-soft); transform: scale(1.08); }
+  .tile.in-range { border-color: #64748b; }
+  .tile.temp-item { border-color: var(--cyan); background: var(--cyan-soft); }
+
+  .merge-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 12px; }
+  @media (max-width: 760px) { .merge-grid { grid-template-columns: 1fr; } }
+  .muted-note { color: var(--muted); font-size: 0.84rem; font-style: italic; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+  .var-name { font-size: 0.74rem; color: var(--muted); font-family: monospace; }
+  .var-val { font-size: 1.02rem; font-weight: 700; font-family: monospace; margin-top: 2px; }
+  .explain { font-size: 0.95rem; line-height: 1.55; color: #e2e8f0; }
+  .code-hint {
+    margin-top: 12px; font-family: monospace; font-size: 0.82rem; color: #a5b4fc;
+    background: var(--panel-alt); border-left: 3px solid var(--indigo); padding: 8px 12px; border-radius: 0 8px 8px 0;
+  }
+
+  .controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: #263349; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.88rem; font-weight: 600; color: var(--muted); font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>315. Count of Smaller Numbers After Self <span class="badge">Hard</span></h1>
+      <p>Merge sort on index array idx[] counting right-half jumps into ans[]</p>
+    </div>
+    <div class="presets" id="presets"><span>Official Examples:</span></div>
+  </header>
+
+  <section class="stage">
+    <div class="top-row">
+      <div class="phase-pill" id="phasePill">START</div>
+      <div class="stack-chips" id="stackChips"></div>
+    </div>
+
+    <div class="sub-panels">
+      <div class="box">
+        <div class="box-title">Original nums[] (fixed) &amp; Current idx[] (sorted by value)</div>
+        <div class="tile-row" id="numsRow"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">Live ans[] (counts of smaller elements to the right)</div>
+        <div class="tile-row" id="ansRow"></div>
+      </div>
+    </div>
+
+    <div class="merge-grid">
+      <div class="box">
+        <div class="box-title">Left Half [l..mid] (pointer i)</div>
+        <div class="tile-row" id="leftRow"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">Right Half [mid+1..r] (pointer j)</div>
+        <div class="tile-row" id="rightRow"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">Merge Buffer temp[]</div>
+        <div class="tile-row" id="tempRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsBox"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+      <div class="code-hint" id="codeHint"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="resetBtn">Reset</button>
+      <button class="ctrl" id="prevBtn">Prev</button>
+      <button class="ctrl primary" id="playBtn">Play</button>
+      <button class="ctrl" id="nextBtn">Next</button>
+    </div>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = [
+    { label: "[5, 2, 6, 1]", arr: [5, 2, 6, 1] },
+    { label: "[-1, -1]", arr: [-1, -1] },
+    { label: "[-1]", arr: [-1] }
+  ];
+
+  function buildSteps(nums) {
+    const n = nums.length;
+    const ans = new Array(n).fill(0);
+    const idx = Array.from({ length: n }, (_, k) => k);
+    const stack = [];
+    const steps = [];
+
+    const snap = (phase, phaseClass, info, code, opts = {}) => {
+      steps.push({
+        nums: nums.slice(),
+        ans: ans.slice(),
+        idx: idx.slice(),
+        stack: stack.slice(),
+        l: opts.l ?? null, r: opts.r ?? null, mid: opts.mid ?? null,
+        i: opts.i ?? null, j: opts.j ?? null,
+        count: opts.count ?? 0,
+        temp: (opts.temp || []).slice(),
+        ansHit: opts.ansHit ?? null,
+        phase, phaseClass, info, code
+      });
+    };
+
+    snap("START", "",
+      `Initialize idx = [${idx.join(", ")}] and ans = [${ans.join(", ")}]. We sort idx[] by nums[idx[k]] so original indices are never lost.`,
+      "for (int i = 0; i < n; i++) idx[i] = i;", {});
+
+    function solve(l, r) {
+      stack.push(`[${l}..${r}]`);
+      if (l >= r) {
+        snap("BASE CASE", "",
+          `solve(${l}, ${r}) has size <= 1 (idx ${idx[l]}, value ${nums[idx[l]]}). Return immediately.`,
+          "if (l >= r) return;", { l, r });
+        stack.pop();
+        return;
+      }
+
+      const mid = l + Math.floor((r - l) / 2);
+      snap("SPLIT", "",
+        `solve(${l}, ${r}): split at mid = ${mid} into left [${l}..${mid}] and right [${mid + 1}..${r}].`,
+        `int mid = ${mid}; solve(${l}, ${mid}); solve(${mid + 1}, ${r});`,
+        { l, r, mid });
+
+      solve(l, mid);
+      solve(mid + 1, r);
+
+      const temp = [];
+      let i = l, j = mid + 1, count = 0;
+      snap("MERGE START", "",
+        `Merge sorted halves [${l}..${mid}] and [${mid + 1}..${r}] with count = 0 (tracks how many right-half items jumped ahead).`,
+        `int i = ${i}, j = ${j}, count = 0;`,
+        { l, r, mid, i, j, count, temp });
+
+      while (i <= mid && j <= r) {
+        if (nums[idx[j]] < nums[idx[i]]) {
+          const rIdx = idx[j];
+          temp.push(rIdx);
+          j++;
+          count++;
+          snap("RIGHT < LEFT (COUNT++)", "right-win",
+            `nums[idx[${j - 1}]] = ${nums[rIdx]} < nums[idx[${i}]] = ${nums[idx[i]]}. Right element jumps ahead -> push idx ${rIdx}, count becomes ${count}!`,
+            `temp.push_back(${rIdx}); count++; // count = ${count}`,
+            { l, r, mid, i, j, count, temp });
+        } else {
+          const lIdx = idx[i];
+          ans[lIdx] += count;
+          temp.push(lIdx);
+          i++;
+          snap("LEFT <= RIGHT (ADD COUNT)", "left-win",
+            `nums[idx[${i - 1}]] = ${nums[lIdx]} <= nums[idx[${j}]] = ${nums[idx[j]]}. Add count (${count}) to ans[${lIdx}] -> ${ans[lIdx]}!`,
+            `ans[${lIdx}] += ${count}; temp.push_back(${lIdx});`,
+            { l, r, mid, i, j, count, temp, ansHit: lIdx });
+        }
+      }
+
+      while (i <= mid) {
+        const lIdx = idx[i];
+        ans[lIdx] += count;
+        temp.push(lIdx);
+        i++;
+        snap("LEFTOVER LEFT (ADD COUNT)", "left-win",
+          `Right half finished! Add count (${count}) to remaining left element ans[${lIdx}] -> ${ans[lIdx]}.`,
+          `ans[${lIdx}] += ${count}; temp.push_back(${lIdx});`,
+          { l, r, mid, i, j, count, temp, ansHit: lIdx });
+      }
+
+      while (j <= r) {
+        const rIdx = idx[j];
+        temp.push(rIdx);
+        j++;
+        snap("LEFTOVER RIGHT", "",
+          `Left half finished! Append remaining right element idx ${rIdx} (value ${nums[rIdx]}) to temp.`,
+          `temp.push_back(${rIdx});`,
+          { l, r, mid, i, j, count, temp });
+      }
+
+      for (let k = l; k <= r; k++) idx[k] = temp[k - l];
+      snap("COPY BACK", "",
+        `Copy temp back into idx[${l}..${r}] -> [${idx.slice(l, r + 1).join(", ")}] (values [${idx.slice(l, r + 1).map(x => nums[x]).join(", ")}]).`,
+        `for (int k = ${l}; k <= ${r}; k++) idx[k] = temp[k - ${l}];`,
+        { l, r, mid, count, temp });
+
+      stack.pop();
+    }
+
+    solve(0, n - 1);
+    snap("DONE", "done",
+      `All merges complete! Final counts ans = [${ans.join(", ")}].`,
+      `return ans; // [${ans.join(", ")}]`, {});
+    return steps;
+  }
+
+  let steps = buildSteps(PRESETS[0].arr);
+  let cur = 0;
+  let timer = null;
+
+  const presetsEl = document.getElementById("presets");
+  PRESETS.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (k === 0 ? " active" : "");
+    b.textContent = p.label;
+    b.onclick = () => {
+      stop();
+      document.querySelectorAll(".preset-btn").forEach((el, m) => el.classList.toggle("active", m === k));
+      steps = buildSteps(p.arr);
+      cur = 0;
+      render();
+    };
+    presetsEl.appendChild(b);
+  });
+
+  function makeTile(big, small, cls = "") {
+    return `<div class="tile ${cls}"><div class="big">${big}</div><div class="small">${small}</div></div>`;
+  }
+
+  function render() {
+    const s = steps[cur];
+    const pill = document.getElementById("phasePill");
+    pill.textContent = s.phase;
+    pill.className = "phase-pill " + s.phaseClass;
+
+    const stackEl = document.getElementById("stackChips");
+    stackEl.innerHTML = s.stack.length
+      ? `<span>Call Stack:</span>` + s.stack.map((f, k) =>
+          `<span class="chip${k === s.stack.length - 1 ? " top" : ""}">solve${f}</span>`).join(" ")
+      : `<span>Call Stack:</span> <span class="chip">empty</span>`;
+
+    document.getElementById("numsRow").innerHTML = s.idx.map((origIdx, pos) => {
+      let cls = "";
+      if (s.l !== null && pos >= s.l && pos <= s.r) cls = "in-range";
+      return makeTile(s.nums[origIdx], `idx:${origIdx}`, cls);
+    }).join("");
+
+    document.getElementById("ansRow").innerHTML = s.ans.map((val, origIdx) =>
+      makeTile(val, `ans[${origIdx}]`, s.ansHit === origIdx ? "ans-hit" : "")
+    ).join("");
+
+    const leftEl = document.getElementById("leftRow");
+    const rightEl = document.getElementById("rightRow");
+    if (s.mid !== null) {
+      let lh = "";
+      for (let k = s.l; k <= s.mid; k++) {
+        lh += makeTile(s.nums[s.idx[k]], `idx:${s.idx[k]}`, s.i === k ? "left-ptr" : "");
+      }
+      leftEl.innerHTML = lh;
+      let rh = "";
+      for (let k = s.mid + 1; k <= s.r; k++) {
+        rh += makeTile(s.nums[s.idx[k]], `idx:${s.idx[k]}`, s.j === k ? "right-ptr" : "");
+      }
+      rightEl.innerHTML = rh;
+    } else {
+      leftEl.innerHTML = `<span class="muted-note">No active merge</span>`;
+      rightEl.innerHTML = `<span class="muted-note">No active merge</span>`;
+    }
+
+    document.getElementById("tempRow").innerHTML = s.temp.length
+      ? s.temp.map(origIdx => makeTile(s.nums[origIdx], `idx:${origIdx}`, "temp-item")).join("")
+      : `<span class="muted-note">empty</span>`;
+
+    const vars = [
+      ["range [l..r]", s.l !== null ? `[${s.l}..${s.r}]` : "—"],
+      ["mid", s.mid !== null ? s.mid : "—"],
+      ["i / j", s.i !== null ? `${s.i} / ${s.j}` : "—"],
+      ["count (right jumped)", s.count]
+    ];
+    document.getElementById("varsBox").innerHTML = vars.map(([name, val]) =>
+      `<div class="var-box"><div class="var-name">${name}</div><div class="var-val">${val}</div></div>`
+    ).join("");
+
+    document.getElementById("explainText").textContent = s.info;
+    document.getElementById("codeHint").textContent = s.code;
+    document.getElementById("stepInfo").textContent = `Step ${cur + 1} / ${steps.length}`;
+    document.getElementById("prevBtn").disabled = cur === 0;
+    document.getElementById("nextBtn").disabled = cur === steps.length - 1;
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("playBtn").textContent = "Play";
+  }
+
+  document.getElementById("resetBtn").onclick = () => { stop(); cur = 0; render(); };
+  document.getElementById("prevBtn").onclick = () => { stop(); if (cur > 0) { cur--; render(); } };
+  document.getElementById("nextBtn").onclick = () => { stop(); if (cur < steps.length - 1) { cur++; render(); } };
+  document.getElementById("playBtn").onclick = () => {
+    if (timer) { stop(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    document.getElementById("playBtn").textContent = "Pause";
+    timer = setInterval(() => {
+      if (cur < steps.length - 1) { cur++; render(); }
+      else stop();
+    }, 1300);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("nextBtn").click(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("prevBtn").click(); }
+    else if (e.code === "Space") { e.preventDefault(); document.getElementById("playBtn").click(); }
+  });
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>169. Majority Element — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-alt: #162032; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --indigo: #6366f1; --indigo-soft: rgba(99,102,241,0.22);
+    --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.22);
+    --emerald: #10b981; --emerald-soft: rgba(16,185,129,0.22);
+    --rose: #f43f5e; --rose-soft: rgba(244,63,94,0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top center, #1e1b4b 0%, var(--bg) 52%);
+    color: var(--text); min-height: 100vh; padding: 24px 16px 40px;
+  }
+  .container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px;
+  }
+  .title-wrap h1 { font-size: 1.35rem; font-weight: 700; }
+  .title-wrap p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45);
+  }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .presets span { font-size: 0.82rem; color: var(--muted); }
+  .preset-btn {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: monospace;
+  }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+
+  .stage {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 22px;
+  }
+  .phase-pill {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px; background: var(--indigo-soft); color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,0.45);
+  }
+  .phase-pill.match { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+  .phase-pill.cancel { background: var(--rose-soft); color: #fda4af; border-color: rgba(244,63,94,0.45); }
+  .phase-pill.reset { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+
+  .array-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 10px 4px 26px; }
+  .cell-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .cell {
+    width: 68px; height: 68px; border-radius: 13px; background: var(--panel-alt);
+    border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 700; transition: all 0.25s ease;
+  }
+  .cell.past { opacity: 0.5; }
+  .cell.match { border-color: var(--emerald); background: var(--emerald-soft); color: #d1fae5; transform: translateY(-6px); }
+  .cell.cancel { border-color: var(--rose); background: var(--rose-soft); color: #ffe4e6; transform: translateY(-6px); }
+  .cell.reset { border-color: var(--amber); background: var(--amber-soft); color: #fef3c7; transform: scale(1.08); }
+  .idx-label { font-size: 0.74rem; color: var(--muted); font-family: monospace; }
+  .ptr-x {
+    position: absolute; bottom: -22px; font-size: 0.72rem; font-weight: 700; font-family: monospace;
+    background: var(--indigo); color: #fff; padding: 2px 8px; border-radius: 6px;
+  }
+
+  .hud {
+    display: flex; flex-wrap: wrap; gap: 16px; width: 100%; max-width: 620px; justify-content: center;
+  }
+  .cand-card {
+    flex: 1; min-width: 180px; background: var(--panel-alt); border: 2px solid var(--indigo);
+    border-radius: 14px; padding: 14px 18px; text-align: center;
+  }
+  .cand-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .cand-val { font-size: 2.2rem; font-weight: 800; color: #a5b4fc; margin-top: 4px; font-family: monospace; }
+  .meter-card {
+    flex: 1.4; min-width: 240px; background: var(--panel-alt); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  }
+  .meter-top { display: flex; justify-content: space-between; font-size: 0.85rem; font-family: monospace; }
+  .meter-track { width: 100%; height: 18px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--emerald)); border-radius: 999px; transition: width 0.3s ease; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+  .var-name { font-size: 0.75rem; color: var(--muted); font-family: monospace; }
+  .var-val { font-size: 1.05rem; font-weight: 700; font-family: monospace; margin-top: 2px; }
+  .explain { font-size: 0.96rem; line-height: 1.55; color: #e2e8f0; }
+  .code-hint {
+    margin-top: 12px; font-family: monospace; font-size: 0.82rem; color: #a5b4fc;
+    background: var(--panel-alt); border-left: 3px solid var(--indigo); padding: 8px 12px; border-radius: 0 8px 8px 0;
+  }
+
+  .controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: #263349; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.88rem; font-weight: 600; color: var(--muted); font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>169. Majority Element <span class="badge">Easy</span></h1>
+      <p>Boyer–Moore Majority Vote: pairwise cancellation in O(n) time &amp; O(1) space</p>
+    </div>
+    <div class="presets" id="presets"><span>Official Examples:</span></div>
+  </header>
+
+  <section class="stage">
+    <div class="phase-pill" id="phasePill">START</div>
+    <div class="array-row" id="arrayRow"></div>
+    <div class="hud">
+      <div class="cand-card">
+        <div class="cand-label">Current Candidate</div>
+        <div class="cand-val" id="candVal">0</div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top">
+          <span>Net Lead (count)</span>
+          <span id="countText">0</span>
+        </div>
+        <div class="meter-track"><div class="meter-fill" id="meterFill" style="width:0%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsBox"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+      <div class="code-hint" id="codeHint"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="resetBtn">Reset</button>
+      <button class="ctrl" id="prevBtn">Prev</button>
+      <button class="ctrl primary" id="playBtn">Play</button>
+      <button class="ctrl" id="nextBtn">Next</button>
+    </div>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = [
+    { label: "[2, 2, 1, 1, 1, 2, 2]", arr: [2, 2, 1, 1, 1, 2, 2] },
+    { label: "[3, 2, 3]", arr: [3, 2, 3] }
+  ];
+
+  function buildSteps(nums) {
+    const steps = [];
+    let candidate = 0, count = 0;
+    const maxLead = Math.max(2, Math.ceil(nums.length / 2));
+
+    steps.push({
+      nums, maxLead, cur: -1, candidate, count, action: "",
+      phase: "INIT", phaseClass: "",
+      info: `Initialize candidate = 0, count = 0. Whenever count hits 0, all prior elements cancelled out evenly.`,
+      code: "int candidate = 0, count = 0;"
+    });
+
+    for (let k = 0; k < nums.length; k++) {
+      const x = nums[k];
+      let reset = false;
+      if (count === 0) {
+        candidate = x;
+        reset = true;
+      }
+      if (x === candidate) {
+        count++;
+        steps.push({
+          nums, maxLead, cur: k, candidate, count,
+          action: reset ? "reset" : "match",
+          phase: reset ? "NEW CANDIDATE (+1)" : "MATCH (+1)",
+          phaseClass: reset ? "reset" : "match",
+          info: reset
+            ? `count was 0, so adopt x = ${x} as the new candidate and set count = 1.`
+            : `x = ${x} matches candidate (${candidate})! Increment count to ${count}.`,
+          code: reset
+            ? `count == 0 -> candidate = ${x}; count++ -> ${count}`
+            : `x == candidate (${candidate}) -> count++ -> ${count}`
+        });
+      } else {
+        count--;
+        steps.push({
+          nums, maxLead, cur: k, candidate, count,
+          action: "cancel",
+          phase: "CANCEL (-1)",
+          phaseClass: "cancel",
+          info: `x = ${x} opposes candidate (${candidate})! Pair them off and cancel: count drops to ${count}.` +
+                (count === 0 ? " Lead is now 0 — next element will start a fresh candidate." : ""),
+          code: `x (${x}) != candidate (${candidate}) -> count-- -> ${count}`
+        });
+      }
+    }
+
+    steps.push({
+      nums, maxLead, cur: nums.length, candidate, count, action: "",
+      phase: "DONE", phaseClass: "match",
+      info: `Finished scanning! The surviving candidate is ${candidate}, guaranteed to be the majority element (> floor(${nums.length} / 2) = ${Math.floor(nums.length / 2)} occurrences).`,
+      code: `return candidate; // ${candidate}`
+    });
+    return steps;
+  }
+
+  let steps = buildSteps(PRESETS[0].arr);
+  let idx = 0;
+  let timer = null;
+
+  const presetsEl = document.getElementById("presets");
+  PRESETS.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (k === 0 ? " active" : "");
+    b.textContent = p.label;
+    b.onclick = () => {
+      stop();
+      document.querySelectorAll(".preset-btn").forEach((el, m) => el.classList.toggle("active", m === k));
+      steps = buildSteps(p.arr);
+      idx = 0;
+      render();
+    };
+    presetsEl.appendChild(b);
+  });
+
+  function render() {
+    const s = steps[idx];
+    const pill = document.getElementById("phasePill");
+    pill.textContent = s.phase;
+    pill.className = "phase-pill " + s.phaseClass;
+
+    const row = document.getElementById("arrayRow");
+    row.innerHTML = "";
+    s.nums.forEach((val, k) => {
+      const wrap = document.createElement("div");
+      wrap.className = "cell-wrap";
+      const cell = document.createElement("div");
+      let cls = "cell";
+      if (k === s.cur) cls += " " + s.action;
+      else if (k < s.cur) cls += " past";
+      cell.className = cls;
+      cell.textContent = val;
+      wrap.appendChild(cell);
+
+      const idl = document.createElement("div");
+      idl.className = "idx-label";
+      idl.textContent = `[${k}]`;
+      wrap.appendChild(idl);
+
+      if (k === s.cur) {
+        const px = document.createElement("div");
+        px.className = "ptr-x";
+        px.textContent = "x";
+        wrap.appendChild(px);
+      }
+      row.appendChild(wrap);
+    });
+
+    document.getElementById("candVal").textContent = s.candidate;
+    document.getElementById("countText").textContent = s.count;
+    document.getElementById("meterFill").style.width = `${Math.min(100, (s.count / s.maxLead) * 100)}%`;
+
+    const vars = [
+      ["index", s.cur >= 0 && s.cur < s.nums.length ? s.cur : "—"],
+      ["x", s.cur >= 0 && s.cur < s.nums.length ? s.nums[s.cur] : "—"],
+      ["candidate", s.candidate],
+      ["count", s.count]
+    ];
+    document.getElementById("varsBox").innerHTML = vars.map(([name, val]) =>
+      `<div class="var-box"><div class="var-name">${name}</div><div class="var-val">${val}</div></div>`
+    ).join("");
+
+    document.getElementById("explainText").textContent = s.info;
+    document.getElementById("codeHint").textContent = s.code;
+    document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${steps.length}`;
+    document.getElementById("prevBtn").disabled = idx === 0;
+    document.getElementById("nextBtn").disabled = idx === steps.length - 1;
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("playBtn").textContent = "Play";
+  }
+
+  document.getElementById("resetBtn").onclick = () => { stop(); idx = 0; render(); };
+  document.getElementById("prevBtn").onclick = () => { stop(); if (idx > 0) { idx--; render(); } };
+  document.getElementById("nextBtn").onclick = () => { stop(); if (idx < steps.length - 1) { idx++; render(); } };
+  document.getElementById("playBtn").onclick = () => {
+    if (timer) { stop(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    document.getElementById("playBtn").textContent = "Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else stop();
+    }, 1150);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("nextBtn").click(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("prevBtn").click(); }
+    else if (e.code === "Space") { e.preventDefault(); document.getElementById("playBtn").click(); }
+  });
+
+  render();
+</script>
+</body>
+</html>

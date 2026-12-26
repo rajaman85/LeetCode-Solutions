@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>41. First Missing Positive — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-alt: #162032; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --indigo: #6366f1; --indigo-soft: rgba(99,102,241,0.22);
+    --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.22);
+    --emerald: #10b981; --emerald-soft: rgba(16,185,129,0.22);
+    --rose: #f43f5e; --rose-soft: rgba(244,63,94,0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #1e1b4b 0%, var(--bg) 52%);
+    color: var(--text); min-height: 100vh; padding: 24px 16px 40px;
+  }
+  .container { max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px;
+  }
+  .title-wrap h1 { font-size: 1.35rem; font-weight: 700; }
+  .title-wrap p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244,63,94,0.45);
+  }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .presets span { font-size: 0.82rem; color: var(--muted); }
+  .preset-btn {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: monospace;
+  }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+
+  .stage {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .phase-pill {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px; background: var(--indigo-soft); color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,0.45);
+  }
+  .phase-pill.swap { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+  .phase-pill.scan { background: var(--indigo-soft); color: #c7d2fe; }
+  .phase-pill.done { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+  .phase-pill.miss { background: var(--rose-soft); color: #fda4af; border-color: rgba(244,63,94,0.45); }
+
+  .board { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 8px; }
+  .swap-svg { width: 100%; max-width: 620px; height: 48px; overflow: visible; }
+  .array-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 14px 10px 10px; }
+  .cell-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 82px; }
+  .cell {
+    width: 78px; height: 78px; border-radius: 14px; background: var(--panel-alt);
+    border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; font-weight: 700; transition: all 0.25s ease;
+  }
+  .cell.home { border-color: var(--emerald); background: var(--emerald-soft); color: #d1fae5; }
+  .cell.invalid { opacity: 0.65; border-style: dashed; }
+  .cell.active { border-color: var(--indigo); background: var(--indigo-soft); color: #e0e7ff; transform: translateY(-5px); }
+  .cell.swap { border-color: var(--amber); background: var(--amber-soft); color: #fef3c7; transform: scale(1.08); }
+  .cell.missing { border-color: var(--rose); background: var(--rose-soft); color: #ffe4e6; transform: scale(1.08); }
+  .home-tag {
+    font-size: 0.72rem; font-family: monospace; color: var(--muted);
+    background: #0f172a; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border);
+  }
+  .home-tag.match { color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+  .ptr-i {
+    position: absolute; bottom: -26px; font-size: 0.74rem; font-weight: 700; font-family: monospace;
+    background: var(--indigo); color: #fff; padding: 2px 8px; border-radius: 6px;
+  }
+  .answer-banner {
+    margin-top: 22px; font-size: 1.05rem; font-weight: 700; padding: 8px 18px; border-radius: 10px;
+    background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45);
+    display: none;
+  }
+  .answer-banner.show { display: block; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+  .var-name { font-size: 0.75rem; color: var(--muted); font-family: monospace; }
+  .var-val { font-size: 1.02rem; font-weight: 700; font-family: monospace; margin-top: 2px; }
+  .explain { font-size: 0.96rem; line-height: 1.55; color: #e2e8f0; }
+  .code-hint {
+    margin-top: 12px; font-family: monospace; font-size: 0.82rem; color: #a5b4fc;
+    background: var(--panel-alt); border-left: 3px solid var(--indigo); padding: 8px 12px; border-radius: 0 8px 8px 0;
+  }
+
+  .controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: #263349; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.88rem; font-weight: 600; color: var(--muted); font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>41. First Missing Positive <span class="badge">Hard</span></h1>
+      <p>In-place cyclic sort placing each value v in [1..n] at home index v - 1</p>
+    </div>
+    <div class="presets" id="presets"><span>Official Examples:</span></div>
+  </header>
+
+  <section class="stage">
+    <div class="phase-pill" id="phasePill">START</div>
+    <div class="board">
+      <svg class="swap-svg" id="swapSvg" viewBox="0 0 600 48"></svg>
+      <div class="array-row" id="arrayRow"></div>
+    </div>
+    <div class="answer-banner" id="answerBanner"></div>
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:var(--emerald)"></span>At home (nums[i] == i + 1)</div>
+      <div class="legend-item"><span class="dot" style="background:var(--amber)"></span>Swapping to home</div>
+      <div class="legend-item"><span class="dot" style="background:var(--indigo)"></span>Inspecting i</div>
+      <div class="legend-item"><span class="dot" style="background:var(--rose)"></span>First mismatch</div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsBox"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+      <div class="code-hint" id="codeHint"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="resetBtn">Reset</button>
+      <button class="ctrl" id="prevBtn">Prev</button>
+      <button class="ctrl primary" id="playBtn">Play</button>
+      <button class="ctrl" id="nextBtn">Next</button>
+    </div>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = [
+    { label: "[3, 4, -1, 1]", arr: [3, 4, -1, 1] },
+    { label: "[1, 2, 0]", arr: [1, 2, 0] },
+    { label: "[7, 8, 9, 11, 12]", arr: [7, 8, 9, 11, 12] }
+  ];
+
+  function buildSteps(initial) {
+    const nums = initial.slice();
+    const n = nums.length;
+    const steps = [];
+    const snap = (phase, phaseClass, info, code, opts = {}) => {
+      steps.push({
+        arr: nums.slice(), n,
+        i: opts.i ?? null,
+        target: opts.target ?? null,
+        swapPair: opts.swapPair || null,
+        missingIdx: opts.missingIdx ?? null,
+        answer: opts.answer ?? null,
+        phase, phaseClass, info, code
+      });
+    };
+
+    snap("START", "", `n = ${n}. The smallest missing positive MUST lie in [1, ${n + 1}]. Place each valid value v at index v - 1.`,
+      "for (int i = 0; i < n; i++) while (1 <= nums[i] <= n && ...)", {});
+
+    for (let i = 0; i < n; i++) {
+      while (nums[i] >= 1 && nums[i] <= n && nums[nums[i] - 1] !== nums[i]) {
+        const target = nums[i] - 1;
+        snap("CYCLIC SWAP", "swap",
+          `nums[${i}] = ${nums[i]} is in [1, ${n}] and home slot [${target}] currently holds ${nums[target]} (not ${nums[i]}). Swap them!`,
+          `swap(nums[${i}], nums[${target}]);`,
+          { i, target, swapPair: [i, target] });
+        [nums[i], nums[target]] = [nums[target], nums[i]];
+        snap("AFTER SWAP", "swap",
+          `${nums[target]} is now permanently seated at its home index [${target}]. Re-check the new value at index [${i}]: ${nums[i]}.`,
+          `nums[${target}] == ${target + 1} (settled)`,
+          { i, target });
+      }
+      const v = nums[i];
+      let reason = "";
+      if (v < 1 || v > n) reason = `${v} is outside [1, ${n}], so ignore it and advance i.`;
+      else reason = `${v} is already at its home index [${v - 1}], so advance i.`;
+      snap("PHASE 1: ADVANCE", "", reason, `i = ${i} settled -> i++`, { i });
+    }
+
+    for (let i = 0; i < n; i++) {
+      if (nums[i] !== i + 1) {
+        snap("PHASE 2: MISMATCH!", "miss",
+          `Scan index [${i}]: expected ${i + 1}, but found ${nums[i]}. Return ${i + 1}!`,
+          `if (nums[${i}] != ${i + 1}) return ${i + 1};`,
+          { i, missingIdx: i, answer: i + 1 });
+        return steps;
+      }
+      snap("PHASE 2: SCAN", "scan",
+        `Scan index [${i}]: nums[${i}] == ${i + 1} (matches!). Keep checking.`,
+        `if (nums[${i}] != ${i + 1}) // false`,
+        { i });
+    }
+
+    snap("DONE: ALL PRESENT", "done",
+      `Every slot 0..${n - 1} holds its exact home value 1..${n}. Therefore return n + 1 = ${n + 1}!`,
+      `return n + 1; // ${n + 1}`,
+      { answer: n + 1 });
+    return steps;
+  }
+
+  let steps = buildSteps(PRESETS[0].arr);
+  let idx = 0;
+  let timer = null;
+
+  const presetsEl = document.getElementById("presets");
+  PRESETS.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (k === 0 ? " active" : "");
+    b.textContent = p.label;
+    b.onclick = () => {
+      stop();
+      document.querySelectorAll(".preset-btn").forEach((el, m) => el.classList.toggle("active", m === k));
+      steps = buildSteps(p.arr);
+      idx = 0;
+      render();
+    };
+    presetsEl.appendChild(b);
+  });
+
+  function render() {
+    const s = steps[idx];
+    const pill = document.getElementById("phasePill");
+    pill.textContent = s.phase;
+    pill.className = "phase-pill " + s.phaseClass;
+
+    const svg = document.getElementById("swapSvg");
+    if (s.swapPair) {
+      const [a, b] = s.swapPair;
+      const stepW = 600 / s.n;
+      const x1 = stepW * a + stepW / 2;
+      const x2 = stepW * b + stepW / 2;
+      const mid = (x1 + x2) / 2;
+      svg.innerHTML = `
+        <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#f59e0b"/></marker></defs>
+        <path d="M ${x1} 44 Q ${mid} 4 ${x2} 42" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+        <text x="${mid}" y="14" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="monospace">swap(${a}, ${b})</text>`;
+    } else {
+      svg.innerHTML = "";
+    }
+
+    const row = document.getElementById("arrayRow");
+    row.innerHTML = "";
+    s.arr.forEach((val, k) => {
+      const wrap = document.createElement("div");
+      wrap.className = "cell-wrap";
+
+      const tag = document.createElement("div");
+      const atHome = val === k + 1;
+      tag.className = "home-tag" + (atHome ? " match" : "");
+      tag.textContent = `[${k}] wants ${k + 1}`;
+      wrap.appendChild(tag);
+
+      const cell = document.createElement("div");
+      let cls = "cell";
+      if (s.missingIdx === k) cls += " missing";
+      else if (s.swapPair && (s.swapPair[0] === k || s.swapPair[1] === k)) cls += " swap";
+      else if (s.i === k && !atHome) cls += " active";
+      else if (atHome) cls += " home";
+      if (val < 1 || val > s.n) cls += " invalid";
+      cell.className = cls;
+      cell.textContent = val;
+      wrap.appendChild(cell);
+
+      if (s.i === k) {
+        const pi = document.createElement("div");
+        pi.className = "ptr-i";
+        pi.textContent = `i = ${k}`;
+        wrap.appendChild(pi);
+      }
+      row.appendChild(wrap);
+    });
+
+    const banner = document.getElementById("answerBanner");
+    if (s.answer !== null) {
+      banner.textContent = `First Missing Positive = ${s.answer}`;
+      banner.classList.add("show");
+    } else {
+      banner.classList.remove("show");
+    }
+
+    const vars = [
+      ["n", s.n],
+      ["i", s.i === null ? "—" : s.i],
+      ["target (v - 1)", s.target === null ? "—" : s.target],
+      ["answer", s.answer === null ? "pending" : s.answer]
+    ];
+    document.getElementById("varsBox").innerHTML = vars.map(([name, val]) =>
+      `<div class="var-box"><div class="var-name">${name}</div><div class="var-val">${val}</div></div>`
+    ).join("");
+
+    document.getElementById("explainText").textContent = s.info;
+    document.getElementById("codeHint").textContent = s.code;
+    document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${steps.length}`;
+    document.getElementById("prevBtn").disabled = idx === 0;
+    document.getElementById("nextBtn").disabled = idx === steps.length - 1;
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("playBtn").textContent = "Play";
+  }
+
+  document.getElementById("resetBtn").onclick = () => { stop(); idx = 0; render(); };
+  document.getElementById("prevBtn").onclick = () => { stop(); if (idx > 0) { idx--; render(); } };
+  document.getElementById("nextBtn").onclick = () => { stop(); if (idx < steps.length - 1) { idx++; render(); } };
+  document.getElementById("playBtn").onclick = () => {
+    if (timer) { stop(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    document.getElementById("playBtn").textContent = "Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else stop();
+    }, 1300);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("nextBtn").click(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("prevBtn").click(); }
+    else if (e.code === "Space") { e.preventDefault(); document.getElementById("playBtn").click(); }
+  });
+
+  render();
+</script>
+</body>
+</html>

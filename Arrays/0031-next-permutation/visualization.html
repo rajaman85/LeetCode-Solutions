@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>31. Next Permutation — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #162032;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.22);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.22);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.2);
+    --cyan: #06b6d4;
+    --cyan-soft: rgba(6, 182, 212, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 50%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+  }
+  .container { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px;
+  }
+  .title-wrap h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  .title-wrap p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4);
+  }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .presets span { font-size: 0.82rem; color: var(--muted); margin-right: 4px; }
+  .preset-btn {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: monospace;
+    transition: all 0.18s ease;
+  }
+  .preset-btn:hover { border-color: var(--indigo); }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+
+  .stage {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 28px 20px 26px; display: flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+  .phase-pill {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px; background: var(--indigo-soft); color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,0.45);
+  }
+  .phase-pill.pivot { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+  .phase-pill.succ { background: var(--cyan-soft); color: #67e8f9; border-color: rgba(6,182,212,0.45); }
+  .phase-pill.swap { background: var(--rose-soft); color: #fda4af; border-color: rgba(244,63,94,0.45); }
+  .phase-pill.rev { background: var(--indigo-soft); color: #c7d2fe; border-color: rgba(99,102,241,0.45); }
+  .phase-pill.done { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+
+  .array-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 30px 10px 36px; position: relative;
+  }
+  .cell-wrap {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 78px;
+  }
+  .cell {
+    width: 76px; height: 76px; border-radius: 14px; background: var(--panel-alt);
+    border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 1.75rem; font-weight: 700; transition: all 0.25s ease;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  .cell.suffix { border-style: dashed; border-color: #818cf8; background: rgba(99,102,241,0.1); }
+  .cell.pivot { border-color: var(--amber); background: var(--amber-soft); color: #fef3c7; transform: translateY(-6px); }
+  .cell.compare { border-color: var(--cyan); background: var(--cyan-soft); color: #cffafe; transform: translateY(-4px); }
+  .cell.swap { border-color: var(--rose); background: var(--rose-soft); color: #ffe4e6; transform: scale(1.09); }
+  .cell.reversed { border-color: var(--indigo); background: var(--indigo-soft); color: #e0e7ff; transform: translateY(-4px); }
+  .cell.done { border-color: var(--emerald); background: var(--emerald-soft); color: #d1fae5; }
+  .idx-label { font-size: 0.78rem; color: var(--muted); font-family: monospace; }
+  .ptr-top {
+    position: absolute; top: -28px; font-size: 0.75rem; font-weight: 700; font-family: monospace;
+    padding: 2px 8px; border-radius: 6px; white-space: nowrap;
+  }
+  .ptr-i { background: var(--amber); color: #0f172a; }
+  .ptr-j { background: var(--cyan); color: #0f172a; }
+  .ptr-both { background: var(--rose); color: #fff; }
+  .ptr-rev { background: var(--indigo); color: #fff; }
+  .ptr-bottom {
+    position: absolute; bottom: -26px; font-size: 0.7rem; color: #a5b4fc; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+  }
+  .card h2 {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px;
+  }
+  .vars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+  }
+  .var-name { font-size: 0.75rem; color: var(--muted); font-family: monospace; }
+  .var-val { font-size: 1.05rem; font-weight: 700; font-family: monospace; margin-top: 2px; color: var(--text); }
+  .explain { font-size: 0.96rem; line-height: 1.55; color: #e2e8f0; }
+  .code-hint {
+    margin-top: 12px; font-family: monospace; font-size: 0.82rem; color: #a5b4fc;
+    background: var(--panel-alt); border-left: 3px solid var(--indigo); padding: 8px 12px; border-radius: 0 8px 8px 0;
+  }
+
+  .controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 15px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: #263349; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.88rem; font-weight: 600; color: var(--muted); font-family: monospace; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>31. Next Permutation <span class="badge">Medium</span></h1>
+      <p>Pivot scan, next greater successor, swap, and in-place suffix reverse</p>
+    </div>
+    <div class="presets" id="presets">
+      <span>Official Examples:</span>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div class="phase-pill" id="phasePill">START</div>
+    <div class="array-row" id="arrayRow"></div>
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:var(--amber)"></span>Pivot i</div>
+      <div class="legend-item"><span class="dot" style="background:var(--cyan)"></span>Successor scan j</div>
+      <div class="legend-item"><span class="dot" style="background:var(--rose)"></span>Swapping</div>
+      <div class="legend-item"><span class="dot" style="border:1.5px dashed #818cf8;background:rgba(99,102,241,0.18)"></span>Suffix [i+1..n-1]</div>
+      <div class="legend-item"><span class="dot" style="background:var(--emerald)"></span>Done</div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsBox"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+      <div class="code-hint" id="codeHint"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="resetBtn">Reset</button>
+      <button class="ctrl" id="prevBtn">Prev</button>
+      <button class="ctrl primary" id="playBtn">Play</button>
+      <button class="ctrl" id="nextBtn">Next</button>
+    </div>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = [
+    { label: "[2, 3, 1]", arr: [2, 3, 1] },
+    { label: "[1, 2, 3]", arr: [1, 2, 3] },
+    { label: "[3, 2, 1]", arr: [3, 2, 1] },
+    { label: "[1, 1, 5]", arr: [1, 1, 5] }
+  ];
+
+  function buildSteps(initial) {
+    const nums = initial.slice();
+    const n = nums.length;
+    const steps = [];
+    const snap = (phase, phaseClass, info, code, opts = {}) => {
+      steps.push({
+        arr: nums.slice(),
+        n,
+        i: opts.i ?? null,
+        j: opts.j ?? null,
+        suffixFrom: opts.suffixFrom ?? null,
+        highlights: opts.highlights || {},
+        revPair: opts.revPair || null,
+        phase, phaseClass, info, code
+      });
+    };
+
+    let i = n - 2;
+    snap("START", "", `Begin with nums = [${nums.join(", ")}] (n = ${n}). Start scanning for the rightmost pivot at i = n - 2 = ${i}.`,
+      "int i = n - 2;", { i });
+
+    while (i >= 0 && nums[i] >= nums[i + 1]) {
+      snap("FIND PIVOT", "pivot",
+        `Compare nums[${i}] (${nums[i]}) >= nums[${i + 1}] (${nums[i + 1]}): still non-increasing, so decrement i to ${i - 1}.`,
+        "while (i >= 0 && nums[i] >= nums[i + 1]) i--;",
+        { i, suffixFrom: i + 1, highlights: { [i]: "compare", [i + 1]: "suffix" } });
+      i--;
+    }
+
+    if (i >= 0) {
+      snap("PIVOT FOUND", "pivot",
+        `nums[${i}] (${nums[i]}) < nums[${i + 1}] (${nums[i + 1]})! Pivot found at i = ${i}. Suffix [${i + 1}..${n - 1}] is non-increasing.`,
+        "Pivot index i = " + i + " (value " + nums[i] + ")",
+        { i, suffixFrom: i + 1, highlights: { [i]: "pivot" } });
+
+      let j = n - 1;
+      snap("FIND SUCCESSOR", "succ",
+        `Scan right-to-left starting at j = n - 1 = ${j} for the first value strictly greater than nums[${i}] (${nums[i]}).`,
+        "int j = n - 1;",
+        { i, j, suffixFrom: i + 1, highlights: { [i]: "pivot", [j]: "compare" } });
+
+      while (nums[j] <= nums[i]) {
+        snap("FIND SUCCESSOR", "succ",
+          `nums[${j}] (${nums[j]}) <= nums[${i}] (${nums[i]}): not strictly greater, so decrement j to ${j - 1}.`,
+          "while (nums[j] <= nums[i]) j--;",
+          { i, j, suffixFrom: i + 1, highlights: { [i]: "pivot", [j]: "compare" } });
+        j--;
+      }
+
+      snap("SUCCESSOR FOUND", "succ",
+        `Found smallest strictly greater suffix element: nums[${j}] = ${nums[j]} > nums[${i}] = ${nums[i]}.`,
+        `Ready to swap nums[${i}] and nums[${j}]`,
+        { i, j, suffixFrom: i + 1, highlights: { [i]: "pivot", [j]: "compare" } });
+
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+      snap("SWAP", "swap",
+        `Swapped nums[${i}] and nums[${j}] -> [${nums.join(", ")}]. Notice suffix [${i + 1}..${n - 1}] remains non-increasing!`,
+        `swap(nums[${i}], nums[${j}]);`,
+        { i, j, suffixFrom: i + 1, highlights: { [i]: "swap", [j]: "swap" } });
+    } else {
+      snap("NO PIVOT", "pivot",
+        `i reached -1, so the entire array is already in descending order. Skip swap and reverse the whole array.`,
+        "if (i >= 0) { /* skipped */ }",
+        { i, suffixFrom: 0, highlights: {} });
+    }
+
+    let l = i + 1, r = n - 1;
+    if (l >= r) {
+      snap("REVERSE SUFFIX", "rev",
+        `Suffix [${l}..${r}] has fewer than 2 elements, so reversing leaves it unchanged.`,
+        `reverse(nums.begin() + ${l}, nums.end());`,
+        { i, suffixFrom: l });
+    } else {
+      while (l < r) {
+        [nums[l], nums[r]] = [nums[r], nums[l]];
+        snap("REVERSE SUFFIX", "rev",
+          `Reverse suffix [${i + 1}..${n - 1}]: swap index ${l} and index ${r} -> [${nums.join(", ")}].`,
+          `reverse(nums.begin() + ${i + 1}, nums.end()); // swap(${l}, ${r})`,
+          { i, suffixFrom: i + 1, revPair: [l, r], highlights: { [l]: "reversed", [r]: "reversed" } });
+        l++;
+        r--;
+      }
+    }
+
+    const doneHl = {};
+    for (let k = 0; k < n; k++) doneHl[k] = "done";
+    snap("DONE", "done",
+      `Next permutation complete: [${nums.join(", ")}].`,
+      "Time: O(n) | Space: O(1) in-place",
+      { i, highlights: doneHl });
+    return steps;
+  }
+
+  let currentPreset = 0;
+  let steps = buildSteps(PRESETS[0].arr);
+  let idx = 0;
+  let timer = null;
+
+  const presetsEl = document.getElementById("presets");
+  PRESETS.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.className = "preset-btn" + (k === 0 ? " active" : "");
+    b.textContent = p.label;
+    b.onclick = () => {
+      stop();
+      currentPreset = k;
+      document.querySelectorAll(".preset-btn").forEach((el, m) => el.classList.toggle("active", m === k));
+      steps = buildSteps(p.arr);
+      idx = 0;
+      render();
+    };
+    presetsEl.appendChild(b);
+  });
+
+  function render() {
+    const s = steps[idx];
+    const pill = document.getElementById("phasePill");
+    pill.textContent = s.phase;
+    pill.className = "phase-pill " + s.phaseClass;
+
+    const row = document.getElementById("arrayRow");
+    row.innerHTML = "";
+    s.arr.forEach((val, k) => {
+      const wrap = document.createElement("div");
+      wrap.className = "cell-wrap";
+
+      let topLabel = "";
+      let topClass = "";
+      if (s.i === k && s.j === k) { topLabel = "i, j"; topClass = "ptr-both"; }
+      else if (s.i === k) { topLabel = "i (pivot)"; topClass = "ptr-i"; }
+      else if (s.j === k) { topLabel = "j"; topClass = "ptr-j"; }
+      else if (s.revPair && (s.revPair[0] === k || s.revPair[1] === k)) { topLabel = "rev"; topClass = "ptr-rev"; }
+      if (topLabel) {
+        const pt = document.createElement("div");
+        pt.className = "ptr-top " + topClass;
+        pt.textContent = topLabel;
+        wrap.appendChild(pt);
+      }
+
+      const cell = document.createElement("div");
+      let cls = "cell";
+      const inSuffix = s.suffixFrom !== null && k >= s.suffixFrom && s.phaseClass !== "done";
+      if (inSuffix) cls += " suffix";
+      if (s.highlights[k]) cls += " " + s.highlights[k];
+      cell.className = cls;
+      cell.textContent = val;
+      wrap.appendChild(cell);
+
+      const idl = document.createElement("div");
+      idl.className = "idx-label";
+      idl.textContent = `[${k}]`;
+      wrap.appendChild(idl);
+
+      if (inSuffix && k === s.suffixFrom) {
+        const pb = document.createElement("div");
+        pb.className = "ptr-bottom";
+        pb.textContent = "suffix →";
+        wrap.appendChild(pb);
+      }
+      row.appendChild(wrap);
+    });
+
+    const vars = [
+      ["n", s.n],
+      ["i (pivot)", s.i === null ? "—" : s.i],
+      ["j (swap)", s.j === null ? "—" : s.j],
+      ["nums", `[${s.arr.join(", ")}]`]
+    ];
+    document.getElementById("varsBox").innerHTML = vars.map(([name, val]) =>
+      `<div class="var-box"><div class="var-name">${name}</div><div class="var-val">${val}</div></div>`
+    ).join("");
+
+    document.getElementById("explainText").textContent = s.info;
+    document.getElementById("codeHint").textContent = s.code;
+    document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${steps.length}`;
+    document.getElementById("prevBtn").disabled = idx === 0;
+    document.getElementById("nextBtn").disabled = idx === steps.length - 1;
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("playBtn").textContent = "Play";
+  }
+
+  document.getElementById("resetBtn").onclick = () => { stop(); idx = 0; render(); };
+  document.getElementById("prevBtn").onclick = () => { stop(); if (idx > 0) { idx--; render(); } };
+  document.getElementById("nextBtn").onclick = () => { stop(); if (idx < steps.length - 1) { idx++; render(); } };
+  document.getElementById("playBtn").onclick = () => {
+    if (timer) { stop(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    document.getElementById("playBtn").textContent = "Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else stop();
+    }, 1250);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("nextBtn").click(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("prevBtn").click(); }
+    else if (e.code === "Space") { e.preventDefault(); document.getElementById("playBtn").click(); }
+  });
+
+  render();
+</script>
+</body>
+</html>
