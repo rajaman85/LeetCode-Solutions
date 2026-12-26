@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>5. Longest Palindromic Substring — Expand Around Center</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #283548;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --match: #10b981;
+    --match-bg: rgba(16, 185, 129, 0.16);
+    --mismatch: #f43f5e;
+    --mismatch-bg: rgba(244, 63, 94, 0.16);
+    --best: #f59e0b;
+    --best-bg: rgba(245, 158, 11, 0.14);
+    --ptr-l: #38bdf8;
+    --ptr-r: #c084fc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #17203d 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  header p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .example-switcher {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ex-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ex-btn:hover { border-color: var(--accent); }
+  .ex-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+  }
+
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .mode-pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.18);
+    color: #a5b4fc;
+    border: 1px solid rgba(99, 102, 241, 0.4);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .array-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 36px 12px 42px;
+    overflow-x: auto;
+  }
+
+  .cells-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+
+  .gap-slot {
+    width: 22px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .gap-bar {
+    width: 4px;
+    height: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: all 0.2s ease;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.7);
+  }
+
+  .gap-slot.active-gap .gap-bar {
+    height: 84px;
+  }
+
+  .gap-slot.active-gap::before {
+    content: "center";
+    position: absolute;
+    top: -26px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #a5b4fc;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .cell-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .ptr-top {
+    position: absolute;
+    top: -30px;
+    display: flex;
+    gap: 4px;
+    min-height: 22px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ptr-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 5px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+
+  .ptr-l { background: rgba(56, 189, 248, 0.22); color: var(--ptr-l); border: 1px solid var(--ptr-l); }
+  .ptr-r { background: rgba(192, 132, 252, 0.22); color: var(--ptr-r); border: 1px solid var(--ptr-r); }
+  .ptr-c { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; border: 1px solid var(--accent); }
+
+  .cell {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .cell.in-best {
+    background: var(--best-bg);
+    border-color: rgba(245, 158, 11, 0.65);
+  }
+
+  .cell.in-span {
+    background: var(--match-bg);
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+
+  .cell.active-match {
+    background: var(--match-bg);
+    border-color: var(--match);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    transform: translateY(-4px);
+  }
+
+  .cell.active-mismatch {
+    background: var(--mismatch-bg);
+    border-color: var(--mismatch);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25);
+    transform: translateY(-4px);
+  }
+
+  .cell.center-cell {
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5);
+  }
+
+  .cell.best-final {
+    background: var(--best-bg);
+    border-color: var(--best);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    transform: translateY(-4px);
+  }
+
+  .idx-label {
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .best-tag {
+    position: absolute;
+    bottom: -36px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #fbbf24;
+    white-space: nowrap;
+  }
+
+  .oob-indicator {
+    margin-top: 6px;
+    text-align: center;
+    min-height: 22px;
+    font-size: 0.84rem;
+    color: #fda4af;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .info-grid { grid-template-columns: 1fr; }
+    .cell { width: 48px; height: 48px; font-size: 1.25rem; }
+    .gap-slot { width: 16px; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .panel h2 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .explanation-text {
+    font-size: 0.96rem;
+    color: var(--text);
+    min-height: 62px;
+  }
+
+  .status-line {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    border-left: 3px solid var(--accent);
+  }
+
+  .vars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .var-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+  }
+
+  .var-name { color: var(--muted); }
+  .var-val { color: #f8fafc; font-weight: 700; }
+  .var-box.highlight-best { border-color: rgba(245, 158, 11, 0.7); background: var(--best-bg); }
+  .var-box.highlight-best .var-val { color: #fbbf24; }
+
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  button.ctrl-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button.ctrl-btn:hover:not(:disabled) {
+    border-color: var(--accent-hover);
+    background: #334155;
+  }
+
+  button.ctrl-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    min-width: 92px;
+  }
+
+  button.ctrl-btn.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  button.ctrl-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .step-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .step-counter {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .kbd-hint {
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>5. Longest Palindromic Substring <span class="badge">Medium</span></h1>
+      <p>Expand Around Center &mdash; checking odd center <code>(i, i)</code> and even center <code>(i, i + 1)</code></p>
+    </div>
+    <div class="example-switcher">
+      <button class="ex-btn active" id="exBtn0" data-str="babad">Example 1: "babad"</button>
+      <button class="ex-btn" id="exBtn1" data-str="cbbd">Example 2: "cbbd"</button>
+    </div>
+  </header>
+
+  <section class="stage-card">
+    <div class="stage-header">
+      <span class="mode-pill" id="modePill">Initialization</span>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#10b981;"></span>Match / Expanding</span>
+        <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span>Mismatch</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>Best Palindrome</span>
+        <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>l pointer</span>
+        <span class="legend-item"><span class="swatch" style="background:#c084fc;"></span>r pointer</span>
+      </div>
+    </div>
+
+    <div class="array-wrapper">
+      <div class="cells-row" id="cellsRow"></div>
+    </div>
+    <div class="oob-indicator" id="oobIndicator"></div>
+  </section>
+
+  <section class="info-grid">
+    <div class="panel">
+      <h2>Step Explanation</h2>
+      <div class="explanation-text" id="explanationText"></div>
+      <div class="status-line" id="statusLine"></div>
+    </div>
+    <div class="panel">
+      <h2>Live Variables</h2>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="btn-group">
+      <button class="ctrl-btn" id="resetBtn">Reset</button>
+      <button class="ctrl-btn" id="prevBtn">Prev</button>
+      <button class="ctrl-btn primary" id="playBtn">Play</button>
+      <button class="ctrl-btn" id="nextBtn">Next</button>
+    </div>
+    <div class="step-info">
+      <span class="step-counter" id="stepCounter">Step 1 / 1</span>
+      <label style="display:flex;align-items:center;gap:6px;">
+        Speed
+        <input type="range" id="speedRange" min="300" max="1500" step="100" value="850" />
+      </label>
+    </div>
+  </section>
+
+  <div class="kbd-hint">
+    Keyboard shortcuts: <kbd>&larr;</kbd> Prev &middot; <kbd>&rarr;</kbd> Next &middot; <kbd>Space</kbd> Play / Pause
+  </div>
+</div>
+
+<script>
+(function () {
+  function generateSteps(s) {
+    const n = s.length;
+    let start = 0;
+    let maxLen = 1;
+    const steps = [];
+
+    steps.push({
+      s,
+      i: null,
+      mode: "Init",
+      l: null,
+      r: null,
+      spanL: null,
+      spanR: null,
+      kind: "init",
+      start,
+      maxLen,
+      curLen: 0,
+      text: `Initialize start = 0 and maxLen = 1 (best palindrome so far: "${s.slice(start, start + maxLen)}"). We will test both odd and even centers for i = 0 .. ${n - 1}.`,
+      formula: `s = "${s}", n = ${n}, best = "${s.slice(0, 1)}"`
+    });
+
+    for (let i = 0; i < n; i++) {
+      // Odd center
+      let l = i, r = i;
+      let spanL = null, spanR = null;
+
+      steps.push({
+        s, i, mode: "Odd", l, r, spanL, spanR, kind: "center",
+        start, maxLen, curLen: 0,
+        text: `Center i = ${i} (Odd length): place both pointers at l = ${l}, r = ${r} (character '${s[i]}').`,
+        formula: `Odd center (${i}, ${i})`
+      });
+
+      while (l >= 0 && r < n && s[l] === s[r]) {
+        const len = r - l + 1;
+        spanL = l;
+        spanR = r;
+        let updated = false;
+        if (len > maxLen) {
+          start = l;
+          maxLen = len;
+          updated = true;
+        }
+        steps.push({
+          s, i, mode: "Odd", l, r, spanL, spanR, kind: "match",
+          start, maxLen, curLen: len,
+          text: updated
+            ? `Match! s[${l}] ('${s[l]}') == s[${r}] ('${s[r]}'). Length ${len} > previous maxLen, so update best to "${s.slice(start, start + maxLen)}" [${start}..${start + maxLen - 1}]. Next: l--, r++.`
+            : `Match! s[${l}] ('${s[l]}') == s[${r}] ('${s[r]}'). Length ${len} is not > maxLen (${maxLen}), so keep "${s.slice(start, start + maxLen)}". Next: l--, r++.`,
+          formula: `r - l + 1 = ${r} - ${l} + 1 = ${len}${updated ? " (NEW BEST)" : ""}`
+        });
+        l--;
+        r++;
+      }
+
+      if (l < 0 || r >= n) {
+        steps.push({
+          s, i, mode: "Odd", l, r, spanL, spanR, kind: "oob",
+          start, maxLen, curLen: spanL !== null ? spanR - spanL + 1 : 0,
+          text: `Stop odd expansion at i = ${i}: pointers (${l}, ${r}) stepped out of bounds [0, ${n - 1}].`,
+          formula: l < 0 ? `l = ${l} < 0 (stop)` : `r = ${r} >= n (${n}) (stop)`
+        });
+      } else {
+        steps.push({
+          s, i, mode: "Odd", l, r, spanL, spanR, kind: "mismatch",
+          start, maxLen, curLen: spanL !== null ? spanR - spanL + 1 : 0,
+          text: `Stop odd expansion at i = ${i}: mismatch s[${l}] ('${s[l]}') != s[${r}] ('${s[r]}').`,
+          formula: `'${s[l]}' != '${s[r]}' (stop)`
+        });
+      }
+
+      // Even center
+      l = i;
+      r = i + 1;
+      spanL = null;
+      spanR = null;
+
+      steps.push({
+        s, i, mode: "Even", l, r, spanL, spanR, kind: "center",
+        start, maxLen, curLen: 0,
+        text: `Center i = ${i} (Even length): place pointers at the gap l = ${l}, r = ${r}.`,
+        formula: `Even center (${i}, ${i + 1})`
+      });
+
+      while (l >= 0 && r < n && s[l] === s[r]) {
+        const len = r - l + 1;
+        spanL = l;
+        spanR = r;
+        let updated = false;
+        if (len > maxLen) {
+          start = l;
+          maxLen = len;
+          updated = true;
+        }
+        steps.push({
+          s, i, mode: "Even", l, r, spanL, spanR, kind: "match",
+          start, maxLen, curLen: len,
+          text: updated
+            ? `Match! s[${l}] ('${s[l]}') == s[${r}] ('${s[r]}'). Length ${len} > previous maxLen, so update best to "${s.slice(start, start + maxLen)}" [${start}..${start + maxLen - 1}]. Next: l--, r++.`
+            : `Match! s[${l}] ('${s[l]}') == s[${r}] ('${s[r]}'). Length ${len} is not > maxLen (${maxLen}), so keep "${s.slice(start, start + maxLen)}". Next: l--, r++.`,
+          formula: `r - l + 1 = ${r} - ${l} + 1 = ${len}${updated ? " (NEW BEST)" : ""}`
+        });
+        l--;
+        r++;
+      }
+
+      if (l < 0 || r >= n) {
+        steps.push({
+          s, i, mode: "Even", l, r, spanL, spanR, kind: "oob",
+          start, maxLen, curLen: spanL !== null ? spanR - spanL + 1 : 0,
+          text: `Stop even expansion at i = ${i}: pointers (${l}, ${r}) stepped out of bounds [0, ${n - 1}].`,
+          formula: l < 0 ? `l = ${l} < 0 (stop)` : `r = ${r} >= n (${n}) (stop)`
+        });
+      } else {
+        steps.push({
+          s, i, mode: "Even", l, r, spanL, spanR, kind: "mismatch",
+          start, maxLen, curLen: spanL !== null ? spanR - spanL + 1 : 0,
+          text: `Stop even expansion at i = ${i}: mismatch s[${l}] ('${s[l]}') != s[${r}] ('${s[r]}').`,
+          formula: `'${s[l]}' != '${s[r]}' (stop)`
+        });
+      }
+    }
+
+    steps.push({
+      s, i: null, mode: "Done", l: null, r: null, spanL: start, spanR: start + maxLen - 1,
+      kind: "done", start, maxLen, curLen: maxLen,
+      text: `All centers checked! Return s.substr(${start}, ${maxLen}) = "${s.slice(start, start + maxLen)}".`,
+      formula: `return "${s.slice(start, start + maxLen)}"`
+    });
+
+    return steps;
+  }
+
+  let currentStr = "babad";
+  let steps = generateSteps(currentStr);
+  let idx = 0;
+  let timer = null;
+
+  const cellsRow = document.getElementById("cellsRow");
+  const modePill = document.getElementById("modePill");
+  const oobIndicator = document.getElementById("oobIndicator");
+  const explanationText = document.getElementById("explanationText");
+  const statusLine = document.getElementById("statusLine");
+  const varsGrid = document.getElementById("varsGrid");
+  const stepCounter = document.getElementById("stepCounter");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const speedRange = document.getElementById("speedRange");
+  const exButtons = [document.getElementById("exBtn0"), document.getElementById("exBtn1")];
+
+  function stopPlay() {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = "Play";
+    }
+  }
+
+  function render() {
+    const st = steps[idx];
+    const s = st.s;
+    const n = s.length;
+    const bestL = st.start;
+    const bestR = st.start + st.maxLen - 1;
+
+    modePill.textContent =
+      st.mode === "Init" ? "Initialization" :
+      st.mode === "Done" ? "Complete" :
+      `Center i = ${st.i} · ${st.mode} Mode`;
+
+    cellsRow.innerHTML = "";
+    for (let k = 0; k < n; k++) {
+      const slot = document.createElement("div");
+      slot.className = "cell-slot";
+
+      const ptrTop = document.createElement("div");
+      ptrTop.className = "ptr-top";
+      if (st.l === k && st.r === k) {
+        const tag = document.createElement("span");
+        tag.className = "ptr-tag ptr-c";
+        tag.textContent = "l, r";
+        ptrTop.appendChild(tag);
+      } else {
+        if (st.l === k) {
+          const tag = document.createElement("span");
+          tag.className = "ptr-tag ptr-l";
+          tag.textContent = "l";
+          ptrTop.appendChild(tag);
+        }
+        if (st.r === k) {
+          const tag = document.createElement("span");
+          tag.className = "ptr-tag ptr-r";
+          tag.textContent = "r";
+          ptrTop.appendChild(tag);
+        }
+      }
+      slot.appendChild(ptrTop);
+
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.textContent = s[k];
+
+      if (st.kind === "done" && k >= bestL && k <= bestR) {
+        cell.classList.add("best-final");
+      } else {
+        if (k >= bestL && k <= bestR) cell.classList.add("in-best");
+        if (st.spanL !== null && k >= st.spanL && k <= st.spanR) {
+          cell.classList.add("in-span");
+        }
+        if (st.mode === "Odd" && st.i === k) {
+          cell.classList.add("center-cell");
+        }
+        if (st.kind === "match" && (k === st.l || k === st.r)) {
+          cell.classList.add("active-match");
+        }
+        if (st.kind === "mismatch" && (k === st.l || k === st.r)) {
+          cell.classList.add("active-mismatch");
+        }
+      }
+
+      slot.appendChild(cell);
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "idx-label";
+      idxEl.textContent = k;
+      slot.appendChild(idxEl);
+
+      if (k === bestL && st.kind !== "init") {
+        const bestTag = document.createElement("div");
+        bestTag.className = "best-tag";
+        bestTag.textContent = bestL === bestR ? "best" : "best start";
+        slot.appendChild(bestTag);
+      }
+
+      cellsRow.appendChild(slot);
+
+      if (k < n - 1) {
+        const gap = document.createElement("div");
+        gap.className = "gap-slot";
+        if (st.mode === "Even" && st.i === k) {
+          gap.classList.add("active-gap");
+        }
+        const bar = document.createElement("div");
+        bar.className = "gap-bar";
+        gap.appendChild(bar);
+        cellsRow.appendChild(gap);
+      }
+    }
+
+    if (st.kind === "oob") {
+      oobIndicator.textContent = `Out of bounds: l = ${st.l}, r = ${st.r} (valid range: 0 .. ${n - 1})`;
+    } else if (st.kind === "done") {
+      oobIndicator.style.color = "#fbbf24";
+      oobIndicator.textContent = `Final Answer: "${s.slice(st.start, st.start + st.maxLen)}"`;
+    } else {
+      oobIndicator.style.color = "#fda4af";
+      oobIndicator.textContent = "";
+    }
+
+    explanationText.textContent = st.text;
+    statusLine.textContent = st.formula;
+
+    const bestSub = s.slice(st.start, st.start + st.maxLen);
+    const lVal = st.l === null ? "-" : st.l;
+    const rVal = st.r === null ? "-" : st.r;
+    const slVal = st.l !== null && st.l >= 0 && st.l < n ? `'${s[st.l]}'` : "-";
+    const srVal = st.r !== null && st.r >= 0 && st.r < n ? `'${s[st.r]}'` : "-";
+
+    const vars = [
+      { name: "i", val: st.i === null ? "-" : st.i },
+      { name: "mode", val: st.mode },
+      { name: "l", val: lVal },
+      { name: "r", val: rVal },
+      { name: "s[l]", val: slVal },
+      { name: "s[r]", val: srVal },
+      { name: "start", val: st.start, best: true },
+      { name: "maxLen", val: st.maxLen, best: true },
+      { name: "curLen", val: st.curLen },
+      { name: "best", val: `"${bestSub}"`, best: true }
+    ];
+
+    varsGrid.innerHTML = vars.map(v =>
+      `<div class="var-box ${v.best ? "highlight-best" : ""}">
+        <span class="var-name">${v.name}</span>
+        <span class="var-val">${v.val}</span>
+      </div>`
+    ).join("");
+
+    stepCounter.textContent = `Step ${idx + 1} / ${steps.length}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === steps.length - 1;
+  }
+
+  function startPlay() {
+    if (idx >= steps.length - 1) idx = 0;
+    playBtn.textContent = "Pause";
+    const interval = () => Number(speedRange.value);
+    const tick = () => {
+      if (idx < steps.length - 1) {
+        idx++;
+        render();
+      } else {
+        stopPlay();
+      }
+    };
+    timer = setInterval(tick, interval());
+  }
+
+  resetBtn.addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  prevBtn.addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  nextBtn.addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  playBtn.addEventListener("click", () => { if (timer) stopPlay(); else startPlay(); });
+
+  speedRange.addEventListener("input", () => {
+    if (timer) { stopPlay(); startPlay(); }
+  });
+
+  exButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      exButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentStr = btn.dataset.str;
+      steps = generateSteps(currentStr);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stopPlay();
+      if (idx > 0) { idx--; render(); }
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stopPlay();
+      if (idx < steps.length - 1) { idx++; render(); }
+    } else if (e.key === " ") {
+      e.preventDefault();
+      if (timer) stopPlay(); else startPlay();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

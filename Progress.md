@@ -8,7 +8,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B02 | Arrays (Part 2) | 10/10 | 0/0 | Completed |
 | B03 | Strings | 14/14 | 2/2 | Completed |
 | B04 | Binary-Search | 11/11 | 3/3 | Completed |
-| B05 | Linked-List, Bit-Manipulation & Other | 14/14 | 3/5 | Completed |
+| B05 | Linked-List, Bit-Manipulation & Other | 14/14 | 5/5 | Completed |
 | B06 | Stack-and-Queue | 11/11 | 3/3 | Completed |
 | B07 | Two-Pointers & Sliding-Window | 5/14 | 0/5 | In Progress (5/14) |
 | B08 | Greedy | 0/10 | 0/3 | Pending |
@@ -22,7 +22,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B16 | Dynamic-Programming (Part 3) | 0/11 | 0/4 | Pending |
 | B17 | Dynamic-Programming (Part 4) | 0/11 | 0/1 | Pending |
 
-**Overall:** `75 / 199` documented (`16` interactive visualizations, `75` Mermaid diagrams).
+**Overall:** `75 / 199` documented (`18` interactive visualizations, `75` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -91,10 +91,10 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0328` [Odd Even Linked List](./Linked-List/0328-odd-even-linked-list/README.md) — Medium
 - [x] `0089` [Gray Code](./Bit-Manipulation/0089-gray-code/README.md) — Medium
 - [x] `0136` [Single Number](./Bit-Manipulation/0136-single-number/README.md) — Easy
-- [x] `0137` [Single Number II](./Bit-Manipulation/0137-single-number-ii/README.md) — Medium *(viz planned)*
+- [x] `0137` [Single Number II](./Bit-Manipulation/0137-single-number-ii/README.md) — Medium | [viz](./Bit-Manipulation/0137-single-number-ii/visualization.html)
 - [x] `0371` [Sum of Two Integers](./Bit-Manipulation/0371-sum-of-two-integers/README.md) — Medium
 - [x] `0672` [Bulb Switcher II](./Bit-Manipulation/0672-bulb-switcher-ii/README.md) — Medium
-- [x] `0208` [Implement Trie (Prefix Tree)](./Other/0208-implement-trie-prefix-tree/README.md) — Medium *(viz planned)*
+- [x] `0208` [Implement Trie (Prefix Tree)](./Other/0208-implement-trie-prefix-tree/README.md) — Medium | [viz](./Other/0208-implement-trie-prefix-tree/visualization.html)
 - [x] `0211` [Design Add and Search Words Data Structure](./Other/0211-design-add-and-search-words-data-structure/README.md) — Medium
 - [x] `0648` [Replace Words](./Other/0648-replace-words/README.md) — Medium
 

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>214. Shortest Palindrome — KMP LPS Prefix Function</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #283548;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --s-color: #818cf8;
+    --s-bg: rgba(99, 102, 241, 0.14);
+    --sep-color: #fbbf24;
+    --sep-bg: rgba(245, 158, 11, 0.18);
+    --rev-color: #22d3ee;
+    --rev-bg: rgba(34, 211, 238, 0.12);
+    --match: #10b981;
+    --match-bg: rgba(16, 185, 129, 0.2);
+    --mismatch: #f43f5e;
+    --mismatch-bg: rgba(244, 63, 94, 0.2);
+    --ptr-j: #38bdf8;
+    --ptr-i: #c084fc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #17203d 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  header p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(244, 63, 94, 0.16);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .example-switcher {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ex-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ex-btn:hover { border-color: var(--accent); }
+  .ex-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .phase-pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.18);
+    color: #a5b4fc;
+    border: 1px solid rgba(99, 102, 241, 0.4);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+  .table-scroll {
+    overflow-x: auto;
+    padding: 10px 4px 14px;
+  }
+
+  table.lps-table {
+    border-collapse: separate;
+    border-spacing: 5px 5px;
+    margin: 0 auto;
+  }
+
+  .row-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-align: right;
+    padding-right: 8px;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  .ptr-cell {
+    height: 24px;
+    text-align: center;
+    vertical-align: bottom;
+  }
+
+  .ptr-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    line-height: 1.25;
+  }
+
+  .ptr-j { background: rgba(56, 189, 248, 0.2); color: var(--ptr-j); border: 1px solid var(--ptr-j); }
+  .ptr-i { background: rgba(192, 132, 252, 0.2); color: var(--ptr-i); border: 1px solid var(--ptr-i); }
+  .ptr-both { background: rgba(251, 191, 36, 0.22); color: #fbbf24; border: 1px solid #fbbf24; }
+
+  .part-cell {
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 4px;
+    border-radius: 5px;
+  }
+
+  .part-s { color: var(--s-color); background: var(--s-bg); }
+  .part-sep { color: var(--sep-color); background: var(--sep-bg); }
+  .part-rev { color: var(--rev-color); background: var(--rev-bg); }
+
+  .idx-cell {
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .ch-cell {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    border: 2px solid var(--border);
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+
+  .ch-cell.sec-s { background: var(--s-bg); border-color: rgba(99, 102, 241, 0.4); }
+  .ch-cell.sec-sep { background: var(--sep-bg); border-color: rgba(245, 158, 11, 0.55); color: #fbbf24; }
+  .ch-cell.sec-rev { background: var(--rev-bg); border-color: rgba(34, 211, 238, 0.35); }
+
+  .ch-cell.prefix-hl {
+    box-shadow: inset 0 -4px 0 var(--match);
+  }
+
+  .ch-cell.suffix-hl {
+    box-shadow: inset 0 -4px 0 var(--sep-color);
+  }
+
+  .ch-cell.active-match {
+    background: var(--match-bg);
+    border-color: var(--match);
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+  }
+
+  .ch-cell.active-mismatch {
+    background: var(--mismatch-bg);
+    border-color: var(--mismatch);
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
+  }
+
+  .ch-cell.final-pal {
+    background: var(--match-bg);
+    border-color: var(--match);
+    color: #a7f3d0;
+  }
+
+  .lps-cell {
+    width: 44px;
+    min-width: 44px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all 0.2s ease;
+  }
+
+  .lps-cell.filled { color: var(--text); }
+  .lps-cell.cur-write {
+    background: rgba(99, 102, 241, 0.28);
+    border-color: var(--accent-hover);
+    color: #fff;
+  }
+  .lps-cell.fallback-src {
+    background: rgba(245, 158, 11, 0.24);
+    border-color: #fbbf24;
+    color: #fde68a;
+  }
+  .lps-cell.final-len {
+    background: var(--match-bg);
+    border-color: var(--match);
+    color: #6ee7b7;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+  }
+
+  .result-banner {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.94rem;
+  }
+
+  .result-banner.done {
+    border-color: rgba(16, 185, 129, 0.6);
+    background: rgba(16, 185, 129, 0.1);
+  }
+
+  .tok-add {
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    font-weight: 700;
+  }
+
+  .tok-pal {
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.2);
+    color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    font-weight: 700;
+  }
+
+  .tok-rem {
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(244, 63, 94, 0.18);
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    font-weight: 700;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .info-grid { grid-template-columns: 1fr; }
+    .ch-cell, .lps-cell { width: 36px; min-width: 36px; font-size: 0.95rem; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .panel h2 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .explanation-text {
+    font-size: 0.95rem;
+    color: var(--text);
+    min-height: 60px;
+  }
+
+  .status-line {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+    color: #cbd5e1;
+    border-left: 3px solid var(--accent);
+  }
+
+  .vars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .var-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+
+  .var-name { color: var(--muted); }
+  .var-val { color: #f8fafc; font-weight: 700; }
+  .var-box.hl-ans { border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.14); }
+  .var-box.hl-ans .var-val { color: #6ee7b7; }
+
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  button.ctrl-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button.ctrl-btn:hover:not(:disabled) {
+    border-color: var(--accent-hover);
+    background: #334155;
+  }
+
+  button.ctrl-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    min-width: 92px;
+  }
+
+  button.ctrl-btn.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  button.ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .step-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .step-counter {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>214. Shortest Palindrome <span class="badge">Hard</span></h1>
+      <p>KMP Prefix Function (LPS) on <code>temp = s + "#" + reverse(s)</code></p>
+    </div>
+    <div class="example-switcher">
+      <button class="ex-btn active" id="exBtn0" data-str="aacecaaa">Example 1: "aacecaaa"</button>
+      <button class="ex-btn" id="exBtn1" data-str="abcd">Example 2: "abcd"</button>
+    </div>
+  </header>
+
+  <section class="stage-card">
+    <div class="stage-header">
+      <span class="phase-pill" id="phasePill">Build Combined String</span>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#818cf8;"></span>s</span>
+        <span class="legend-item"><span class="swatch" style="background:#fbbf24;"></span>'#' sentinel</span>
+        <span class="legend-item"><span class="swatch" style="background:#22d3ee;"></span>reverse(s)</span>
+        <span class="legend-item"><span class="swatch" style="background:#10b981;"></span>Match / Final Prefix</span>
+        <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span>Mismatch</span>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="lps-table" id="lpsTable"></table>
+    </div>
+
+    <div class="result-banner" id="resultBanner"></div>
+  </section>
+
+  <section class="info-grid">
+    <div class="panel">
+      <h2>Step Explanation</h2>
+      <div class="explanation-text" id="explanationText"></div>
+      <div class="status-line" id="statusLine"></div>
+    </div>
+    <div class="panel">
+      <h2>Live Variables</h2>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="btn-group">
+      <button class="ctrl-btn" id="resetBtn">Reset</button>
+      <button class="ctrl-btn" id="prevBtn">Prev</button>
+      <button class="ctrl-btn primary" id="playBtn">Play</button>
+      <button class="ctrl-btn" id="nextBtn">Next</button>
+    </div>
+    <div class="step-info">
+      <span class="step-counter" id="stepCounter">Step 1 / 1</span>
+      <label style="display:flex;align-items:center;gap:6px;">
+        Speed
+        <input type="range" id="speedRange" min="250" max="1500" step="50" value="750" />
+      </label>
+    </div>
+  </section>
+
+  <div class="kbd-hint">
+    Keyboard shortcuts: <kbd>&larr;</kbd> Prev &middot; <kbd>&rarr;</kbd> Next &middot; <kbd>Space</kbd> Play / Pause
+  </div>
+</div>
+
+<script>
+(function () {
+  function generateSteps(s) {
+    const n = s.length;
+    const rev = s.split("").reverse().join("");
+    const temp = s + "#" + rev;
+    const m = temp.length;
+    const lps = new Array(m).fill(0);
+    const steps = [];
+
+    steps.push({
+      s, rev, temp, n, m,
+      i: 0, j: 0,
+      lps: lps.slice(),
+      computedUpTo: 0,
+      fallbackIdx: null,
+      kind: "init",
+      phase: "Setup",
+      text: `Build rev = reverse("${s}") = "${rev}", then temp = s + "#" + rev = "${temp}". The '#' separator prevents matches from bleeding across s and rev. lps[0] = 0 by definition.`,
+      formula: `len(temp) = 2 * ${n} + 1 = ${m}`
+    });
+
+    for (let i = 1; i < m; i++) {
+      let j = lps[i - 1];
+
+      steps.push({
+        s, rev, temp, n, m,
+        i, j,
+        lps: lps.slice(),
+        computedUpTo: i - 1,
+        fallbackIdx: i - 1,
+        kind: "start-i",
+        phase: `Compute lps[${i}]`,
+        text: `Start index i = ${i} ('${temp[i]}'). Load j = lps[${i - 1}] = ${j} to try extending the previous longest prefix-suffix match.`,
+        formula: `j = lps[${i - 1}] = ${j}`
+      });
+
+      while (j > 0 && temp[i] !== temp[j]) {
+        const oldJ = j;
+        const nextJ = lps[j - 1];
+        steps.push({
+          s, rev, temp, n, m,
+          i, j: oldJ,
+          lps: lps.slice(),
+          computedUpTo: i - 1,
+          fallbackIdx: oldJ - 1,
+          kind: "mismatch",
+          phase: `Fallback at i = ${i}`,
+          text: `Mismatch: temp[${i}] ('${temp[i]}') != temp[${oldJ}] ('${temp[oldJ]}'). Since j = ${oldJ} > 0, jump back using j = lps[${oldJ - 1}] = ${nextJ}.`,
+          formula: `'${temp[i]}' != '${temp[oldJ]}' -> j = lps[${oldJ - 1}] = ${nextJ}`
+        });
+        j = nextJ;
+      }
+
+      if (temp[i] === temp[j]) {
+        const matchedJ = j;
+        j++;
+        lps[i] = j;
+        steps.push({
+          s, rev, temp, n, m,
+          i, j: matchedJ,
+          lps: lps.slice(),
+          computedUpTo: i,
+          fallbackIdx: null,
+          kind: "match",
+          phase: `Match at i = ${i}`,
+          text: `Match! temp[${i}] ('${temp[i]}') == temp[${matchedJ}] ('${temp[matchedJ]}'). Increment j to ${j} and store lps[${i}] = ${j}.`,
+          formula: `'${temp[i]}' == '${temp[matchedJ]}' -> lps[${i}] = ${j}`
+        });
+      } else {
+        lps[i] = 0;
+        steps.push({
+          s, rev, temp, n, m,
+          i, j: 0,
+          lps: lps.slice(),
+          computedUpTo: i,
+          fallbackIdx: null,
+          kind: "zero",
+          phase: `No Match at i = ${i}`,
+          text: `Mismatch at j = 0: temp[${i}] ('${temp[i]}') != temp[0] ('${temp[0]}'). Cannot fall back further, so store lps[${i}] = 0.`,
+          formula: `'${temp[i]}' != '${temp[0]}' and j == 0 -> lps[${i}] = 0`
+        });
+      }
+    }
+
+    const len = lps[m - 1];
+    const addPrefix = rev.slice(0, n - len);
+    const ans = addPrefix + s;
+
+    steps.push({
+      s, rev, temp, n, m,
+      i: m - 1, j: len,
+      lps: lps.slice(),
+      computedUpTo: m - 1,
+      fallbackIdx: null,
+      kind: "done",
+      phase: "Construct Answer",
+      text: `Done! len = lps.back() = ${len}. Longest palindromic prefix of "${s}" is "${s.slice(0, len)}". Prepend rev.substr(0, ${n} - ${len}) = "${addPrefix}" to get "${ans}".`,
+      formula: `"${addPrefix}" + "${s}" = "${ans}"`
+    });
+
+    return steps;
+  }
+
+  let currentStr = "aacecaaa";
+  let steps = generateSteps(currentStr);
+  let idx = 0;
+  let timer = null;
+
+  const lpsTable = document.getElementById("lpsTable");
+  const resultBanner = document.getElementById("resultBanner");
+  const phasePill = document.getElementById("phasePill");
+  const explanationText = document.getElementById("explanationText");
+  const statusLine = document.getElementById("statusLine");
+  const varsGrid = document.getElementById("varsGrid");
+  const stepCounter = document.getElementById("stepCounter");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const speedRange = document.getElementById("speedRange");
+  const exButtons = [document.getElementById("exBtn0"), document.getElementById("exBtn1")];
+
+  function stopPlay() {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = "Play";
+    }
+  }
+
+  function render() {
+    const st = steps[idx];
+    const { s, rev, temp, n, m, lps } = st;
+    const len = lps[m - 1];
+
+    phasePill.textContent = st.phase;
+
+    // Build table rows
+    let html = "";
+
+    // Section labels row
+    html += `<tr><td class="row-label">part</td>`;
+    html += `<td class="part-cell part-s" colspan="${n}">s (len ${n})</td>`;
+    html += `<td class="part-cell part-sep">#</td>`;
+    html += `<td class="part-cell part-rev" colspan="${n}">rev = reverse(s)</td>`;
+    html += `</tr>`;
+
+    // Pointer row
+    html += `<tr><td class="row-label">ptr</td>`;
+    for (let k = 0; k < m; k++) {
+      const isI = st.kind !== "init" && st.kind !== "done" && k === st.i;
+      const isJ = st.kind !== "init" && st.kind !== "done" && k === st.j;
+      let inner = "";
+      if (isI && isJ) inner = `<span class="ptr-tag ptr-both">i,j</span>`;
+      else if (isI) inner = `<span class="ptr-tag ptr-i">i</span>`;
+      else if (isJ) inner = `<span class="ptr-tag ptr-j">j</span>`;
+      html += `<td class="ptr-cell">${inner}</td>`;
+    }
+    html += `</tr>`;
+
+    // Index row
+    html += `<tr><td class="row-label">idx</td>`;
+    for (let k = 0; k < m; k++) {
+      html += `<td class="idx-cell">${k}</td>`;
+    }
+    html += `</tr>`;
+
+    // Character row
+    html += `<tr><td class="row-label">temp</td>`;
+    for (let k = 0; k < m; k++) {
+      const cls = ["ch-cell"];
+      if (k < n) cls.push("sec-s");
+      else if (k === n) cls.push("sec-sep");
+      else cls.push("sec-rev");
+
+      if (st.kind === "done") {
+        if (k < len || k >= m - len) {
+          cls.push("final-pal");
+        }
+      } else {
+        if (st.kind === "match") {
+          if (k === st.i || k === st.j) cls.push("active-match");
+          else if (k < st.j) cls.push("prefix-hl");
+          else if (k >= st.i - st.j && k < st.i) cls.push("suffix-hl");
+        } else if (st.kind === "mismatch" || st.kind === "zero") {
+          if (k === st.i || k === st.j) cls.push("active-mismatch");
+        } else if (st.kind === "start-i") {
+          if (k < st.j) cls.push("prefix-hl");
+          if (k >= st.i - st.j && k < st.i) cls.push("suffix-hl");
+        }
+      }
+      html += `<td class="${cls.join(" ")}">${temp[k]}</td>`;
+    }
+    html += `</tr>`;
+
+    // LPS row
+    html += `<tr><td class="row-label">lps</td>`;
+    for (let k = 0; k < m; k++) {
+      const cls = ["lps-cell"];
+      const filled = k <= st.computedUpTo;
+      if (filled) cls.push("filled");
+      if (st.kind === "done" && k === m - 1) cls.push("final-len");
+      else if ((st.kind === "match" || st.kind === "zero") && k === st.i) cls.push("cur-write");
+      else if (st.fallbackIdx === k) cls.push("fallback-src");
+      html += `<td class="${cls.join(" ")}">${filled ? lps[k] : "&middot;"}</td>`;
+    }
+    html += `</tr>`;
+
+    lpsTable.innerHTML = html;
+
+    // Result Banner
+    if (st.kind === "done") {
+      const palPrefix = s.slice(0, len);
+      const unmatched = s.slice(len);
+      const addPrefix = rev.slice(0, n - len);
+      resultBanner.className = "result-banner done";
+      resultBanner.innerHTML =
+        `<span>Longest palindromic prefix: <span class="tok-pal">${palPrefix}</span> (len = ${len})</span>` +
+        `<span>Unmatched suffix: <span class="tok-rem">${unmatched || "(empty)"}</span></span>` +
+        `<span>Answer: <span class="tok-add">${addPrefix}</span> + <span class="tok-pal">${palPrefix}</span><span class="tok-rem">${unmatched}</span> = <strong>"${addPrefix + s}"</strong></span>`;
+    } else {
+      resultBanner.className = "result-banner";
+      resultBanner.innerHTML =
+        `<span><code>s</code> = <span class="tok-pal" style="background:var(--s-bg);border-color:rgba(99,102,241,.4);color:#c7d2fe;">"${s}"</span></span>` +
+        `<span><code>rev</code> = <span class="tok-add" style="background:var(--rev-bg);border-color:rgba(34,211,238,.4);color:#a5f3fc;">"${rev}"</span></span>` +
+        `<span>Current <code>lps[${st.computedUpTo}]</code> = <strong>${lps[st.computedUpTo]}</strong></span>`;
+    }
+
+    explanationText.textContent = st.text;
+    statusLine.textContent = st.formula;
+
+    const addPrefix = rev.slice(0, n - len);
+    const vars = [
+      { name: "i", val: st.i },
+      { name: "j", val: st.j },
+      { name: "temp[i]", val: `'${temp[st.i]}'` },
+      { name: "temp[j]", val: `'${temp[st.j]}'` },
+      { name: "lps[i-1]", val: st.i > 0 ? lps[st.i - 1] : "-" },
+      { name: "lps[i]", val: st.i <= st.computedUpTo ? lps[st.i] : "pending" },
+      { name: "len (final)", val: st.kind === "done" ? len : "pending", ans: st.kind === "done" },
+      { name: "prepend", val: st.kind === "done" ? `"${addPrefix}"` : "pending", ans: st.kind === "done" }
+    ];
+
+    varsGrid.innerHTML = vars.map(v =>
+      `<div class="var-box ${v.ans ? "hl-ans" : ""}">
+        <span class="var-name">${v.name}</span>
+        <span class="var-val">${v.val}</span>
+      </div>`
+    ).join("");
+
+    stepCounter.textContent = `Step ${idx + 1} / ${steps.length}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === steps.length - 1;
+  }
+
+  function startPlay() {
+    if (idx >= steps.length - 1) idx = 0;
+    playBtn.textContent = "Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) {
+        idx++;
+        render();
+      } else {
+        stopPlay();
+      }
+    }, Number(speedRange.value));
+  }
+
+  resetBtn.addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  prevBtn.addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  nextBtn.addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  playBtn.addEventListener("click", () => { if (timer) stopPlay(); else startPlay(); });
+  speedRange.addEventListener("input", () => { if (timer) { stopPlay(); startPlay(); } });
+
+  exButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      exButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentStr = btn.dataset.str;
+      steps = generateSteps(currentStr);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stopPlay();
+      if (idx > 0) { idx--; render(); }
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stopPlay();
+      if (idx < steps.length - 1) { idx++; render(); }
+    } else if (e.key === " ") {
+      e.preventDefault();
+      if (timer) stopPlay(); else startPlay();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
