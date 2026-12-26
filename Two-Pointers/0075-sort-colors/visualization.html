@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>75. Sort Colors — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --white: #e2e8f0;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; line-height: 1.5;
+  }
+  .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 8px 14px; border-radius: 9px; transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--indigo); background: #273449; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.primary:hover:not(:disabled) { background: #4f46e5; }
+  .step-pill {
+    background: var(--panel-2); border: 1px solid var(--border); padding: 5px 12px;
+    border-radius: 8px; color: var(--text); font-weight: 700; font-size: 0.88rem;
+  }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 10px 0; }
+  .regions-bar {
+    display: grid; grid-template-columns: repeat(6, 108px); gap: 10px; justify-content: center;
+  }
+  @media (max-width: 740px) {
+    .regions-bar, .array-row, .ptr-row { grid-template-columns: repeat(6, 52px) !important; gap: 6px !important; }
+    .tile { height: 64px !important; font-size: 1.25rem !important; }
+  }
+  .region-tag {
+    text-align: center; font-size: 0.68rem; font-weight: 700; padding: 4px 2px;
+    border-radius: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .reg-0 { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+  .reg-1 { background: rgba(226, 232, 240, 0.15); color: #f8fafc; border: 1px solid rgba(226, 232, 240, 0.35); }
+  .reg-u { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px dashed #64748b; }
+  .reg-2 { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+  .array-row { display: grid; grid-template-columns: repeat(6, 108px); gap: 10px; justify-content: center; }
+  .cell-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .tile {
+    width: 100%; height: 84px; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 1.7rem; font-weight: 800; border: 2px solid transparent;
+    transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+  }
+  .tile .sub { font-size: 0.7rem; font-weight: 600; opacity: 0.85; text-transform: uppercase; }
+  .val-0 { background: rgba(239, 68, 68, 0.25); border-color: var(--red); color: #fee2e2; }
+  .val-1 { background: rgba(226, 232, 240, 0.22); border-color: var(--white); color: #ffffff; }
+  .val-2 { background: rgba(59, 130, 246, 0.25); border-color: var(--blue); color: #dbeafe; }
+  .tile.active-mid { box-shadow: 0 0 0 3px var(--amber), 0 8px 20px rgba(245, 158, 11, 0.25); transform: translateY(-4px); }
+  .tile.swapped { box-shadow: 0 0 0 3px var(--cyan), 0 8px 22px rgba(34, 211, 238, 0.3); transform: translateY(-6px); }
+  .idx-label { font-size: 0.78rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .ptr-row { display: grid; grid-template-columns: repeat(6, 108px); gap: 10px; justify-content: center; min-height: 36px; }
+  .ptr-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ptr-badge {
+    font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    font-family: ui-monospace, monospace; color: #fff;
+  }
+  .p-low { background: var(--red); }
+  .p-mid { background: var(--amber); color: #0b1120; }
+  .p-high { background: var(--blue); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; font-size: 0.8rem; color: var(--muted); }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+  @media (max-width: 740px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .section-title {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); font-weight: 700; margin-bottom: 12px;
+  }
+  .vars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; text-align: center;
+  }
+  .var-label { font-size: 0.75rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .var-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+  .explain-text { font-size: 0.96rem; }
+  .explain-meta {
+    margin-top: 10px; font-size: 0.82rem; color: var(--cyan); font-family: ui-monospace, monospace;
+    background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.25);
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>75. Sort Colors (Dutch National Flag)</h1>
+      <p>One-pass three-way partitioning &bull; Official Example 1: <code>nums = [2,0,2,1,1,0]</code></p>
+    </div>
+    <span class="badge">Medium &bull; Two Pointers</span>
+  </header>
+
+  <div class="card controls">
+    <div class="btn-group">
+      <button id="btnReset">&#8634; Reset</button>
+      <button id="btnPrev">&larr; Prev</button>
+      <button id="btnPlay" class="primary">&#9654; Play</button>
+      <button id="btnNext">Next &rarr;</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="step-pill" id="stepCounter">Step 1 / 1</span>
+      <span id="statusText" style="color:var(--muted);font-size:0.88rem;">Ready</span>
+    </div>
+  </div>
+
+  <div class="card stage">
+    <div class="regions-bar" id="regionsBar"></div>
+    <div class="array-row" id="arrayRow"></div>
+    <div class="ptr-row" id="ptrRow"></div>
+    <div class="legend">
+      <span><strong style="color:#fca5a5">0 = Red</strong> ([0..low-1])</span>
+      <span><strong style="color:#f8fafc">1 = White</strong> ([low..mid-1])</span>
+      <span><strong style="color:#cbd5e1">? = Unexamined</strong> ([mid..high])</span>
+      <span><strong style="color:#93c5fd">2 = Blue</strong> ([high+1..n-1])</span>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Step Explanation</div>
+      <p class="explain-text" id="explainText"></p>
+      <div class="explain-meta" id="explainMeta"></div>
+    </div>
+  </div>
+
+  <p class="kbd-hint">Keyboard: <kbd>&larr;</kbd> Prev &nbsp;&bull;&nbsp; <kbd>&rarr;</kbd> Next &nbsp;&bull;&nbsp; <kbd>Space</kbd> Play/Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset</p>
+</div>
+
+<script>
+(function() {
+  const initArr = [2, 0, 2, 1, 1, 0];
+  const colorName = ["Red", "White", "Blue"];
+
+  function generateSteps() {
+    const arr = initArr.slice();
+    const steps = [];
+    let low = 0, mid = 0, high = arr.length - 1;
+
+    steps.push({
+      arr: arr.slice(), low, mid, high, swapped: [], done: false,
+      title: "Initialize",
+      explanation: "Start with low = 0, mid = 0, high = 5. The entire array [0..5] is unexamined. While mid <= high, we inspect nums[mid] and route it into its color zone.",
+      formula: "low = 0, mid = 0, high = 5"
+    });
+
+    while (mid <= high) {
+      const v = arr[mid];
+      if (v === 0) {
+        const before = arr.slice();
+        [arr[low], arr[mid]] = [arr[mid], arr[low]];
+        steps.push({
+          arr: arr.slice(), low: low + 1, mid: mid + 1, high, swapped: [low, mid], done: false,
+          title: "Found 0 (Red)",
+          explanation: `nums[${mid}] was 0. Swapped nums[low=${low}] (${before[low]}) with nums[mid=${mid}] (0), then incremented both low (${low}→${low + 1}) and mid (${mid}→${mid + 1}).`,
+          formula: `swap(nums[${low}], nums[${mid}]); low++; mid++;`
+        });
+        low++; mid++;
+      } else if (v === 1) {
+        steps.push({
+          arr: arr.slice(), low, mid: mid + 1, high, swapped: [], done: false,
+          title: "Found 1 (White)",
+          explanation: `nums[${mid}] is 1 — already in the white middle region! Simply advance mid (${mid}→${mid + 1}).`,
+          formula: `mid++;  // leave 1 in [low..mid-1]`
+        });
+        mid++;
+      } else {
+        const incoming = arr[high];
+        [arr[mid], arr[high]] = [arr[high], arr[mid]];
+        steps.push({
+          arr: arr.slice(), low, mid, high: high - 1, swapped: [mid, high], done: false,
+          title: "Found 2 (Blue)",
+          explanation: `nums[${mid}] was 2. Swapped nums[mid=${mid}] (2) with nums[high=${high}] (${incoming}) and decremented high (${high}→${high - 1}). Notice mid stays at ${mid} because ${incoming} came from the unexamined region and must be checked next!`,
+          formula: `swap(nums[${mid}], nums[${high}]); high--;  // mid unchanged!`
+        });
+        high--;
+      }
+    }
+
+    steps.push({
+      arr: arr.slice(), low, mid, high, swapped: [], done: true,
+      title: "Sorted!",
+      explanation: `Loop terminates because mid (${mid}) > high (${high}). Every element is now in its final color zone in a single pass with O(1) extra space!`,
+      formula: `result = [${arr.join(", ")}]`
+    });
+
+    return steps;
+  }
+
+  const steps = generateSteps();
+  let cur = 0, timer = null;
+
+  function render() {
+    const s = steps[cur];
+    const regEl = document.getElementById("regionsBar");
+    const arrEl = document.getElementById("arrayRow");
+    const ptrEl = document.getElementById("ptrRow");
+    regEl.innerHTML = ""; arrEl.innerHTML = ""; ptrEl.innerHTML = "";
+
+    s.arr.forEach((v, i) => {
+      // Region label
+      const reg = document.createElement("div");
+      if (i < s.low) { reg.className = "region-tag reg-0"; reg.textContent = "0s zone"; }
+      else if (i < s.mid) { reg.className = "region-tag reg-1"; reg.textContent = "1s zone"; }
+      else if (i <= s.high) { reg.className = "region-tag reg-u"; reg.textContent = "unknown"; }
+      else { reg.className = "region-tag reg-2"; reg.textContent = "2s zone"; }
+      regEl.appendChild(reg);
+
+      // Tile
+      const wrap = document.createElement("div");
+      wrap.className = "cell-wrap";
+      const tile = document.createElement("div");
+      tile.className = `tile val-${v}`;
+      if (s.swapped.includes(i)) tile.classList.add("swapped");
+      else if (!s.done && i === s.mid) tile.classList.add("active-mid");
+      tile.innerHTML = `<span>${v}</span><span class="sub">${colorName[v]}</span>`;
+      const idx = document.createElement("div");
+      idx.className = "idx-label";
+      idx.textContent = `i = ${i}`;
+      wrap.appendChild(tile);
+      wrap.appendChild(idx);
+      arrEl.appendChild(wrap);
+
+      // Pointers
+      const slot = document.createElement("div");
+      slot.className = "ptr-slot";
+      if (i === s.low) slot.innerHTML += `<span class="ptr-badge p-low">low</span>`;
+      if (i === s.mid) slot.innerHTML += `<span class="ptr-badge p-mid">mid</span>`;
+      if (i === s.high) slot.innerHTML += `<span class="ptr-badge p-high">high</span>`;
+      ptrEl.appendChild(slot);
+    });
+
+    document.getElementById("stepCounter").textContent = `Step ${cur + 1} / ${steps.length}`;
+    document.getElementById("statusText").textContent = s.title;
+    document.getElementById("explainText").textContent = s.explanation;
+    document.getElementById("explainMeta").textContent = s.formula;
+
+    const midVal = s.mid >= 0 && s.mid < s.arr.length && !s.done ? s.arr[s.mid] : "—";
+    document.getElementById("varsGrid").innerHTML = [
+      ["low", s.low], ["mid", s.mid], ["high", s.high],
+      ["nums[mid]", midVal], ["remaining", Math.max(0, s.high - s.mid + 1)], ["done?", s.done ? "Yes" : "No"]
+    ].map(([k, v]) => `<div class="var-box"><div class="var-label">${k}</div><div class="var-val">${v}</div></div>`).join("");
+
+    document.getElementById("btnPrev").disabled = cur === 0;
+    document.getElementById("btnNext").disabled = cur === steps.length - 1;
+    document.getElementById("btnReset").disabled = cur === 0 && !timer;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("btnPlay").innerHTML = "&#9654; Play";
+  }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    document.getElementById("btnPlay").innerHTML = "&#10074;&#10074; Pause";
+    render();
+    timer = setInterval(() => {
+      if (cur < steps.length - 1) { cur++; render(); } else stopPlay();
+    }, 1200);
+  }
+
+  document.getElementById("btnReset").onclick = () => { stopPlay(); cur = 0; render(); };
+  document.getElementById("btnPrev").onclick = () => { stopPlay(); if (cur > 0) { cur--; render(); } };
+  document.getElementById("btnNext").onclick = () => { stopPlay(); if (cur < steps.length - 1) { cur++; render(); } };
+  document.getElementById("btnPlay").onclick = togglePlay;
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stopPlay(); if (cur > 0) { cur--; render(); } }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stopPlay(); if (cur < steps.length - 1) { cur++; render(); } }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === "r") { stopPlay(); cur = 0; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

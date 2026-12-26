@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>76. Minimum Window Substring — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --panel-2: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --indigo: #6366f1; --cyan: #22d3ee;
+    --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; line-height: 1.5;
+  }
+  .container { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 8px 14px; border-radius: 9px;
+  }
+  button:hover:not(:disabled) { border-color: var(--indigo); background: #273449; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-pill { background: var(--panel-2); border: 1px solid var(--border); padding: 5px 12px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; }
+  .strip { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; padding: 12px 0 8px; }
+  .char-col { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 62px; }
+  .char-box {
+    width: 58px; height: 58px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--panel-2); display: flex; align-items: center; justify-content: center;
+    font-size: 1.45rem; font-weight: 800; font-family: ui-monospace, monospace; transition: all 0.2s;
+  }
+  .char-box.target-char { border-color: #64748b; }
+  .char-box.in-window { background: rgba(99, 102, 241, 0.26); border-color: var(--indigo); color: #e0e7ff; }
+  .char-box.valid-window { background: rgba(16, 185, 129, 0.26); border-color: var(--emerald); color: #d1fae5; }
+  .char-box.best-window { box-shadow: 0 0 0 2px var(--emerald); background: rgba(16, 185, 129, 0.34); border-color: #6ee7b7; }
+  .idx { font-size: 0.7rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .ptrs { display: flex; gap: 3px; min-height: 20px; }
+  .p-tag { font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; font-family: ui-monospace, monospace; }
+  .p-l { background: var(--amber); color: #0b1120; }
+  .p-r { background: var(--cyan); color: #0b1120; }
+  .map-bar {
+    margin-top: 12px; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .map-chip {
+    display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+    font-family: ui-monospace, monospace; font-size: 0.86rem; font-weight: 700; border: 1px solid var(--border);
+  }
+  .mc-pos { background: rgba(244, 63, 94, 0.2); border-color: var(--rose); color: #fecdd3; }
+  .mc-zero { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: #a7f3d0; }
+  .mc-neg { background: rgba(100, 116, 139, 0.22); border-color: #475569; color: #cbd5e1; }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.45fr; gap: 16px; }
+  @media (max-width: 760px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .section-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+  .vars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; }
+  .var-label { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .var-val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; font-family: ui-monospace, monospace; }
+  .var-box.hl { border-color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
+  .var-box.hl .var-val { color: var(--emerald); }
+  .explain-meta {
+    margin-top: 10px; font-size: 0.81rem; color: var(--cyan); font-family: ui-monospace, monospace;
+    background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.25); padding: 8px 10px; border-radius: 8px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>76. Minimum Window Substring</h1>
+      <p>Expand-right / shrink-left deficit map &bull; Official Example 1: <code>s = "ADOBECODEBANC"</code>, <code>t = "ABC"</code></p>
+    </div>
+    <span class="badge">Hard &bull; Sliding Window</span>
+  </header>
+
+  <div class="card controls">
+    <div class="btn-group">
+      <button id="btnReset">&#8634; Reset</button>
+      <button id="btnPrev">&larr; Prev</button>
+      <button id="btnPlay" class="primary">&#9654; Play</button>
+      <button id="btnNext">Next &rarr;</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="step-pill" id="stepCounter">Step 1 / 1</span>
+      <span id="statusText" style="color:var(--muted);font-size:0.88rem;">Ready</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="strip" id="strip"></div>
+    <div class="map-bar">
+      <span style="font-size:0.78rem;font-weight:700;color:var(--muted);font-family:ui-monospace,monospace;">mp (deficit map):</span>
+      <div id="mapChips" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="legend">
+      <span><strong style="color:#fecdd3">mp &gt; 0</strong>: still needed</span>
+      <span><strong style="color:#a7f3d0">mp == 0</strong>: exact match</span>
+      <span><strong style="color:#cbd5e1">mp &lt; 0</strong>: surplus / irrelevant</span>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Step Explanation</div>
+      <p id="explainText" style="font-size:0.94rem;"></p>
+      <div class="explain-meta" id="explainMeta"></div>
+    </div>
+  </div>
+
+  <p class="kbd-hint">Keyboard: <kbd>&larr;</kbd> Prev &nbsp;&bull;&nbsp; <kbd>&rarr;</kbd> Next &nbsp;&bull;&nbsp; <kbd>Space</kbd> Play/Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset</p>
+</div>
+
+<script>
+(function() {
+  const s = "ADOBECODEBANC";
+  const t = "ABC";
+  const targetSet = new Set(t.split(""));
+
+  function snapshotMap(mp) {
+    const out = {};
+    for (const k of Object.keys(mp)) out[k] = mp[k];
+    return out;
+  }
+
+  function generateSteps() {
+    const steps = [];
+    const mp = {};
+    for (const c of t) mp[c] = (mp[c] || 0) + 1;
+    let left = 0, count = t.length, start = 0, minLen = Infinity;
+
+    steps.push({
+      left: 0, right: -1, count, start, minLen, mp: snapshotMap(mp),
+      valid: false, newBest: false, done: false,
+      title: "Initialize",
+      explanation: `Count required letters of t = "${t}" into mp: A:1, B:1, C:1. Set count = 3 (total missing chars). Expand right until count == 0, then shrink left while count stays 0.`,
+      formula: "mp = {A:1, B:1, C:1}, count = 3, minLen = INT_MAX"
+    });
+
+    for (let right = 0; right < s.length; right++) {
+      const ch = s[right];
+      const wasNeeded = (mp[ch] || 0) > 0;
+      if (wasNeeded) count--;
+      mp[ch] = (mp[ch] || 0) - 1;
+
+      steps.push({
+        left, right, count, start, minLen, mp: snapshotMap(mp),
+        valid: count === 0, newBest: false, done: false,
+        title: count === 0 ? "Valid Window!" : `Expand '${ch}'`,
+        explanation: wasNeeded
+          ? `Added needed '${ch}' at right=${right}! count drops to ${count}, mp['${ch}'] becomes ${mp[ch]}.${count === 0 ? " All characters of t are covered — now shrink left!" : ""}`
+          : `Added '${ch}' at right=${right} (not currently needed). mp['${ch}'] becomes ${mp[ch]}, count stays ${count}.`,
+        formula: `right=${right} ('${ch}'): mp['${ch}']=${mp[ch]}, count=${count}`
+      });
+
+      while (count === 0) {
+        const len = right - left + 1;
+        let newBest = false;
+        if (len < minLen) {
+          minLen = len;
+          start = left;
+          newBest = true;
+        }
+        const rem = s[left];
+        const prevStart = start, prevMin = minLen;
+
+        mp[rem] = (mp[rem] || 0) + 1;
+        const broke = mp[rem] > 0;
+        if (broke) count++;
+
+        steps.push({
+          left, right, count, start: prevStart, minLen: prevMin, mp: snapshotMap(mp),
+          valid: true, newBest, done: false,
+          title: newBest ? `New Best "${s.slice(prevStart, prevStart + prevMin)}"!` : "Shrink Left",
+          explanation: `Window "${s.slice(left, right + 1)}" (len ${len}) is valid${newBest ? " — NEW BEST!" : ""}. Remove s[left=${left}] = '${rem}' → mp['${rem}']=${mp[rem]}.${broke ? ` Needed char lost! count becomes ${count} (stop shrinking).` : " Still have enough — keep shrinking!"}`,
+          formula: `best="${s.slice(prevStart, prevStart + prevMin)}" (len ${prevMin}) | drop '${rem}' → mp['${rem}']=${mp[rem]}, count=${count}`
+        });
+
+        left++;
+      }
+    }
+
+    steps.push({
+      left, right: s.length - 1, count, start, minLen, mp: snapshotMap(mp),
+      valid: false, newBest: false, done: true,
+      title: "Finished",
+      explanation: `Scan complete! Return s.substr(start=${start}, minLen=${minLen}) = "${s.slice(start, start + minLen)}".`,
+      formula: `return "${s.slice(start, start + minLen)}";`
+    });
+
+    return steps;
+  }
+
+  const steps = generateSteps();
+  let cur = 0, timer = null;
+
+  function render() {
+    const st = steps[cur];
+    const strip = document.getElementById("strip");
+    strip.innerHTML = "";
+    for (let i = 0; i < s.length; i++) {
+      const col = document.createElement("div");
+      col.className = "char-col";
+      const box = document.createElement("div");
+      box.className = "char-box";
+      if (targetSet.has(s[i])) box.classList.add("target-char");
+      if (st.done && i >= st.start && i < st.start + st.minLen) {
+        box.classList.add("best-window");
+      } else if (!st.done && st.right >= st.left && i >= st.left && i <= st.right) {
+        box.classList.add(st.valid ? "valid-window" : "in-window");
+      }
+      box.textContent = s[i];
+
+      const idx = document.createElement("div");
+      idx.className = "idx";
+      idx.textContent = i;
+
+      const ptrs = document.createElement("div");
+      ptrs.className = "ptrs";
+      if (!st.done && i === st.left) ptrs.innerHTML += `<span class="p-tag p-l">L</span>`;
+      if (!st.done && i === st.right) ptrs.innerHTML += `<span class="p-tag p-r">R</span>`;
+
+      col.appendChild(box); col.appendChild(idx); col.appendChild(ptrs);
+      strip.appendChild(col);
+    }
+
+    // Order target chars first for clarity
+    const keys = [...t.split(""), ...Object.keys(st.mp).filter(k => !targetSet.has(k)).sort()];
+    document.getElementById("mapChips").innerHTML = keys.map(k => {
+      const v = st.mp[k] ?? 0;
+      const cls = v > 0 ? "mc-pos" : v === 0 ? "mc-zero" : "mc-neg";
+      return `<span class="map-chip ${cls}">${k}: ${v}</span>`;
+    }).join("");
+
+    document.getElementById("stepCounter").textContent = `Step ${cur + 1} / ${steps.length}`;
+    document.getElementById("statusText").textContent = st.title;
+    document.getElementById("explainText").textContent = st.explanation;
+    document.getElementById("explainMeta").textContent = st.formula;
+
+    const bestTxt = st.minLen === Infinity ? "—" : `"${s.slice(st.start, st.start + st.minLen)}"`;
+    document.getElementById("varsGrid").innerHTML = [
+      { k: "left", v: st.left },
+      { k: "right", v: st.right < 0 ? "—" : st.right },
+      { k: "count", v: st.count, hl: st.count === 0 },
+      { k: "start", v: st.minLen === Infinity ? "—" : st.start },
+      { k: "minLen", v: st.minLen === Infinity ? "∞" : st.minLen, hl: st.newBest || st.done },
+      { k: "best", v: bestTxt, hl: st.newBest || st.done }
+    ].map(x => `<div class="var-box ${x.hl ? "hl" : ""}"><div class="var-label">${x.k}</div><div class="var-val">${x.v}</div></div>`).join("");
+
+    document.getElementById("btnPrev").disabled = cur === 0;
+    document.getElementById("btnNext").disabled = cur === steps.length - 1;
+    document.getElementById("btnReset").disabled = cur === 0 && !timer;
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("btnPlay").innerHTML = "&#9654; Play"; }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    document.getElementById("btnPlay").innerHTML = "&#10074;&#10074; Pause";
+    render();
+    timer = setInterval(() => { if (cur < steps.length - 1) { cur++; render(); } else stopPlay(); }, 1050);
+  }
+  document.getElementById("btnReset").onclick = () => { stopPlay(); cur = 0; render(); };
+  document.getElementById("btnPrev").onclick = () => { stopPlay(); if (cur > 0) { cur--; render(); } };
+  document.getElementById("btnNext").onclick = () => { stopPlay(); if (cur < steps.length - 1) { cur++; render(); } };
+  document.getElementById("btnPlay").onclick = togglePlay;
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stopPlay(); if (cur > 0) { cur--; render(); } }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stopPlay(); if (cur < steps.length - 1) { cur++; render(); } }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === "r") { stopPlay(); cur = 0; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

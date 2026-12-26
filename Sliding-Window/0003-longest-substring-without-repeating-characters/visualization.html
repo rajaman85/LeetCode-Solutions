@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3. Longest Substring Without Repeating Characters — Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --panel-2: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --indigo: #6366f1; --cyan: #22d3ee;
+    --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; line-height: 1.5;
+  }
+  .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 8px 14px; border-radius: 9px;
+  }
+  button:hover:not(:disabled) { border-color: var(--indigo); background: #273449; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-pill {
+    background: var(--panel-2); border: 1px solid var(--border); padding: 5px 12px;
+    border-radius: 8px; font-weight: 700; font-size: 0.88rem;
+  }
+  .strip { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 16px 0 8px; }
+  .char-col { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; }
+  .char-box {
+    width: 68px; height: 68px; border-radius: 12px; border: 2px solid var(--border);
+    background: var(--panel-2); display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    transition: all 0.2s;
+  }
+  .char-box.in-window { background: rgba(99, 102, 241, 0.24); border-color: var(--indigo); color: #e0e7ff; }
+  .char-box.conflict { background: rgba(244, 63, 94, 0.28); border-color: var(--rose); color: #ffe4e6; transform: translateY(-4px); }
+  .char-box.added { background: rgba(16, 185, 129, 0.24); border-color: var(--emerald); color: #d1fae5; transform: translateY(-3px); }
+  .char-box.evicted { opacity: 0.45; border-style: dashed; border-color: var(--amber); }
+  .idx { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .ptrs { display: flex; gap: 4px; min-height: 22px; }
+  .p-tag { font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; color: #fff; font-family: ui-monospace, monospace; }
+  .p-l { background: var(--amber); color: #0b1120; }
+  .p-r { background: var(--cyan); color: #0b1120; }
+  .set-panel {
+    margin-top: 14px; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .set-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); font-family: ui-monospace, monospace; }
+  .chip {
+    padding: 4px 12px; border-radius: 8px; font-family: ui-monospace, monospace; font-weight: 700;
+    background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.4); color: var(--cyan);
+  }
+  .chip.dup { background: rgba(244, 63, 94, 0.22); border-color: var(--rose); color: #fda4af; }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+  @media (max-width: 740px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .section-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .var-label { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .var-val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
+  .var-box.hl { border-color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
+  .var-box.hl .var-val { color: var(--emerald); }
+  .explain-meta {
+    margin-top: 10px; font-size: 0.82rem; color: var(--cyan); font-family: ui-monospace, monospace;
+    background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.25); padding: 8px 10px; border-radius: 8px;
+  }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>3. Longest Substring Without Repeating Characters</h1>
+      <p>Variable-size sliding window + <code>unordered_set</code> &bull; Official Example 1: <code>s = "abcabcbb"</code></p>
+    </div>
+    <span class="badge">Medium &bull; Sliding Window</span>
+  </header>
+
+  <div class="card controls">
+    <div class="btn-group">
+      <button id="btnReset">&#8634; Reset</button>
+      <button id="btnPrev">&larr; Prev</button>
+      <button id="btnPlay" class="primary">&#9654; Play</button>
+      <button id="btnNext">Next &rarr;</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="step-pill" id="stepCounter">Step 1 / 1</span>
+      <span id="statusText" style="color:var(--muted);font-size:0.88rem;">Ready</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="strip" id="strip"></div>
+    <div class="set-panel">
+      <span class="set-label">unordered_set&lt;char&gt; st:</span>
+      <div id="setChips" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Step Explanation</div>
+      <p id="explainText" style="font-size:0.95rem;"></p>
+      <div class="explain-meta" id="explainMeta"></div>
+    </div>
+  </div>
+
+  <p class="kbd-hint">Keyboard: <kbd>&larr;</kbd> Prev &nbsp;&bull;&nbsp; <kbd>&rarr;</kbd> Next &nbsp;&bull;&nbsp; <kbd>Space</kbd> Play/Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset</p>
+</div>
+
+<script>
+(function() {
+  const s = "abcabcbb";
+
+  function generateSteps() {
+    const steps = [];
+    const st = new Set();
+    let left = 0, maxi = 0, bestStr = "";
+
+    steps.push({
+      left: 0, right: -1, setArr: [], dupChar: null, addedIdx: -1, evictedIdx: -1,
+      maxi: 0, curLen: 0, bestStr: "", newBest: false, done: false,
+      title: "Initialize",
+      explanation: `Start with an empty unordered_set, left = 0, and maxi = 0. Move right across "${s}" expanding the window and shrinking left whenever a duplicate appears.`,
+      formula: "left = 0, maxi = 0, st = {}"
+    });
+
+    for (let right = 0; right < s.length; right++) {
+      const ch = s[right];
+      while (st.has(ch)) {
+        const removed = s[left];
+        steps.push({
+          left, right, setArr: [...st], dupChar: ch, addedIdx: -1, evictedIdx: left,
+          maxi, curLen: right - left, bestStr, newBest: false, done: false,
+          title: `Shrink (Duplicate '${ch}')`,
+          explanation: `'${ch}' at right=${right} is already in st! Erase s[left=${left}] = '${removed}' and advance left (${left}→${left + 1}).`,
+          formula: `st.count('${ch}') == 1 → st.erase('${removed}'); left++;`
+        });
+        st.delete(removed);
+        left++;
+      }
+
+      st.add(ch);
+      const len = right - left + 1;
+      const newBest = len > maxi;
+      if (newBest) { maxi = len; bestStr = s.slice(left, right + 1); }
+
+      steps.push({
+        left, right, setArr: [...st], dupChar: null, addedIdx: right, evictedIdx: -1,
+        maxi, curLen: len, bestStr, newBest, done: false,
+        title: newBest ? "New Longest!" : "Expand Window",
+        explanation: `Insert '${ch}' into st. Current unique window is "${s.slice(left, right + 1)}" (length ${len}).${newBest ? " New maximum length recorded!" : ""}`,
+        formula: `st.insert('${ch}'); maxi = max(maxi, ${right} - ${left} + 1) = ${maxi}`
+      });
+    }
+
+    steps.push({
+      left, right: s.length - 1, setArr: [...st], dupChar: null, addedIdx: -1, evictedIdx: -1,
+      maxi, curLen: s.length - left, bestStr, newBest: false, done: true,
+      title: "Finished",
+      explanation: `Finished scanning "${s}". The longest substring without repeating characters has length ${maxi} (e.g. "${bestStr}").`,
+      formula: `return maxi;  // ${maxi}`
+    });
+
+    return steps;
+  }
+
+  const steps = generateSteps();
+  let cur = 0, timer = null;
+
+  function render() {
+    const st = steps[cur];
+    const strip = document.getElementById("strip");
+    strip.innerHTML = "";
+    for (let i = 0; i < s.length; i++) {
+      const col = document.createElement("div");
+      col.className = "char-col";
+      const box = document.createElement("div");
+      box.className = "char-box";
+      box.textContent = s[i];
+      if (i === st.right && st.dupChar) box.classList.add("conflict");
+      else if (i === st.addedIdx) box.classList.add("added");
+      else if (i === st.evictedIdx) box.classList.add("evicted");
+      else if (st.right >= st.left && i >= st.left && i <= st.right) box.classList.add("in-window");
+
+      const idx = document.createElement("div");
+      idx.className = "idx";
+      idx.textContent = i;
+
+      const ptrs = document.createElement("div");
+      ptrs.className = "ptrs";
+      if (!st.done && i === st.left) ptrs.innerHTML += `<span class="p-tag p-l">L</span>`;
+      if (!st.done && i === st.right) ptrs.innerHTML += `<span class="p-tag p-r">R</span>`;
+
+      col.appendChild(box); col.appendChild(idx); col.appendChild(ptrs);
+      strip.appendChild(col);
+    }
+
+    const chips = document.getElementById("setChips");
+    chips.innerHTML = st.setArr.length
+      ? st.setArr.map(c => `<span class="chip ${c === st.dupChar ? "dup" : ""}">'${c}'</span>`).join("")
+      : `<span style="color:var(--muted);font-size:0.86rem;">(empty)</span>`;
+
+    document.getElementById("stepCounter").textContent = `Step ${cur + 1} / ${steps.length}`;
+    document.getElementById("statusText").textContent = st.title;
+    document.getElementById("explainText").textContent = st.explanation;
+    document.getElementById("explainMeta").textContent = st.formula;
+
+    document.getElementById("varsGrid").innerHTML = [
+      { k: "left", v: st.left },
+      { k: "right", v: st.right < 0 ? "—" : st.right },
+      { k: "window len", v: st.curLen },
+      { k: "maxi (best)", v: st.maxi, hl: st.newBest || st.done }
+    ].map(x => `<div class="var-box ${x.hl ? "hl" : ""}"><div class="var-label">${x.k}</div><div class="var-val">${x.v}</div></div>`).join("");
+
+    document.getElementById("btnPrev").disabled = cur === 0;
+    document.getElementById("btnNext").disabled = cur === steps.length - 1;
+    document.getElementById("btnReset").disabled = cur === 0 && !timer;
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("btnPlay").innerHTML = "&#9654; Play"; }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    document.getElementById("btnPlay").innerHTML = "&#10074;&#10074; Pause";
+    render();
+    timer = setInterval(() => { if (cur < steps.length - 1) { cur++; render(); } else stopPlay(); }, 1050);
+  }
+  document.getElementById("btnReset").onclick = () => { stopPlay(); cur = 0; render(); };
+  document.getElementById("btnPrev").onclick = () => { stopPlay(); if (cur > 0) { cur--; render(); } };
+  document.getElementById("btnNext").onclick = () => { stopPlay(); if (cur < steps.length - 1) { cur++; render(); } };
+  document.getElementById("btnPlay").onclick = togglePlay;
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stopPlay(); if (cur > 0) { cur--; render(); } }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stopPlay(); if (cur < steps.length - 1) { cur++; render(); } }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === "r") { stopPlay(); cur = 0; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

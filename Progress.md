@@ -10,19 +10,19 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B04 | Binary-Search | 11/11 | 3/3 | Completed |
 | B05 | Linked-List, Bit-Manipulation & Other | 14/14 | 5/5 | Completed |
 | B06 | Stack-and-Queue | 11/11 | 3/3 | Completed |
-| B07 | Two-Pointers & Sliding-Window | 10/14 | 0/5 | In Progress (10/14) |
-| B08 | Greedy | 0/10 | 0/3 | Pending |
-| B09 | Heap-and-Priority-Queue & Math (Part 1) | 0/14 | 0/1 | Pending |
-| B10 | Math (Part 2) & Trees (Part 1) | 0/14 | 0/1 | Pending |
-| B11 | Trees (Part 2) | 0/10 | 0/4 | Pending |
-| B12 | Backtracking | 0/12 | 0/3 | Pending |
+| B07 | Two-Pointers & Sliding-Window | 14/14 | 5/5 | Completed |
+| B08 | Greedy | 10/10 | 3/3 | Completed |
+| B09 | Heap-and-Priority-Queue & Math (Part 1) | 14/14 | 0/1 | Completed |
+| B10 | Math (Part 2) & Trees (Part 1) | 14/14 | 0/1 | Completed |
+| B11 | Trees (Part 2) | 10/10 | 0/4 | Completed |
+| B12 | Backtracking | 8/12 | 0/3 | In Progress (8/12) |
 | B13 | Graphs (Part 1) | 0/10 | 0/4 | Pending |
 | B14 | Graphs (Part 2) & DP (Part 1) | 0/12 | 0/3 | Pending |
 | B15 | Dynamic-Programming (Part 2) | 0/11 | 0/2 | Pending |
 | B16 | Dynamic-Programming (Part 3) | 0/11 | 0/4 | Pending |
 | B17 | Dynamic-Programming (Part 4) | 0/11 | 0/1 | Pending |
 
-**Overall:** `80 / 199` documented (`18` interactive visualizations, `80` Mermaid diagrams).
+**Overall:** `140 / 199` documented (`26` interactive visualizations, `140` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -114,91 +114,91 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 
 ## B07: Two-Pointers & Sliding-Window
 
-- [x] `0011` [Container With Most Water](./Two-Pointers/0011-container-with-most-water/README.md) — Medium *(viz planned)*
+- [x] `0011` [Container With Most Water](./Two-Pointers/0011-container-with-most-water/README.md) — Medium | [viz](./Two-Pointers/0011-container-with-most-water/visualization.html)
 - [x] `0018` [4Sum](./Two-Pointers/0018-4sum/README.md) — Medium
 - [x] `0026` [Remove Duplicates from Sorted Array](./Two-Pointers/0026-remove-duplicates-from-sorted-array/README.md) — Easy
-- [x] `0075` [Sort Colors](./Two-Pointers/0075-sort-colors/README.md) — Medium *(viz planned)*
+- [x] `0075` [Sort Colors](./Two-Pointers/0075-sort-colors/README.md) — Medium | [viz](./Two-Pointers/0075-sort-colors/visualization.html)
 - [x] `0088` [Merge Sorted Array](./Two-Pointers/0088-merge-sorted-array/README.md) — Easy
 - [x] `0167` [Two Sum II - Input Array Is Sorted](./Two-Pointers/0167-two-sum-ii-input-array-is-sorted/README.md) — Medium
 - [x] `0532` [K-diff Pairs in an Array](./Two-Pointers/0532-k-diff-pairs-in-an-array/README.md) — Medium
 - [x] `3983` [Subsequence After One Replacement](./Two-Pointers/3983-subsequence-after-one-replacement/README.md) — Medium
-- [x] `0003` [Longest Substring Without Repeating Characters](./Sliding-Window/0003-longest-substring-without-repeating-characters/README.md) — Medium *(viz planned)*
+- [x] `0003` [Longest Substring Without Repeating Characters](./Sliding-Window/0003-longest-substring-without-repeating-characters/README.md) — Medium | [viz](./Sliding-Window/0003-longest-substring-without-repeating-characters/visualization.html)
 - [x] `0030` [Substring with Concatenation of All Words](./Sliding-Window/0030-substring-with-concatenation-of-all-words/README.md) — Hard
-- [ ] `0076` [Minimum Window Substring](./Sliding-Window/0076-minimum-window-substring/README.md) — Hard *(viz planned)*
-- [ ] `0187` [Repeated DNA Sequences](./Sliding-Window/0187-repeated-dna-sequences/README.md) — Medium
-- [ ] `0239` [Sliding Window Maximum](./Sliding-Window/0239-sliding-window-maximum/README.md) — Hard *(viz planned)*
-- [ ] `0438` [Find All Anagrams in a String](./Sliding-Window/0438-find-all-anagrams-in-a-string/README.md) — Medium
+- [x] `0076` [Minimum Window Substring](./Sliding-Window/0076-minimum-window-substring/README.md) — Hard | [viz](./Sliding-Window/0076-minimum-window-substring/visualization.html)
+- [x] `0187` [Repeated DNA Sequences](./Sliding-Window/0187-repeated-dna-sequences/README.md) — Medium
+- [x] `0239` [Sliding Window Maximum](./Sliding-Window/0239-sliding-window-maximum/README.md) — Hard | [viz](./Sliding-Window/0239-sliding-window-maximum/visualization.html)
+- [x] `0438` [Find All Anagrams in a String](./Sliding-Window/0438-find-all-anagrams-in-a-string/README.md) — Medium
 
 ## B08: Greedy
 
-- [ ] `0045` [Jump Game II](./Greedy/0045-jump-game-ii/README.md) — Medium *(viz planned)*
-- [ ] `0055` [Jump Game](./Greedy/0055-jump-game/README.md) — Medium
-- [ ] `0135` [Candy](./Greedy/0135-candy/README.md) — Hard *(viz planned)*
-- [ ] `0330` [Patching Array](./Greedy/0330-patching-array/README.md) — Hard
-- [ ] `0435` [Non-overlapping Intervals](./Greedy/0435-non-overlapping-intervals/README.md) — Medium *(viz planned)*
-- [ ] `0452` [Minimum Number of Arrows to Burst Balloons](./Greedy/0452-minimum-number-of-arrows-to-burst-balloons/README.md) — Medium
-- [ ] `0561` [Array Partition](./Greedy/0561-array-partition/README.md) — Easy
-- [ ] `2086` [Minimum Number of Food Buckets to Feed the Hamsters](./Greedy/2086-minimum-number-of-food-buckets-to-feed-the-hamsters/README.md) — Medium
-- [ ] `3545` [Minimum Deletions for At Most K Distinct Characters](./Greedy/3545-minimum-deletions-for-at-most-k-distinct-characters/README.md) — Easy
-- [ ] `3732` [Maximum Product of Three Elements After One Replacement](./Greedy/3732-maximum-product-of-three-elements-after-one-replacement/README.md) — Medium
+- [x] `0045` [Jump Game II](./Greedy/0045-jump-game-ii/README.md) — Medium | [viz](./Greedy/0045-jump-game-ii/visualization.html)
+- [x] `0055` [Jump Game](./Greedy/0055-jump-game/README.md) — Medium
+- [x] `0135` [Candy](./Greedy/0135-candy/README.md) — Hard | [viz](./Greedy/0135-candy/visualization.html)
+- [x] `0330` [Patching Array](./Greedy/0330-patching-array/README.md) — Hard
+- [x] `0435` [Non-overlapping Intervals](./Greedy/0435-non-overlapping-intervals/README.md) — Medium | [viz](./Greedy/0435-non-overlapping-intervals/visualization.html)
+- [x] `0452` [Minimum Number of Arrows to Burst Balloons](./Greedy/0452-minimum-number-of-arrows-to-burst-balloons/README.md) — Medium
+- [x] `0561` [Array Partition](./Greedy/0561-array-partition/README.md) — Easy
+- [x] `2086` [Minimum Number of Food Buckets to Feed the Hamsters](./Greedy/2086-minimum-number-of-food-buckets-to-feed-the-hamsters/README.md) — Medium
+- [x] `3545` [Minimum Deletions for At Most K Distinct Characters](./Greedy/3545-minimum-deletions-for-at-most-k-distinct-characters/README.md) — Easy
+- [x] `3732` [Maximum Product of Three Elements After One Replacement](./Greedy/3732-maximum-product-of-three-elements-after-one-replacement/README.md) — Medium
 
 ## B09: Heap-and-Priority-Queue & Math (Part 1)
 
-- [ ] `0347` [Top K Frequent Elements](./Heap-and-Priority-Queue/0347-top-k-frequent-elements/README.md) — Medium *(viz planned)*
-- [ ] `0451` [Sort Characters By Frequency](./Heap-and-Priority-Queue/0451-sort-characters-by-frequency/README.md) — Medium
-- [ ] `0767` [Reorganize String](./Heap-and-Priority-Queue/0767-reorganize-string/README.md) — Medium
-- [ ] `0973` [K Closest Points to Origin](./Heap-and-Priority-Queue/0973-k-closest-points-to-origin/README.md) — Medium
-- [ ] `1046` [Last Stone Weight](./Heap-and-Priority-Queue/1046-last-stone-weight/README.md) — Easy
-- [ ] `1464` [Maximum Product of Two Elements in an Array](./Heap-and-Priority-Queue/1464-maximum-product-of-two-elements-in-an-array/README.md) — Easy
-- [ ] `0007` [Reverse Integer](./Math/0007-reverse-integer/README.md) — Medium
-- [ ] `0043` [Multiply Strings](./Math/0043-multiply-strings/README.md) — Medium
-- [ ] `0050` [Pow(x, n)](./Math/0050-powx-n/README.md) — Medium
-- [ ] `0149` [Max Points on a Line](./Math/0149-max-points-on-a-line/README.md) — Hard
-- [ ] `0292` [Nim Game](./Math/0292-nim-game/README.md) — Easy
-- [ ] `0319` [Bulb Switcher](./Math/0319-bulb-switcher/README.md) — Medium
-- [ ] `0343` [Integer Break](./Math/0343-integer-break/README.md) — Medium
-- [ ] `0372` [Super Pow](./Math/0372-super-pow/README.md) — Medium
+- [x] `0347` [Top K Frequent Elements](./Heap-and-Priority-Queue/0347-top-k-frequent-elements/README.md) — Medium *(viz planned)*
+- [x] `0451` [Sort Characters By Frequency](./Heap-and-Priority-Queue/0451-sort-characters-by-frequency/README.md) — Medium
+- [x] `0767` [Reorganize String](./Heap-and-Priority-Queue/0767-reorganize-string/README.md) — Medium
+- [x] `0973` [K Closest Points to Origin](./Heap-and-Priority-Queue/0973-k-closest-points-to-origin/README.md) — Medium
+- [x] `1046` [Last Stone Weight](./Heap-and-Priority-Queue/1046-last-stone-weight/README.md) — Easy
+- [x] `1464` [Maximum Product of Two Elements in an Array](./Heap-and-Priority-Queue/1464-maximum-product-of-two-elements-in-an-array/README.md) — Easy
+- [x] `0007` [Reverse Integer](./Math/0007-reverse-integer/README.md) — Medium
+- [x] `0043` [Multiply Strings](./Math/0043-multiply-strings/README.md) — Medium
+- [x] `0050` [Pow(x, n)](./Math/0050-powx-n/README.md) — Medium
+- [x] `0149` [Max Points on a Line](./Math/0149-max-points-on-a-line/README.md) — Hard
+- [x] `0292` [Nim Game](./Math/0292-nim-game/README.md) — Easy
+- [x] `0319` [Bulb Switcher](./Math/0319-bulb-switcher/README.md) — Medium
+- [x] `0343` [Integer Break](./Math/0343-integer-break/README.md) — Medium
+- [x] `0372` [Super Pow](./Math/0372-super-pow/README.md) — Medium
 
 ## B10: Math (Part 2) & Trees (Part 1)
 
-- [ ] `0507` [Perfect Number](./Math/0507-perfect-number/README.md) — Easy
-- [ ] `0509` [Fibonacci Number](./Math/0509-fibonacci-number/README.md) — Easy
-- [ ] `0587` [Erect the Fence](./Math/0587-erect-the-fence/README.md) — Hard
-- [ ] `0877` [Stone Game](./Math/0877-stone-game/README.md) — Medium
-- [ ] `1823` [Find the Winner of the Circular Game](./Math/1823-find-the-winner-of-the-circular-game/README.md) — Medium
-- [ ] `3227` [Vowels Game in a String](./Math/3227-vowels-game-in-a-string/README.md) — Medium
-- [ ] `3432` [Count Partitions with Even Sum Difference](./Math/3432-count-partitions-with-even-sum-difference/README.md) — Easy
-- [ ] `3622` [Check Divisibility by Digit Sum and Product](./Math/3622-check-divisibility-by-digit-sum-and-product/README.md) — Easy
-- [ ] `0094` [Binary Tree Inorder Traversal](./Trees/0094-binary-tree-inorder-traversal/README.md) — Easy
-- [ ] `0098` [Validate Binary Search Tree](./Trees/0098-validate-binary-search-tree/README.md) — Medium *(viz planned)*
-- [ ] `0099` [Recover Binary Search Tree](./Trees/0099-recover-binary-search-tree/README.md) — Medium
-- [ ] `0100` [Same Tree](./Trees/0100-same-tree/README.md) — Easy
-- [ ] `0104` [Maximum Depth of Binary Tree](./Trees/0104-maximum-depth-of-binary-tree/README.md) — Easy
-- [ ] `0111` [Minimum Depth of Binary Tree](./Trees/0111-minimum-depth-of-binary-tree/README.md) — Easy
+- [x] `0507` [Perfect Number](./Math/0507-perfect-number/README.md) — Easy
+- [x] `0509` [Fibonacci Number](./Math/0509-fibonacci-number/README.md) — Easy
+- [x] `0587` [Erect the Fence](./Math/0587-erect-the-fence/README.md) — Hard
+- [x] `0877` [Stone Game](./Math/0877-stone-game/README.md) — Medium
+- [x] `1823` [Find the Winner of the Circular Game](./Math/1823-find-the-winner-of-the-circular-game/README.md) — Medium
+- [x] `3227` [Vowels Game in a String](./Math/3227-vowels-game-in-a-string/README.md) — Medium
+- [x] `3432` [Count Partitions with Even Sum Difference](./Math/3432-count-partitions-with-even-sum-difference/README.md) — Easy
+- [x] `3622` [Check Divisibility by Digit Sum and Product](./Math/3622-check-divisibility-by-digit-sum-and-product/README.md) — Easy
+- [x] `0094` [Binary Tree Inorder Traversal](./Trees/0094-binary-tree-inorder-traversal/README.md) — Easy
+- [x] `0098` [Validate Binary Search Tree](./Trees/0098-validate-binary-search-tree/README.md) — Medium *(viz planned)*
+- [x] `0099` [Recover Binary Search Tree](./Trees/0099-recover-binary-search-tree/README.md) — Medium
+- [x] `0100` [Same Tree](./Trees/0100-same-tree/README.md) — Easy
+- [x] `0104` [Maximum Depth of Binary Tree](./Trees/0104-maximum-depth-of-binary-tree/README.md) — Easy
+- [x] `0111` [Minimum Depth of Binary Tree](./Trees/0111-minimum-depth-of-binary-tree/README.md) — Easy
 
 ## B11: Trees (Part 2)
 
-- [ ] `0124` [Binary Tree Maximum Path Sum](./Trees/0124-binary-tree-maximum-path-sum/README.md) — Hard *(viz planned)*
-- [ ] `0144` [Binary Tree Preorder Traversal](./Trees/0144-binary-tree-preorder-traversal/README.md) — Easy
-- [ ] `0145` [Binary Tree Postorder Traversal](./Trees/0145-binary-tree-postorder-traversal/README.md) — Easy
-- [ ] `0226` [Invert Binary Tree](./Trees/0226-invert-binary-tree/README.md) — Easy *(viz planned)*
-- [ ] `0230` [Kth Smallest Element in a BST](./Trees/0230-kth-smallest-element-in-a-bst/README.md) — Medium
-- [ ] `0450` [Delete Node in a BST](./Trees/0450-delete-node-in-a-bst/README.md) — Medium *(viz planned)*
-- [ ] `0543` [Diameter of Binary Tree](./Trees/0543-diameter-of-binary-tree/README.md) — Easy *(viz planned)*
-- [ ] `0700` [Search in a Binary Search Tree](./Trees/0700-search-in-a-binary-search-tree/README.md) — Easy
-- [ ] `0701` [Insert into a Binary Search Tree](./Trees/0701-insert-into-a-binary-search-tree/README.md) — Medium
-- [ ] `1382` [Balance a Binary Search Tree](./Trees/1382-balance-a-binary-search-tree/README.md) — Medium
+- [x] `0124` [Binary Tree Maximum Path Sum](./Trees/0124-binary-tree-maximum-path-sum/README.md) — Hard *(viz planned)*
+- [x] `0144` [Binary Tree Preorder Traversal](./Trees/0144-binary-tree-preorder-traversal/README.md) — Easy
+- [x] `0145` [Binary Tree Postorder Traversal](./Trees/0145-binary-tree-postorder-traversal/README.md) — Easy
+- [x] `0226` [Invert Binary Tree](./Trees/0226-invert-binary-tree/README.md) — Easy *(viz planned)*
+- [x] `0230` [Kth Smallest Element in a BST](./Trees/0230-kth-smallest-element-in-a-bst/README.md) — Medium
+- [x] `0450` [Delete Node in a BST](./Trees/0450-delete-node-in-a-bst/README.md) — Medium *(viz planned)*
+- [x] `0543` [Diameter of Binary Tree](./Trees/0543-diameter-of-binary-tree/README.md) — Easy *(viz planned)*
+- [x] `0700` [Search in a Binary Search Tree](./Trees/0700-search-in-a-binary-search-tree/README.md) — Easy
+- [x] `0701` [Insert into a Binary Search Tree](./Trees/0701-insert-into-a-binary-search-tree/README.md) — Medium
+- [x] `1382` [Balance a Binary Search Tree](./Trees/1382-balance-a-binary-search-tree/README.md) — Medium
 
 ## B12: Backtracking
 
-- [ ] `0037` [Sudoku Solver](./Backtracking/0037-sudoku-solver/README.md) — Hard *(viz planned)*
-- [ ] `0039` [Combination Sum](./Backtracking/0039-combination-sum/README.md) — Medium
-- [ ] `0040` [Combination Sum II](./Backtracking/0040-combination-sum-ii/README.md) — Medium
-- [ ] `0046` [Permutations](./Backtracking/0046-permutations/README.md) — Medium
-- [ ] `0047` [Permutations II](./Backtracking/0047-permutations-ii/README.md) — Medium
-- [ ] `0051` [N-Queens](./Backtracking/0051-n-queens/README.md) — Hard *(viz planned)*
-- [ ] `0052` [N-Queens II](./Backtracking/0052-n-queens-ii/README.md) — Hard
-- [ ] `0078` [Subsets](./Backtracking/0078-subsets/README.md) — Medium *(viz planned)*
+- [x] `0037` [Sudoku Solver](./Backtracking/0037-sudoku-solver/README.md) — Hard *(viz planned)*
+- [x] `0039` [Combination Sum](./Backtracking/0039-combination-sum/README.md) — Medium
+- [x] `0040` [Combination Sum II](./Backtracking/0040-combination-sum-ii/README.md) — Medium
+- [x] `0046` [Permutations](./Backtracking/0046-permutations/README.md) — Medium
+- [x] `0047` [Permutations II](./Backtracking/0047-permutations-ii/README.md) — Medium
+- [x] `0051` [N-Queens](./Backtracking/0051-n-queens/README.md) — Hard *(viz planned)*
+- [x] `0052` [N-Queens II](./Backtracking/0052-n-queens-ii/README.md) — Hard
+- [x] `0078` [Subsets](./Backtracking/0078-subsets/README.md) — Medium *(viz planned)*
 - [ ] `0212` [Word Search II](./Backtracking/0212-word-search-ii/README.md) — Hard
 - [ ] `0473` [Matchsticks to Square](./Backtracking/0473-matchsticks-to-square/README.md) — Medium
 - [ ] `0698` [Partition to K Equal Sum Subsets](./Backtracking/0698-partition-to-k-equal-sum-subsets/README.md) — Medium

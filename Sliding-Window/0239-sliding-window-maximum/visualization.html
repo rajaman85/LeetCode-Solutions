@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>239. Sliding Window Maximum — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --panel-2: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --indigo: #6366f1; --cyan: #22d3ee;
+    --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; line-height: 1.5;
+  }
+  .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 8px 14px; border-radius: 9px;
+  }
+  button:hover:not(:disabled) { border-color: var(--indigo); background: #273449; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-pill { background: var(--panel-2); border: 1px solid var(--border); padding: 5px 12px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; }
+  .section-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+  .arr-strip { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 8px 0; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 84px; }
+  .num-box {
+    width: 80px; height: 66px; border-radius: 12px; border: 2px solid var(--border);
+    background: var(--panel-2); display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 800; font-family: ui-monospace, monospace; transition: all 0.2s;
+  }
+  .num-box.in-win { background: rgba(99, 102, 241, 0.22); border-color: var(--indigo); }
+  .num-box.win-max { background: rgba(16, 185, 129, 0.26); border-color: var(--emerald); color: #a7f3d0; transform: translateY(-4px); }
+  .num-box.cur-i { box-shadow: 0 0 0 3px var(--cyan); }
+  .idx { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .tag { font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; font-family: ui-monospace, monospace; min-height: 18px; }
+  .tag-max { background: var(--emerald); color: #052e16; }
+  .tag-i { background: var(--cyan); color: #083344; }
+  .dq-wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .dq-wrap, .grid-bottom { grid-template-columns: 1fr; } }
+  .dq-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 68px; }
+  .dq-end { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .dq-item {
+    display: flex; flex-direction: column; align-items: center; padding: 8px 14px;
+    border-radius: 10px; background: rgba(34, 211, 238, 0.14); border: 1.5px solid var(--cyan);
+    font-family: ui-monospace, monospace;
+  }
+  .dq-item.front { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); }
+  .dq-item .val { font-size: 1.15rem; font-weight: 800; }
+  .dq-item .sub { font-size: 0.7rem; color: var(--muted); }
+  .ans-row { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; align-items: center; }
+  .ans-chip {
+    padding: 6px 13px; border-radius: 9px; font-family: ui-monospace, monospace; font-weight: 800; font-size: 1.05rem;
+    background: rgba(16, 185, 129, 0.18); border: 1.5px solid var(--emerald); color: #a7f3d0;
+  }
+  .ans-chip.new-chip { box-shadow: 0 0 0 2px #6ee7b7; background: rgba(16, 185, 129, 0.34); }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .var-label { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .var-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; font-family: ui-monospace, monospace; }
+  .explain-meta {
+    margin-top: 10px; font-size: 0.81rem; color: var(--cyan); font-family: ui-monospace, monospace;
+    background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.25); padding: 8px 10px; border-radius: 8px;
+  }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+  kbd { background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>239. Sliding Window Maximum</h1>
+      <p>Monotonic decreasing deque of indices &bull; Official Example 1: <code>nums = [1,3,-1,-3,5,3,6,7]</code>, <code>k = 3</code></p>
+    </div>
+    <span class="badge">Hard &bull; Monotonic Deque</span>
+  </header>
+
+  <div class="card controls">
+    <div class="btn-group">
+      <button id="btnReset">&#8634; Reset</button>
+      <button id="btnPrev">&larr; Prev</button>
+      <button id="btnPlay" class="primary">&#9654; Play</button>
+      <button id="btnNext">Next &rarr;</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="step-pill" id="stepCounter">Step 1 / 1</span>
+      <span id="statusText" style="color:var(--muted);font-size:0.88rem;">Ready</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Input Array &amp; Active Window (k = 3)</div>
+    <div class="arr-strip" id="arrStrip"></div>
+  </div>
+
+  <div class="dq-wrap">
+    <div class="card">
+      <div class="section-title">Monotonic Decreasing Deque (front = max)</div>
+      <div class="dq-row" id="dqRow"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Output Array (ans)</div>
+      <div class="ans-row" id="ansRow"></div>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Step Explanation</div>
+      <p id="explainText" style="font-size:0.94rem;"></p>
+      <div class="explain-meta" id="explainMeta"></div>
+    </div>
+  </div>
+
+  <p class="kbd-hint">Keyboard: <kbd>&larr;</kbd> Prev &nbsp;&bull;&nbsp; <kbd>&rarr;</kbd> Next &nbsp;&bull;&nbsp; <kbd>Space</kbd> Play/Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset</p>
+</div>
+
+<script>
+(function() {
+  const nums = [1, 3, -1, -3, 5, 3, 6, 7];
+  const k = 3;
+
+  function generateSteps() {
+    const steps = [];
+    const dq = [];
+    const ans = [];
+
+    steps.push({
+      i: -1, winL: 0, winR: -1, dq: [], ans: [], emitted: false, done: false,
+      title: "Initialize",
+      explanation: `Start with an empty deque dq and ans = []. As i scans nums, dq stores indices in strictly decreasing order of value so dq.front() is always the current window's maximum.`,
+      formula: "deque<int> dq; vector<int> ans; k = 3"
+    });
+
+    for (let i = 0; i < nums.length; i++) {
+      const winL = Math.max(0, i - k + 1);
+      const poppedFront = [];
+      while (dq.length && dq[0] <= i - k) {
+        poppedFront.push(dq.shift());
+      }
+      const poppedBack = [];
+      while (dq.length && nums[dq[dq.length - 1]] <= nums[i]) {
+        poppedBack.push(dq.pop());
+      }
+      dq.push(i);
+
+      const emitted = i >= k - 1;
+      if (emitted) ans.push(nums[dq[0]]);
+
+      const notes = [];
+      if (poppedFront.length) notes.push(`Expired front idx [${poppedFront.join(",")}] (<= ${i - k}).`);
+      if (poppedBack.length) notes.push(`Popped dominated back [${poppedBack.map(x => `${x}(${nums[x]})`).join(", ")}] <= ${nums[i]}.`);
+      notes.push(`Pushed idx ${i} (val ${nums[i]}).`);
+      if (emitted) notes.push(`Window [${winL}..${i}] full → emit max nums[${dq[0]}] = ${nums[dq[0]]}.`);
+      else notes.push(`Window not yet full (need i >= ${k - 1}).`);
+
+      steps.push({
+        i, winL, winR: i, dq: dq.slice(), ans: ans.slice(), emitted, done: false,
+        title: emitted ? `Emit Max = ${nums[dq[0]]}` : `Warm up (i=${i})`,
+        explanation: notes.join(" "),
+        formula: `dq(idx)=[${dq.join(",")}]  dq(val)=[${dq.map(x => nums[x]).join(",")}]${emitted ? `  → ans.push_back(${nums[dq[0]]})` : ""}`
+      });
+    }
+
+    steps.push({
+      i: nums.length - 1, winL: nums.length - k, winR: nums.length - 1,
+      dq: dq.slice(), ans: ans.slice(), emitted: false, done: true,
+      title: "Finished",
+      explanation: `Every index was pushed once and popped at most once (O(n) time). Final sliding window maximums: [${ans.join(", ")}].`,
+      formula: `return [${ans.join(", ")}];`
+    });
+
+    return steps;
+  }
+
+  const steps = generateSteps();
+  let cur = 0, timer = null;
+
+  function render() {
+    const s = steps[cur];
+    const strip = document.getElementById("arrStrip");
+    strip.innerHTML = "";
+    const maxIdx = s.dq.length ? s.dq[0] : -1;
+
+    nums.forEach((v, idx) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      const box = document.createElement("div");
+      box.className = "num-box";
+      if (s.winR >= 0 && idx >= s.winL && idx <= s.winR) box.classList.add("in-win");
+      if (s.emitted && idx === maxIdx) box.classList.add("win-max");
+      if (!s.done && idx === s.i) box.classList.add("cur-i");
+      box.textContent = v;
+
+      const idxEl = document.createElement("div");
+      idxEl.className = "idx";
+      idxEl.textContent = `i=${idx}`;
+
+      const tagRow = document.createElement("div");
+      tagRow.style.display = "flex"; tagRow.style.gap = "4px"; tagRow.style.minHeight = "20px";
+      if (!s.done && idx === s.i) tagRow.innerHTML += `<span class="tag tag-i">i</span>`;
+      if (s.dq.length && idx === maxIdx && (s.emitted || s.done)) tagRow.innerHTML += `<span class="tag tag-max">MAX</span>`;
+
+      cell.appendChild(box); cell.appendChild(idxEl); cell.appendChild(tagRow);
+      strip.appendChild(cell);
+    });
+
+    const dqRow = document.getElementById("dqRow");
+    if (!s.dq.length) {
+      dqRow.innerHTML = `<span style="color:var(--muted);font-size:0.88rem;">(empty)</span>`;
+    } else {
+      dqRow.innerHTML = `<span class="dq-end">FRONT &rarr;</span>` +
+        s.dq.map((idx, pos) => `<div class="dq-item ${pos === 0 ? "front" : ""}"><span class="val">${nums[idx]}</span><span class="sub">idx ${idx}</span></div>`).join("") +
+        `<span class="dq-end">&larr; BACK</span>`;
+    }
+
+    const ansRow = document.getElementById("ansRow");
+    ansRow.innerHTML = s.ans.length
+      ? s.ans.map((v, idx) => `<span class="ans-chip ${s.emitted && idx === s.ans.length - 1 ? "new-chip" : ""}">${v}</span>`).join("")
+      : `<span style="color:var(--muted);font-size:0.88rem;">(waiting for first full window)</span>`;
+
+    document.getElementById("stepCounter").textContent = `Step ${cur + 1} / ${steps.length}`;
+    document.getElementById("statusText").textContent = s.title;
+    document.getElementById("explainText").textContent = s.explanation;
+    document.getElementById("explainMeta").textContent = s.formula;
+
+    document.getElementById("varsGrid").innerHTML = [
+      ["i", s.i < 0 ? "—" : s.i],
+      ["window", s.winR < 0 ? "—" : `[${s.winL}..${s.winR}]`],
+      ["dq.front()", s.dq.length ? `${s.dq[0]} (${nums[s.dq[0]]})` : "—"],
+      ["ans.size()", s.ans.length]
+    ].map(([k, v]) => `<div class="var-box"><div class="var-label">${k}</div><div class="var-val">${v}</div></div>`).join("");
+
+    document.getElementById("btnPrev").disabled = cur === 0;
+    document.getElementById("btnNext").disabled = cur === steps.length - 1;
+    document.getElementById("btnReset").disabled = cur === 0 && !timer;
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("btnPlay").innerHTML = "&#9654; Play"; }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    document.getElementById("btnPlay").innerHTML = "&#10074;&#10074; Pause";
+    render();
+    timer = setInterval(() => { if (cur < steps.length - 1) { cur++; render(); } else stopPlay(); }, 1350);
+  }
+  document.getElementById("btnReset").onclick = () => { stopPlay(); cur = 0; render(); };
+  document.getElementById("btnPrev").onclick = () => { stopPlay(); if (cur > 0) { cur--; render(); } };
+  document.getElementById("btnNext").onclick = () => { stopPlay(); if (cur < steps.length - 1) { cur++; render(); } };
+  document.getElementById("btnPlay").onclick = togglePlay;
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stopPlay(); if (cur > 0) { cur--; render(); } }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stopPlay(); if (cur < steps.length - 1) { cur++; render(); } }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === "r") { stopPlay(); cur = 0; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11. Container With Most Water — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+  header p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 8px 14px; border-radius: 9px; transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  button:hover:not(:disabled) { border-color: var(--indigo); background: #273449; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.primary:hover:not(:disabled) { background: #4f46e5; }
+  .step-info { display: flex; align-items: center; gap: 12px; font-size: 0.88rem; color: var(--muted); }
+  .step-pill {
+    background: var(--panel-2); border: 1px solid var(--border); padding: 5px 12px;
+    border-radius: 8px; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .stage-wrap { overflow-x: auto; }
+  svg { width: 100%; max-width: 980px; height: auto; display: block; margin: 0 auto; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+    margin-top: 10px; font-size: 0.8rem; color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
+  @media (max-width: 760px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .section-title {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); font-weight: 700; margin-bottom: 12px;
+  }
+  .vars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; text-align: center;
+  }
+  .var-label { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .var-val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .var-box.highlight { border-color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
+  .var-box.highlight .var-val { color: var(--emerald); }
+  .explain-text { font-size: 0.96rem; color: var(--text); }
+  .explain-meta {
+    margin-top: 10px; font-size: 0.82rem; color: var(--cyan);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.25);
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+  kbd {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 6px; font-size: 0.72rem; font-family: ui-monospace, monospace; color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>11. Container With Most Water</h1>
+      <p>Greedy inward two-pointer sweep &bull; Official Example 1: <code>height = [1,8,6,2,5,4,8,3,7]</code></p>
+    </div>
+    <span class="badge">Medium &bull; Two Pointers</span>
+  </header>
+
+  <div class="card controls">
+    <div class="btn-group">
+      <button id="btnReset" title="Reset (R)">&#8634; Reset</button>
+      <button id="btnPrev" title="Previous (Left Arrow)">&larr; Prev</button>
+      <button id="btnPlay" class="primary" title="Play / Pause (Space)">&#9654; Play</button>
+      <button id="btnNext" title="Next (Right Arrow)">Next &rarr;</button>
+    </div>
+    <div class="step-info">
+      <span class="step-pill" id="stepCounter">Step 1 / 1</span>
+      <span id="statusText">Ready</span>
+    </div>
+  </div>
+
+  <div class="card stage-wrap">
+    <svg id="chart" viewBox="0 0 920 360" aria-label="Container With Most Water bar chart"></svg>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:#6366f1"></span>Left pointer (L)</span>
+      <span class="legend-item"><span class="swatch" style="background:#22d3ee"></span>Right pointer (R)</span>
+      <span class="legend-item"><span class="swatch" style="background:rgba(56,189,248,0.4)"></span>Current water</span>
+      <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Best container so far</span>
+      <span class="legend-item"><span class="swatch" style="background:#334155"></span>Discarded wall</span>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Step Explanation</div>
+      <p class="explain-text" id="explainText"></p>
+      <div class="explain-meta" id="explainMeta"></div>
+    </div>
+  </div>
+
+  <p class="kbd-hint">Keyboard: <kbd>&larr;</kbd> Prev &nbsp;&bull;&nbsp; <kbd>&rarr;</kbd> Next &nbsp;&bull;&nbsp; <kbd>Space</kbd> Play/Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset</p>
+</div>
+
+<script>
+(function() {
+  const height = [1, 8, 6, 2, 5, 4, 8, 3, 7];
+  const n = height.length;
+  const maxH = Math.max(...height);
+
+  // Build steps matching the exact C++ solution
+  function generateSteps() {
+    const steps = [];
+    let left = 0, right = n - 1, ans = 0;
+    let bestL = -1, bestR = -1;
+
+    steps.push({
+      left, right, h: null, width: right - left, area: null, ans,
+      bestL, bestR, newBest: false, move: "none", done: false,
+      title: "Initialize",
+      explanation: "Place left at 0 (widest start) and right at n - 1 = 8. Set ans = 0. Each iteration computes the water trapped between the two walls and discards the shorter limiting wall.",
+      formula: "left = 0, right = 8, ans = 0"
+    });
+
+    while (left < right) {
+      const h = Math.min(height[left], height[right]);
+      const width = right - left;
+      const area = h * width;
+      const newBest = area > ans;
+      if (newBest) {
+        ans = area;
+        bestL = left;
+        bestR = right;
+      }
+
+      const moveLeft = height[left] < height[right];
+      const moveDesc = moveLeft
+        ? `height[${left}] (${height[left]}) < height[${right}] (${height[right]}) → move left++ to ${left + 1}.`
+        : `height[${left}] (${height[left]}) >= height[${right}] (${height[right]}) → move right-- to ${right - 1}.`;
+
+      steps.push({
+        left, right, h, width, area, ans,
+        bestL, bestR, newBest,
+        move: moveLeft ? "left" : "right",
+        done: false,
+        title: newBest ? "New Maximum!" : "Evaluate Pair",
+        explanation: `Between L=${left} (height ${height[left]}) and R=${right} (height ${height[right]}), the shorter wall caps height at ${h}. Width is ${width}, giving area ${area}.${newBest ? " That beats the previous best!" : " Not better than current best " + ans + "."} Next: ${moveDesc}`,
+        formula: `area = min(${height[left]}, ${height[right]}) * (${right} - ${left}) = ${h} * ${width} = ${area}  |  ans = ${ans}`
+      });
+
+      if (moveLeft) left++;
+      else right--;
+    }
+
+    steps.push({
+      left, right, h: null, width: 0, area: null, ans,
+      bestL, bestR, newBest: false, move: "done", done: true,
+      title: "Finished",
+      explanation: `Pointers met at index ${left} (left < right is false). Return the maximum area found: ${ans}, formed by walls at indices ${bestL} (height ${height[bestL]}) and ${bestR} (height ${height[bestR]}).`,
+      formula: `return ans;  // ${ans}`
+    });
+
+    return steps;
+  }
+
+  const steps = generateSteps();
+  let cur = 0;
+  let timer = null;
+
+  const svg = document.getElementById("chart");
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderChart(s) {
+    svg.innerHTML = "";
+    const padL = 56, padR = 40, padT = 36, padB = 64;
+    const W = 920 - padL - padR;
+    const H = 360 - padT - padB;
+    const baseY = padT + H;
+    const stepX = W / (n - 1);
+    const barW = 22;
+
+    const xOf = i => padL + i * stepX;
+    const yOf = val => baseY - (val / maxH) * H;
+
+    // Horizontal grid lines
+    for (let g = 0; g <= maxH; g += 2) {
+      const y = yOf(g);
+      svg.appendChild(el("line", { x1: padL - 16, y1: y, x2: padL + W + 16, y2: y, stroke: "#1e293b", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: padL - 22, y: y + 4, fill: "#64748b", "font-size": 12, "text-anchor": "end" }, g));
+    }
+
+    // Current water rectangle
+    if (!s.done && s.left < s.right) {
+      const waterH = Math.min(height[s.left], height[s.right]);
+      const wy = yOf(waterH);
+      const rx = xOf(s.left);
+      const rw = xOf(s.right) - rx;
+      svg.appendChild(el("rect", {
+        x: rx, y: wy, width: rw, height: baseY - wy,
+        fill: s.newBest ? "rgba(16, 185, 129, 0.28)" : "rgba(56, 189, 248, 0.24)",
+        stroke: s.newBest ? "#10b981" : "#38bdf8",
+        "stroke-width": 1.5,
+        "stroke-dasharray": s.newBest ? "none" : "5 4"
+      }));
+
+      // Area label centered inside water
+      if (s.area !== null) {
+        const labelY = Math.min(baseY - 14, wy + (baseY - wy) / 2 + 5);
+        svg.appendChild(el("text", {
+          x: rx + rw / 2, y: labelY, fill: s.newBest ? "#6ee7b7" : "#bae6fd",
+          "font-size": 14, "font-weight": 700, "text-anchor": "middle"
+        }, `area = ${s.area}`));
+      }
+    }
+
+    // Best container outline
+    if (s.bestL !== -1 && (s.done || s.bestL !== s.left || s.bestR !== s.right)) {
+      const bh = Math.min(height[s.bestL], height[s.bestR]);
+      const by = yOf(bh);
+      svg.appendChild(el("rect", {
+        x: xOf(s.bestL), y: by, width: xOf(s.bestR) - xOf(s.bestL), height: baseY - by,
+        fill: s.done ? "rgba(16, 185, 129, 0.28)" : "none",
+        stroke: "#10b981", "stroke-width": 2.5, "stroke-dasharray": s.done ? "none" : "6 4"
+      }));
+      if (s.done) {
+        svg.appendChild(el("text", {
+          x: (xOf(s.bestL) + xOf(s.bestR)) / 2,
+          y: by + (baseY - by) / 2 + 6,
+          fill: "#6ee7b7", "font-size": 18, "font-weight": 800, "text-anchor": "middle"
+        }, `MAX AREA = ${s.ans}`));
+      }
+    }
+
+    // x-axis
+    svg.appendChild(el("line", { x1: padL - 18, y1: baseY, x2: padL + W + 18, y2: baseY, stroke: "#475569", "stroke-width": 2 }));
+
+    // Vertical lines (bars)
+    for (let i = 0; i < n; i++) {
+      const x = xOf(i);
+      const y = yOf(height[i]);
+      const isL = !s.done && i === s.left;
+      const isR = !s.done && i === s.right;
+      const isBestEnd = s.done && (i === s.bestL || i === s.bestR);
+      const discarded = !s.done && (i < s.left || i > s.right);
+
+      let color = "#475569";
+      if (discarded) color = "#1f2937";
+      if (isL) color = "#6366f1";
+      if (isR) color = "#22d3ee";
+      if (isBestEnd) color = "#10b981";
+
+      svg.appendChild(el("rect", {
+        x: x - barW / 2, y, width: barW, height: baseY - y, rx: 4,
+        fill: color,
+        stroke: isL || isR || isBestEnd ? "#f8fafc" : "#334155",
+        "stroke-width": isL || isR || isBestEnd ? 1.5 : 1
+      }));
+
+      // Height label above bar
+      svg.appendChild(el("text", {
+        x, y: y - 8, fill: discarded ? "#475569" : "#f1f5f9",
+        "font-size": 13, "font-weight": 700, "text-anchor": "middle"
+      }, height[i]));
+
+      // Index label below axis
+      svg.appendChild(el("text", {
+        x, y: baseY + 20, fill: "#94a3b8", "font-size": 12, "text-anchor": "middle"
+      }, `i=${i}`));
+
+      // Pointer badge
+      if (isL) {
+        svg.appendChild(el("rect", { x: x - 14, y: baseY + 29, width: 28, height: 22, rx: 6, fill: "#6366f1" }));
+        svg.appendChild(el("text", { x, y: baseY + 44, fill: "#fff", "font-size": 12, "font-weight": 700, "text-anchor": "middle" }, "L"));
+      }
+      if (isR) {
+        svg.appendChild(el("rect", { x: x - 14, y: baseY + 29, width: 28, height: 22, rx: 6, fill: "#0891b2" }));
+        svg.appendChild(el("text", { x, y: baseY + 44, fill: "#fff", "font-size": 12, "font-weight": 700, "text-anchor": "middle" }, "R"));
+      }
+    }
+  }
+
+  function render() {
+    const s = steps[cur];
+    renderChart(s);
+
+    document.getElementById("stepCounter").textContent = `Step ${cur + 1} / ${steps.length}`;
+    document.getElementById("statusText").textContent = s.title;
+    document.getElementById("explainText").textContent = s.explanation;
+    document.getElementById("explainMeta").textContent = s.formula;
+
+    const vars = [
+      { k: "left", v: s.left },
+      { k: "right", v: s.right },
+      { k: "h = min", v: s.h === null ? "—" : s.h },
+      { k: "width", v: s.width },
+      { k: "area", v: s.area === null ? "—" : s.area, hl: s.newBest },
+      { k: "ans (max)", v: s.ans, hl: s.done || s.newBest }
+    ];
+    document.getElementById("varsGrid").innerHTML = vars.map(item =>
+      `<div class="var-box ${item.hl ? "highlight" : ""}">
+        <div class="var-label">${item.k}</div>
+        <div class="var-val">${item.v}</div>
+      </div>`
+    ).join("");
+
+    document.getElementById("btnPrev").disabled = cur === 0;
+    document.getElementById("btnNext").disabled = cur === steps.length - 1;
+    document.getElementById("btnReset").disabled = cur === 0 && !timer;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("btnPlay").innerHTML = "&#9654; Play";
+  }
+
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (cur === steps.length - 1) cur = 0;
+    document.getElementById("btnPlay").innerHTML = "&#10074;&#10074; Pause";
+    render();
+    timer = setInterval(() => {
+      if (cur < steps.length - 1) { cur++; render(); }
+      else stopPlay();
+    }, 1150);
+  }
+
+  document.getElementById("btnReset").onclick = () => { stopPlay(); cur = 0; render(); };
+  document.getElementById("btnPrev").onclick = () => { stopPlay(); if (cur > 0) { cur--; render(); } };
+  document.getElementById("btnNext").onclick = () => { stopPlay(); if (cur < steps.length - 1) { cur++; render(); } };
+  document.getElementById("btnPlay").onclick = togglePlay;
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stopPlay(); if (cur > 0) { cur--; render(); } }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stopPlay(); if (cur < steps.length - 1) { cur++; render(); } }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === "r") { stopPlay(); cur = 0; render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
