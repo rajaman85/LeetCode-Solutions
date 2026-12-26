@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>24. Swap Nodes in Pairs — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1222; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --indigo: #6366f1; --cyan: #22d3ee;
+    --green: #34d399; --amber: #fbbf24; --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    display: flex; justify-content: center;
+  }
+  .app { width: 100%; max-width: 1000px; display: flex; flex-direction: column; gap: 16px; }
+  header, .controls, .stage, .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: rgba(251,191,36,0.16); color: var(--amber); margin-left: 8px;
+  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: rgba(99,102,241,0.22); }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-info { margin-left: auto; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage { padding: 16px; overflow-x: auto; }
+  svg { width: 100%; height: 220px; display: block; min-width: 720px; }
+  .code-line {
+    margin-top: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem;
+    color: var(--cyan);
+  }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .card h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
+  .vars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .var-box .k { font-size: 0.72rem; color: var(--muted); }
+  .var-box .v { font-family: ui-monospace, Menlo, monospace; font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+  .explain { font-size: 0.93rem; line-height: 1.55; }
+  .hint { font-size: 0.78rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>24. Swap Nodes in Pairs <span class="badge">Medium</span></h1>
+    <p>Example 1: head = [1, 2, 3, 4] → [2, 1, 4, 3] using iterative dummy-head pointer rewiring</p>
+  </header>
+
+  <div class="controls">
+    <button class="ctrl" id="resetBtn">Reset</button>
+    <button class="ctrl" id="prevBtn">← Prev</button>
+    <button class="ctrl primary" id="playBtn">Play</button>
+    <button class="ctrl" id="nextBtn">Next →</button>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 820 220"></svg>
+    <div class="code-line" id="codeLine"></div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+    </div>
+  </div>
+  <p class="hint">Shortcuts: <strong>←</strong> Prev · <strong>→</strong> Next · <strong>Space</strong> Play/Pause</p>
+</div>
+
+<script>
+const NODE_META = {
+  D: { label: "dummy", dashed: true },
+  1: { label: "1" },
+  2: { label: "2" },
+  3: { label: "3" },
+  4: { label: "4" },
+  N: { label: "null", isNull: true }
+};
+
+const STEPS = [
+  {
+    order: ["D", "1", "2", "3", "4", "N"],
+    edges: [["D","1"],["1","2"],["2","3"],["3","4"],["4","N"]],
+    prev: "D", first: null, second: null, hiEdge: null,
+    code: "ListNode dummy(0); dummy.next = head; ListNode* prev = &dummy;",
+    explain: "Anchor a stack dummy node before head (1) so the very first pair has a valid predecessor prev."
+  },
+  {
+    order: ["D", "1", "2", "3", "4", "N"],
+    edges: [["D","1"],["1","2"],["2","3"],["3","4"],["4","N"]],
+    prev: "D", first: "1", second: "2", hiEdge: null,
+    code: "ListNode* first = prev->next; ListNode* second = first->next;",
+    explain: "Pair 1 exists (prev->next = 1 and prev->next->next = 2). Name first = node 1 and second = node 2."
+  },
+  {
+    order: ["D", "1", "2", "3", "4", "N"],
+    edges: [["D","1"],["1","3"],["2","3"],["3","4"],["4","N"]],
+    prev: "D", first: "1", second: "2", hiEdge: ["1","3"], arc: [["1","3","above"]],
+    code: "first->next = second->next;  // 1 -> 3",
+    explain: "Step 1 of rewiring: point node 1 directly to node 3 so we never lose the remainder of the list."
+  },
+  {
+    order: ["D", "1", "2", "3", "4", "N"],
+    edges: [["D","1"],["1","3"],["2","1"],["3","4"],["4","N"]],
+    prev: "D", first: "1", second: "2", hiEdge: ["2","1"], arc: [["1","3","above"]],
+    code: "second->next = first;  // 2 -> 1",
+    explain: "Step 2 of rewiring: flip the link inside the pair so node 2 now points back to node 1."
+  },
+  {
+    order: ["D", "1", "2", "3", "4", "N"],
+    edges: [["D","2"],["1","3"],["2","1"],["3","4"],["4","N"]],
+    prev: "D", first: "1", second: "2", hiEdge: ["D","2"], arc: [["D","2","below"],["1","3","above"]],
+    code: "prev->next = second;  // dummy -> 2",
+    explain: "Step 3 of rewiring: connect prev (dummy) to node 2, completing the swap of pair (1, 2) → (2, 1)."
+  },
+  {
+    order: ["D", "2", "1", "3", "4", "N"],
+    edges: [["D","2"],["2","1"],["1","3"],["3","4"],["4","N"]],
+    prev: "1", first: null, second: null, hiEdge: null,
+    code: "prev = first;  // prev moves to node 1",
+    explain: "Straighten the diagram to see the actual chain: dummy → 2 → 1 → 3 → 4. Advance prev = first (node 1), right before the next pair."
+  },
+  {
+    order: ["D", "2", "1", "3", "4", "N"],
+    edges: [["D","2"],["2","1"],["1","3"],["3","4"],["4","N"]],
+    prev: "1", first: "3", second: "4", hiEdge: null,
+    code: "ListNode* first = prev->next; ListNode* second = first->next;",
+    explain: "Pair 2 exists (prev->next = 3 and prev->next->next = 4). Set first = node 3 and second = node 4."
+  },
+  {
+    order: ["D", "2", "1", "3", "4", "N"],
+    edges: [["D","2"],["2","1"],["1","3"],["3","N"],["4","N"]],
+    prev: "1", first: "3", second: "4", hiEdge: ["3","N"], arc: [["3","N","above"]],
+    code: "first->next = second->next;  // 3 -> null",
+    explain: "Step 1 of rewiring: point node 3 to node 4's next (null)."
+  },
+  {
+    order: ["D", "2", "1", "3", "4", "N"],
+    edges: [["D","2"],["2","1"],["1","3"],["3","N"],["4","3"]],
+    prev: "1", first: "3", second: "4", hiEdge: ["4","3"], arc: [["3","N","above"]],
+    code: "second->next = first;  // 4 -> 3",
+    explain: "Step 2 of rewiring: point node 4 back to node 3."
+  },
+  {
+    order: ["D", "2", "1", "3", "4", "N"],
+    edges: [["D","2"],["2","1"],["1","4"],["3","N"],["4","3"]],
+    prev: "1", first: "3", second: "4", hiEdge: ["1","4"], arc: [["1","4","below"],["3","N","above"]],
+    code: "prev->next = second;  // 1 -> 4",
+    explain: "Step 3 of rewiring: link prev (node 1) to node 4, completing the swap of pair (3, 4) → (4, 3)."
+  },
+  {
+    order: ["D", "2", "1", "4", "3", "N"],
+    edges: [["D","2"],["2","1"],["1","4"],["4","3"],["3","N"]],
+    prev: "3", first: null, second: null, hiEdge: null,
+    code: "prev = first;  // while (prev->next && prev->next->next) is false → return dummy.next;",
+    explain: "Done! prev is now node 3 and prev->next is null, so the loop terminates. Return dummy.next → [2, 1, 4, 3]."
+  }
+];
+
+let idx = 0, timer = null;
+const X_POS = [80, 215, 350, 485, 620, 745];
+const Y = 112;
+
+function render() {
+  const s = STEPS[idx];
+  const svg = document.getElementById("svg");
+  const pos = {};
+  s.order.forEach((id, i) => { pos[id] = { x: X_POS[i], y: Y }; });
+
+  let defs = `<defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+    <marker id="arrHi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee"/></marker>
+  </defs>`;
+
+  let edgesHtml = "";
+  const arcMap = {};
+  (s.arc || []).forEach(([a,b,dir]) => { arcMap[a+"->"+b] = dir; });
+
+  s.edges.forEach(([a, b]) => {
+    const p1 = pos[a], p2 = pos[b];
+    const isHi = s.hiEdge && s.hiEdge[0] === a && s.hiEdge[1] === b;
+    const stroke = isHi ? "#22d3ee" : "#64748b";
+    const sw = isHi ? 3 : 2;
+    const mk = isHi ? "url(#arrHi)" : "url(#arr)";
+    const key = a + "->" + b;
+
+    if (arcMap[key] === "above") {
+      const mx = (p1.x + p2.x) / 2;
+      edgesHtml += `<path d="M ${p1.x} ${p1.y - 26} Q ${mx} ${p1.y - 82} ${p2.x} ${p2.y - 26}" fill="none" stroke="${stroke}" stroke-width="${sw}" marker-end="${mk}"/>`;
+    } else if (arcMap[key] === "below") {
+      const mx = (p1.x + p2.x) / 2;
+      edgesHtml += `<path d="M ${p1.x} ${p1.y + 26} Q ${mx} ${p1.y + 82} ${p2.x} ${p2.y + 26}" fill="none" stroke="${stroke}" stroke-width="${sw}" marker-end="${mk}"/>`;
+    } else if (p2.x > p1.x) {
+      edgesHtml += `<line x1="${p1.x + 28}" y1="${p1.y}" x2="${p2.x - 30}" y2="${p2.y}" stroke="${stroke}" stroke-width="${sw}" marker-end="${mk}"/>`;
+    } else {
+      edgesHtml += `<line x1="${p1.x - 28}" y1="${p1.y + 8}" x2="${p2.x + 30}" y2="${p2.y + 8}" stroke="${stroke}" stroke-width="${sw}" marker-end="${mk}"/>`;
+    }
+  });
+
+  let nodesHtml = "";
+  s.order.forEach((id) => {
+    const p = pos[id], meta = NODE_META[id];
+    let stroke = "#475569", fill = "#0b1222";
+    if (id === s.prev) { stroke = "#34d399"; fill = "rgba(52,211,153,0.16)"; }
+    if (id === s.first) { stroke = "#22d3ee"; fill = "rgba(34,211,238,0.16)"; }
+    if (id === s.second) { stroke = "#fbbf24"; fill = "rgba(251,191,36,0.16)"; }
+    const dash = (meta.dashed || meta.isNull) ? 'stroke-dasharray="5,4"' : "";
+    const w = meta.isNull ? 52 : 56, h = meta.isNull ? 38 : 50;
+    nodesHtml += `<rect x="${p.x - w/2}" y="${p.y - h/2}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.2" ${dash}/>`;
+    nodesHtml += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" fill="${meta.dashed || meta.isNull ? '#94a3b8' : '#f1f5f9'}" font-size="${meta.dashed || meta.isNull ? '13' : '18'}" font-weight="700">${meta.label}</text>`;
+
+    const tags = [];
+    if (id === s.prev) tags.push(["prev", "#34d399"]);
+    if (id === s.first) tags.push(["first", "#22d3ee"]);
+    if (id === s.second) tags.push(["second", "#fbbf24"]);
+    tags.forEach(([label, color], ti) => {
+      nodesHtml += `<rect x="${p.x - 26}" y="${p.y - 54 - ti*20}" width="52" height="17" rx="4" fill="${color}" fill-opacity="0.22"/>`;
+      nodesHtml += `<text x="${p.x}" y="${p.y - 42 - ti*20}" text-anchor="middle" fill="${color}" font-size="11" font-weight="700">${label}</text>`;
+    });
+  });
+
+  svg.innerHTML = defs + edgesHtml + nodesHtml;
+  document.getElementById("codeLine").textContent = s.code;
+  document.getElementById("explainText").textContent = s.explain;
+  document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${STEPS.length}`;
+  document.getElementById("varsGrid").innerHTML = [
+    ["prev", s.prev === "D" ? "dummy" : `node(${s.prev})`],
+    ["first", s.first ? `node(${s.first})` : "—"],
+    ["second", s.second ? `node(${s.second})` : "—"],
+    ["list order", s.order.filter(x => x !== "D" && x !== "N").join(" → ")]
+  ].map(([k, v]) => `<div class="var-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === STEPS.length - 1;
+}
+
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("playBtn").textContent = "Play"; }
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === STEPS.length - 1) idx = 0;
+  document.getElementById("playBtn").textContent = "Pause";
+  timer = setInterval(() => { if (idx < STEPS.length - 1) { idx++; render(); } else stopPlay(); }, 1300);
+}
+document.getElementById("resetBtn").onclick = () => { stopPlay(); idx = 0; render(); };
+document.getElementById("prevBtn").onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+document.getElementById("nextBtn").onclick = () => { stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } };
+document.getElementById("playBtn").onclick = togglePlay;
+document.addEventListener("keydown", (e) => {
+  if (e.code === "ArrowRight") { stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } }
+  else if (e.code === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+  else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+});
+render();
+</script>
+</body>
+</html>

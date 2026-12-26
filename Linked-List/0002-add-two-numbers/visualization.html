@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2. Add Two Numbers — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1222;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .app { width: 100%; max-width: 1020px; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  .title h1 { font-size: 1.25rem; font-weight: 700; }
+  .title p { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: rgba(251, 191, 36, 0.16); color: var(--amber); margin-left: 8px; vertical-align: middle;
+  }
+  .examples { display: flex; gap: 8px; }
+  .tab {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+  }
+  .tab.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+  }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-info { margin-left: auto; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+    display: flex; flex-direction: column; gap: 20px; overflow-x: auto;
+  }
+  .list-row { display: flex; align-items: center; gap: 12px; min-height: 76px; }
+  .row-label { width: 88px; flex-shrink: 0; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+  .nodes { display: flex; align-items: center; gap: 6px; }
+  .node-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+  .ptr-tag {
+    font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+    min-height: 16px; line-height: 14px; letter-spacing: 0.02em;
+  }
+  .ptr-l1 { background: rgba(34, 211, 238, 0.2); color: var(--cyan); }
+  .ptr-l2 { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+  .ptr-curr { background: rgba(52, 211, 153, 0.2); color: var(--green); }
+  .node {
+    width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; font-weight: 700; border: 2px solid var(--border); background: var(--panel-2);
+    transition: all 0.25s ease;
+  }
+  .node.dummy { border-style: dashed; color: var(--muted); font-size: 0.72rem; }
+  .node.active-l1 { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); color: #fff; box-shadow: 0 0 14px rgba(34,211,238,0.28); }
+  .node.active-l2 { border-color: var(--amber); background: rgba(251, 191, 36, 0.16); color: #fff; box-shadow: 0 0 14px rgba(251,191,36,0.28); }
+  .node.new-out { border-color: var(--green); background: rgba(52, 211, 153, 0.18); color: #fff; box-shadow: 0 0 14px rgba(52,211,153,0.3); }
+  .node.used { opacity: 0.45; }
+  .node.null { border: 1px dashed var(--border); color: var(--muted); font-size: 0.7rem; width: 42px; height: 34px; background: transparent; }
+  .arrow { color: var(--muted); font-size: 1rem; margin-top: 18px; }
+  .calc-bar {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92rem;
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+  }
+  .calc-bar .pill { padding: 3px 9px; border-radius: 6px; font-weight: 700; }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  }
+  .card h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
+  .vars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .var-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  }
+  .var-box .k { font-size: 0.72rem; color: var(--muted); }
+  .var-box .v { font-family: ui-monospace, Menlo, monospace; font-size: 0.98rem; font-weight: 700; margin-top: 2px; }
+  .explain { font-size: 0.93rem; line-height: 1.55; color: var(--text); }
+  .hint { font-size: 0.78rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title">
+      <h1>2. Add Two Numbers <span class="badge">Medium</span></h1>
+      <p>Iterative digit-by-digit addition with carry &amp; stack-allocated dummy head</p>
+    </div>
+    <div class="examples">
+      <button class="tab active" id="ex1Btn">Ex 1: 342 + 465</button>
+      <button class="tab" id="ex3Btn">Ex 3: 9999999 + 9999</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <button class="ctrl" id="resetBtn">Reset</button>
+    <button class="ctrl" id="prevBtn">← Prev</button>
+    <button class="ctrl primary" id="playBtn">Play</button>
+    <button class="ctrl" id="nextBtn">Next →</button>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+
+  <div class="stage">
+    <div class="list-row">
+      <div class="row-label" style="color: var(--cyan);">l1 (rev)</div>
+      <div class="nodes" id="l1Row"></div>
+    </div>
+    <div class="list-row">
+      <div class="row-label" style="color: var(--amber);">l2 (rev)</div>
+      <div class="nodes" id="l2Row"></div>
+    </div>
+    <div class="calc-bar" id="calcBar"></div>
+    <div class="list-row">
+      <div class="row-label" style="color: var(--green);">result</div>
+      <div class="nodes" id="outRow"></div>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+    </div>
+  </div>
+  <p class="hint">Shortcuts: <strong>←</strong> Prev · <strong>→</strong> Next · <strong>Space</strong> Play/Pause</p>
+</div>
+
+<script>
+const EXAMPLES = {
+  ex1: { l1: [2, 4, 3], l2: [5, 6, 4], label: "342 + 465 = 807" },
+  ex3: { l1: [9, 9, 9, 9, 9, 9, 9], l2: [9, 9, 9, 9], label: "9,999,999 + 9,999 = 10,009,998" }
+};
+
+function buildSteps(ex) {
+  const { l1, l2 } = ex;
+  const steps = [];
+  let i = 0, j = 0, carry = 0;
+  const out = [];
+
+  steps.push({
+    i, j, carryIn: 0, carryOut: 0, d1: null, d2: null, sum: null, digit: null,
+    out: [...out], phase: "init",
+    explain: `Initialize stack sentinel dummy(0), tail pointer curr = &dummy, and carry = 0. Ready to process ${ex.label}.`
+  });
+
+  let iter = 1;
+  while (i < l1.length || j < l2.length || carry > 0) {
+    const d1 = i < l1.length ? l1[i] : null;
+    const d2 = j < l2.length ? l2[j] : null;
+    const carryIn = carry;
+    const sum = carryIn + (d1 ?? 0) + (d2 ?? 0);
+    const digit = sum % 10;
+    carry = Math.floor(sum / 10);
+    const curI = i, curJ = j;
+    if (d1 !== null) i++;
+    if (d2 !== null) j++;
+    out.push(digit);
+
+    const parts = [`carry(${carryIn})`];
+    if (d1 !== null) parts.push(`l1(${d1})`);
+    if (d2 !== null) parts.push(`l2(${d2})`);
+
+    let note = `Iteration ${iter}: while (l1 || l2 || carry) is true.`;
+    if (d1 === null && d2 === null) {
+      note += ` Both lists are exhausted, so only leftover carry = ${carryIn} creates a final node!`;
+    } else if (d2 === null) {
+      note += ` l2 is exhausted (treated as 0), so we add l1->val (${d1}) + carry (${carryIn}).`;
+    } else {
+      note += ` Compute sum = ${parts.join(" + ")} = ${sum}.`;
+    }
+    note += ` Append new ListNode(${sum} % 10 = ${digit}), set carry = ${sum} / 10 = ${carry}, and advance curr.`;
+
+    steps.push({
+      i: curI, j: curJ, nextI: i, nextJ: j, carryIn, carryOut: carry,
+      d1, d2, sum, digit, out: [...out], phase: "loop", iter, explain: note
+    });
+    iter++;
+  }
+
+  steps.push({
+    i: l1.length, j: l2.length, nextI: l1.length, nextJ: l2.length,
+    carryIn: 0, carryOut: 0, d1: null, d2: null, sum: null, digit: null,
+    out: [...out], phase: "done",
+    explain: `Both l1 and l2 are null AND carry is 0, so the loop exits. Return dummy.next → [${out.join(", ")}].`
+  });
+
+  return steps;
+}
+
+let currentEx = "ex1";
+let steps = buildSteps(EXAMPLES[currentEx]);
+let idx = 0;
+let timer = null;
+
+function renderList(el, arr, ptrIdx, activeClass, ptrClass, ptrLabel, isLoop) {
+  el.innerHTML = "";
+  arr.forEach((v, k) => {
+    const wrap = document.createElement("div");
+    wrap.className = "node-wrap";
+    const tag = document.createElement("div");
+    tag.className = "ptr-tag" + (k === ptrIdx ? " " + ptrClass : "");
+    tag.textContent = k === ptrIdx ? ptrLabel : "";
+    const node = document.createElement("div");
+    node.className = "node";
+    if (k < ptrIdx) node.classList.add("used");
+    if (k === ptrIdx && isLoop) node.classList.add(activeClass);
+    node.textContent = v;
+    wrap.appendChild(tag);
+    wrap.appendChild(node);
+    el.appendChild(wrap);
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.textContent = "→";
+    el.appendChild(arrow);
+  });
+  const wrap = document.createElement("div");
+  wrap.className = "node-wrap";
+  const tag = document.createElement("div");
+  tag.className = "ptr-tag" + (ptrIdx >= arr.length ? " " + ptrClass : "");
+  tag.textContent = ptrIdx >= arr.length ? ptrLabel : "";
+  const nul = document.createElement("div");
+  nul.className = "node null";
+  nul.textContent = "null";
+  wrap.appendChild(tag);
+  wrap.appendChild(nul);
+  el.appendChild(wrap);
+}
+
+function render() {
+  const ex = EXAMPLES[currentEx];
+  const s = steps[idx];
+  const isLoop = s.phase === "loop";
+  renderList(document.getElementById("l1Row"), ex.l1, s.i, "active-l1", "ptr-l1", "l1", isLoop);
+  renderList(document.getElementById("l2Row"), ex.l2, s.j, "active-l2", "ptr-l2", "l2", isLoop);
+
+  const outRow = document.getElementById("outRow");
+  outRow.innerHTML = "";
+  const dWrap = document.createElement("div");
+  dWrap.className = "node-wrap";
+  const dTag = document.createElement("div");
+  dTag.className = "ptr-tag" + (s.out.length === 0 ? " ptr-curr" : "");
+  dTag.textContent = s.out.length === 0 ? "curr" : "";
+  const dNode = document.createElement("div");
+  dNode.className = "node dummy";
+  dNode.textContent = "dummy";
+  dWrap.appendChild(dTag);
+  dWrap.appendChild(dNode);
+  outRow.appendChild(dWrap);
+
+  s.out.forEach((v, k) => {
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.textContent = "→";
+    outRow.appendChild(arrow);
+    const wrap = document.createElement("div");
+    wrap.className = "node-wrap";
+    const isLast = k === s.out.length - 1;
+    const tag = document.createElement("div");
+    tag.className = "ptr-tag" + (isLast ? " ptr-curr" : "");
+    tag.textContent = isLast ? "curr" : "";
+    const node = document.createElement("div");
+    node.className = "node" + (isLast && isLoop ? " new-out" : "");
+    node.textContent = v;
+    wrap.appendChild(tag);
+    wrap.appendChild(node);
+    outRow.appendChild(wrap);
+  });
+
+  const calc = document.getElementById("calcBar");
+  if (s.phase === "init") {
+    calc.innerHTML = `<span>Ready: <strong>carry = 0</strong></span><span style="color:var(--muted)">Loop condition: while (l1 || l2 || carry)</span>`;
+  } else if (s.phase === "done") {
+    calc.innerHTML = `<span class="pill" style="background:rgba(52,211,153,0.18);color:var(--green)">DONE</span><span>Return <strong>dummy.next</strong> = [${s.out.join(", ")}]</span>`;
+  } else {
+    calc.innerHTML =
+      `<span>sum = <strong style="color:var(--rose)">${s.carryIn}</strong> + <strong style="color:var(--cyan)">${s.d1 ?? 0}</strong> + <strong style="color:var(--amber)">${s.d2 ?? 0}</strong> = <strong>${s.sum}</strong></span>` +
+      `<span class="pill" style="background:rgba(52,211,153,0.18);color:var(--green)">digit = ${s.digit}</span>` +
+      `<span class="pill" style="background:rgba(251,113,133,0.18);color:var(--rose)">new carry = ${s.carryOut}</span>`;
+  }
+
+  document.getElementById("varsGrid").innerHTML = [
+    ["l1->val", s.d1 !== null ? s.d1 : (s.i >= ex.l1.length ? "null" : ex.l1[s.i])],
+    ["l2->val", s.d2 !== null ? s.d2 : (s.j >= ex.l2.length ? "null" : ex.l2[s.j])],
+    ["incoming carry", s.carryIn],
+    ["outgoing carry", s.carryOut],
+    ["sum", s.sum !== null ? s.sum : "—"],
+    ["sum % 10", s.digit !== null ? s.digit : "—"]
+  ].map(([k, v]) => `<div class="var-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  document.getElementById("explainText").textContent = s.explain;
+  document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${steps.length}`;
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === steps.length - 1;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("playBtn").textContent = "Play";
+}
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === steps.length - 1) idx = 0;
+  document.getElementById("playBtn").textContent = "Pause";
+  timer = setInterval(() => {
+    if (idx < steps.length - 1) { idx++; render(); } else { stopPlay(); }
+  }, 1150);
+}
+function setExample(key) {
+  stopPlay();
+  currentEx = key;
+  steps = buildSteps(EXAMPLES[key]);
+  idx = 0;
+  document.getElementById("ex1Btn").classList.toggle("active", key === "ex1");
+  document.getElementById("ex3Btn").classList.toggle("active", key === "ex3");
+  render();
+}
+
+document.getElementById("ex1Btn").onclick = () => setExample("ex1");
+document.getElementById("ex3Btn").onclick = () => setExample("ex3");
+document.getElementById("resetBtn").onclick = () => { stopPlay(); idx = 0; render(); };
+document.getElementById("prevBtn").onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+document.getElementById("nextBtn").onclick = () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } };
+document.getElementById("playBtn").onclick = togglePlay;
+document.addEventListener("keydown", (e) => {
+  if (e.code === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+  else if (e.code === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+  else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+});
+render();
+</script>
+</body>
+</html>

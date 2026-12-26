@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>141. Linked List Cycle — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1222; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --indigo: #6366f1; --cyan: #22d3ee;
+    --green: #34d399; --amber: #fbbf24; --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    display: flex; justify-content: center;
+  }
+  .app { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
+  header, .controls, .stage, .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: rgba(52,211,153,0.16); color: var(--green); margin-left: 8px;
+  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: rgba(99,102,241,0.22); }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-info { margin-left: auto; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage { padding: 16px; overflow-x: auto; }
+  svg { width: 100%; height: 240px; display: block; min-width: 680px; }
+  .legend { display: flex; gap: 18px; justify-content: center; margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .card h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
+  .vars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .var-box .k { font-size: 0.72rem; color: var(--muted); }
+  .var-box .v { font-family: ui-monospace, Menlo, monospace; font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+  .explain { font-size: 0.93rem; line-height: 1.55; }
+  .hint { font-size: 0.78rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>141. Linked List Cycle <span class="badge">Easy</span></h1>
+    <p>Floyd's Tortoise &amp; Hare — Example 1: head = [3, 2, 0, -4], pos = 1 (tail -4 connects to node 2)</p>
+  </header>
+
+  <div class="controls">
+    <button class="ctrl" id="resetBtn">Reset</button>
+    <button class="ctrl" id="prevBtn">← Prev</button>
+    <button class="ctrl primary" id="playBtn">Play</button>
+    <button class="ctrl" id="nextBtn">Next →</button>
+    <div class="step-info" id="stepInfo">Step 1 / 4</div>
+  </div>
+
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 780 240"></svg>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--cyan)"></span>slow (+1 step)</span>
+      <span><span class="dot" style="background:var(--amber)"></span>fast (+2 steps)</span>
+      <span><span class="dot" style="background:var(--green)"></span>collision (cycle detected!)</span>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+    </div>
+  </div>
+  <p class="hint">Shortcuts: <strong>←</strong> Prev · <strong>→</strong> Next · <strong>Space</strong> Play/Pause</p>
+</div>
+
+<script>
+const NODES = [
+  { val: 3, x: 130, y: 110 },
+  { val: 2, x: 300, y: 110 },
+  { val: 0, x: 470, y: 110 },
+  { val: -4, x: 640, y: 110 }
+];
+
+const STEPS = [
+  {
+    slow: 0, fast: 0, eq: "not checked", result: "running",
+    explain: "Initialize both slow = head (node 3) and fast = head (node 3). We advance both BEFORE comparing so we don't falsely return true on step 0."
+  },
+  {
+    slow: 1, fast: 2, eq: "false", result: "running",
+    explain: "Iteration 1: slow moves 1 step (3 → 2). fast moves 2 steps (3 → 2 → 0). Nodes differ (2 != 0), so keep looping."
+  },
+  {
+    slow: 2, fast: 1, eq: "false", result: "running",
+    explain: "Iteration 2: slow moves 1 step (2 → 0). fast moves 2 steps (0 → -4 → 2), wrapping through the cycle edge back to index 1! Notice the gap inside the cycle shrinks by 1."
+  },
+  {
+    slow: 3, fast: 3, eq: "TRUE", result: "return true",
+    explain: "Iteration 3: slow moves 1 step (0 → -4). fast moves 2 steps (2 → 0 → -4). Both pointers point to the exact same node (-4) → CYCLE DETECTED! Return true."
+  }
+];
+
+let idx = 0, timer = null;
+
+function render() {
+  const s = STEPS[idx];
+  const svg = document.getElementById("svg");
+  const isHit = s.eq === "TRUE";
+
+  let html = `<defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+    <marker id="arrCyc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#fb7185"/></marker>
+  </defs>`;
+
+  for (let i = 0; i < 3; i++) {
+    html += `<line x1="${NODES[i].x + 34}" y1="${NODES[i].y}" x2="${NODES[i+1].x - 36}" y2="${NODES[i+1].y}" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)"/>`;
+  }
+  html += `<path d="M 640 144 C 640 212, 300 212, 300 146" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="7,5" marker-end="url(#arrCyc)"/>`;
+  html += `<text x="470" y="214" text-anchor="middle" fill="#fb7185" font-size="12" font-weight="600">cycle edge: tail (-4) → idx 1 (2)</text>`;
+
+  NODES.forEach((n, i) => {
+    const hasSlow = s.slow === i, hasFast = s.fast === i;
+    let stroke = "#475569", fill = "#0b1222", glow = "";
+    if (hasSlow && hasFast && isHit) {
+      stroke = "#34d399"; fill = "rgba(52,211,153,0.22)"; glow = 'style="filter: drop-shadow(0 0 12px rgba(52,211,153,0.6));"';
+    } else if (hasSlow && hasFast) {
+      stroke = "#a78bfa"; fill = "rgba(167,139,250,0.18)";
+    } else if (hasSlow) {
+      stroke = "#22d3ee"; fill = "rgba(34,211,238,0.16)";
+    } else if (hasFast) {
+      stroke = "#fbbf24"; fill = "rgba(251,191,36,0.16)";
+    }
+
+    html += `<circle cx="${n.x}" cy="${n.y}" r="32" fill="${fill}" stroke="${stroke}" stroke-width="3" ${glow}/>`;
+    html += `<text x="${n.x}" y="${n.y + 6}" text-anchor="middle" fill="#f8fafc" font-size="20" font-weight="700">${n.val}</text>`;
+    html += `<text x="${n.x}" y="${n.y + 52}" text-anchor="middle" fill="#94a3b8" font-size="11">idx ${i}</text>`;
+
+    const tags = [];
+    if (hasSlow) tags.push(["slow", isHit ? "#34d399" : "#22d3ee"]);
+    if (hasFast) tags.push(["fast", isHit ? "#34d399" : "#fbbf24"]);
+    tags.forEach(([label, color], ti) => {
+      const y = n.y - 54 - ti * 22;
+      html += `<rect x="${n.x - 28}" y="${y - 13}" width="56" height="18" rx="5" fill="${color}" fill-opacity="0.22"/>`;
+      html += `<text x="${n.x}" y="${y}" text-anchor="middle" fill="${color}" font-size="12" font-weight="700">${label}</text>`;
+    });
+  });
+
+  svg.innerHTML = html;
+  document.getElementById("varsGrid").innerHTML = [
+    ["slow", `node(${NODES[s.slow].val}) [idx ${s.slow}]`],
+    ["fast", `node(${NODES[s.fast].val}) [idx ${s.fast}]`],
+    ["fast == slow", s.eq],
+    ["status", s.result]
+  ].map(([k, v]) => `<div class="var-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  document.getElementById("explainText").textContent = s.explain;
+  document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${STEPS.length}`;
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === STEPS.length - 1;
+}
+
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("playBtn").textContent = "Play"; }
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === STEPS.length - 1) idx = 0;
+  document.getElementById("playBtn").textContent = "Pause";
+  timer = setInterval(() => { if (idx < STEPS.length - 1) { idx++; render(); } else stopPlay(); }, 1350);
+}
+document.getElementById("resetBtn").onclick = () => { stopPlay(); idx = 0; render(); };
+document.getElementById("prevBtn").onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+document.getElementById("nextBtn").onclick = () => { stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } };
+document.getElementById("playBtn").onclick = togglePlay;
+document.addEventListener("keydown", (e) => {
+  if (e.code === "ArrowRight") { stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } }
+  else if (e.code === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+  else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+});
+render();
+</script>
+</body>
+</html>

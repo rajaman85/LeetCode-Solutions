@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>137. Single Number II — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1222; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --indigo: #6366f1; --cyan: #22d3ee;
+    --green: #34d399; --amber: #fbbf24; --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    display: flex; justify-content: center;
+  }
+  .app { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
+  header, .controls, .stage, .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: rgba(251,191,36,0.16); color: var(--amber); margin-left: 8px;
+  }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+  }
+  .tab.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: rgba(99,102,241,0.22); }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-info { margin-left: auto; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage { overflow-x: auto; }
+  table.bits { width: 100%; border-collapse: separate; border-spacing: 6px; min-width: 560px; }
+  table.bits th { font-size: 0.78rem; color: var(--muted); font-weight: 600; padding: 4px; text-align: center; }
+  table.bits th.active-col { color: var(--cyan); }
+  table.bits td {
+    text-align: center; padding: 9px 6px; border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1rem; font-weight: 700;
+    background: var(--panel-2); border: 1px solid var(--border); transition: all 0.2s;
+  }
+  table.bits td.num-label { text-align: right; padding-right: 12px; background: transparent; border: none; color: var(--muted); font-size: 0.9rem; width: 110px; }
+  table.bits td.one { color: var(--amber); }
+  table.bits td.zero { color: #64748b; }
+  table.bits td.active-col { border-color: var(--cyan); background: rgba(34,211,238,0.14); color: #fff; box-shadow: 0 0 10px rgba(34,211,238,0.22); }
+  table.bits td.active-col.one { background: rgba(251,191,36,0.25); border-color: var(--amber); color: #fff; }
+  table.bits td.summary { background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.4); font-size: 0.9rem; }
+  table.bits td.ans-set { background: rgba(52,211,153,0.2); border-color: var(--green); color: var(--green); }
+  table.bits tr.sep td { background: transparent; border: none; height: 4px; padding: 0; }
+  .ans-bar {
+    margin-top: 14px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+    font-family: ui-monospace, Menlo, monospace; font-size: 0.92rem;
+  }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-bottom { grid-template-columns: 1fr; } }
+  .card h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
+  .vars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .var-box .k { font-size: 0.72rem; color: var(--muted); }
+  .var-box .v { font-family: ui-monospace, Menlo, monospace; font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+  .explain { font-size: 0.93rem; line-height: 1.55; }
+  .hint { font-size: 0.78rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>137. Single Number II <span class="badge">Medium</span></h1>
+      <p>Count set bits at every position modulo 3 — triples cancel, leaving the unique number</p>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="ex1Btn">Ex 1: [2, 2, 3, 2]</button>
+      <button class="tab" id="ex2Btn">Ex 2: [0, 1, 0, 1, 0, 1, 99]</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <button class="ctrl" id="resetBtn">Reset</button>
+    <button class="ctrl" id="prevBtn">← Prev</button>
+    <button class="ctrl primary" id="playBtn">Play</button>
+    <button class="ctrl" id="nextBtn">Next →</button>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+
+  <div class="stage">
+    <table class="bits" id="bitsTable"></table>
+    <div class="ans-bar" id="ansBar"></div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <h2>Live Variables</h2>
+      <div class="vars" id="varsGrid"></div>
+    </div>
+    <div class="card">
+      <h2>Step Explanation</h2>
+      <p class="explain" id="explainText"></p>
+    </div>
+  </div>
+  <p class="hint">Shortcuts: <strong>←</strong> Prev · <strong>→</strong> Next · <strong>Space</strong> Play/Pause</p>
+</div>
+
+<script>
+const EXAMPLES = {
+  ex1: { nums: [2, 2, 3, 2], width: 4, expected: 3 },
+  ex2: { nums: [0, 1, 0, 1, 0, 1, 99], width: 8, expected: 99 }
+};
+
+function buildSteps(ex) {
+  const { nums, width } = ex;
+  const steps = [];
+  const counts = Array(width).fill(null);
+  const mods = Array(width).fill(null);
+  let ans = 0;
+
+  steps.push({
+    bit: -1, counts: [...counts], mods: [...mods], ans, done: false,
+    explain: `Initialize ans = 0. The C++ loop checks all 32 bit positions (0..31); here we show the lowest ${width} bits since all higher bits are 0 for these inputs.`
+  });
+
+  for (let i = 0; i < width; i++) {
+    let cnt = 0;
+    for (const num of nums) if ((num >> i) & 1) cnt++;
+    const m = cnt % 3;
+    counts[i] = cnt;
+    mods[i] = m;
+    if (m) ans |= (1 << i);
+
+    steps.push({
+      bit: i, cnt, m, counts: [...counts], mods: [...mods], ans, done: false,
+      explain: `Bit position i = ${i}: count = ${cnt} element(s) have bit ${i} set. Since ${cnt} % 3 = ${m}, ` +
+        (m ? `we set bit ${i} in ans via ans |= (1u << ${i}) → ans = ${ans}.` : `triples cancelled evenly, so bit ${i} stays 0 (ans = ${ans}).`)
+    });
+  }
+
+  steps.push({
+    bit: -1, counts: [...counts], mods: [...mods], ans, done: true,
+    explain: `All higher bits (${width}..31) have count = 0 (0 % 3 = 0). The reconstructed answer is ans = ${ans}!`
+  });
+
+  return steps;
+}
+
+let curKey = "ex1";
+let steps = buildSteps(EXAMPLES[curKey]);
+let idx = 0, timer = null;
+
+function render() {
+  const ex = EXAMPLES[curKey];
+  const s = steps[idx];
+  const w = ex.width;
+  const tbl = document.getElementById("bitsTable");
+
+  let html = "<thead><tr><th></th>";
+  for (let b = w - 1; b >= 0; b--) {
+    html += `<th class="${b === s.bit ? 'active-col' : ''}">b${b}</th>`;
+  }
+  html += "</tr></thead><tbody>";
+
+  ex.nums.forEach((num) => {
+    html += `<tr><td class="num-label">${num}</td>`;
+    for (let b = w - 1; b >= 0; b--) {
+      const bit = (num >> b) & 1;
+      const cls = [bit ? "one" : "zero", b === s.bit ? "active-col" : ""].join(" ");
+      html += `<td class="${cls}">${bit}</td>`;
+    }
+    html += "</tr>";
+  });
+
+  html += `<tr class="sep"><td colspan="${w + 1}"></td></tr>`;
+  html += `<tr><td class="num-label" style="color:var(--cyan)">count</td>`;
+  for (let b = w - 1; b >= 0; b--) {
+    const v = s.counts[b];
+    html += `<td class="summary ${b === s.bit ? 'active-col' : ''}">${v === null ? "·" : v}</td>`;
+  }
+  html += `</tr><tr><td class="num-label" style="color:var(--indigo)">count % 3</td>`;
+  for (let b = w - 1; b >= 0; b--) {
+    const v = s.mods[b];
+    html += `<td class="summary ${b === s.bit ? 'active-col' : ''}">${v === null ? "·" : v}</td>`;
+  }
+  html += `</tr><tr><td class="num-label" style="color:var(--green)">ans</td>`;
+  for (let b = w - 1; b >= 0; b--) {
+    const done = s.mods[b] !== null;
+    const bit = (s.ans >> b) & 1;
+    const cls = done && bit ? "ans-set" : (b === s.bit ? "active-col" : "zero");
+    html += `<td class="${cls}">${done ? bit : "·"}</td>`;
+  }
+  html += "</tr></tbody>";
+  tbl.innerHTML = html;
+
+  const binAns = (s.ans >>> 0).toString(2).padStart(w, "0");
+  document.getElementById("ansBar").innerHTML =
+    `<span>ans (binary) = <strong style="color:var(--green)">${binAns}</strong></span>` +
+    `<span>ans (decimal) = <strong style="color:var(--green)">${s.ans}</strong></span>` +
+    (s.done ? `<span style="color:var(--green);font-weight:700">✓ Matches expected ${ex.expected}</span>` : "");
+
+  document.getElementById("varsGrid").innerHTML = [
+    ["bit position i", s.bit >= 0 ? s.bit : (s.done ? "done" : "init")],
+    ["count (1-bits)", s.bit >= 0 ? s.cnt : "—"],
+    ["count % 3", s.bit >= 0 ? s.m : "—"],
+    ["ans", s.ans]
+  ].map(([k, v]) => `<div class="var-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  document.getElementById("explainText").textContent = s.explain;
+  document.getElementById("stepInfo").textContent = `Step ${idx + 1} / ${steps.length}`;
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === steps.length - 1;
+}
+
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("playBtn").textContent = "Play"; }
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === steps.length - 1) idx = 0;
+  document.getElementById("playBtn").textContent = "Pause";
+  timer = setInterval(() => { if (idx < steps.length - 1) { idx++; render(); } else stopPlay(); }, 1250);
+}
+function setEx(key) {
+  stopPlay(); curKey = key; steps = buildSteps(EXAMPLES[key]); idx = 0;
+  document.getElementById("ex1Btn").classList.toggle("active", key === "ex1");
+  document.getElementById("ex2Btn").classList.toggle("active", key === "ex2");
+  render();
+}
+document.getElementById("ex1Btn").onclick = () => setEx("ex1");
+document.getElementById("ex2Btn").onclick = () => setEx("ex2");
+document.getElementById("resetBtn").onclick = () => { stopPlay(); idx = 0; render(); };
+document.getElementById("prevBtn").onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+document.getElementById("nextBtn").onclick = () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } };
+document.getElementById("playBtn").onclick = togglePlay;
+document.addEventListener("keydown", (e) => {
+  if (e.code === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+  else if (e.code === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+  else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+});
+render();
+</script>
+</body>
+</html>
