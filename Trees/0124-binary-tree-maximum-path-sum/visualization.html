@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>124. Binary Tree Maximum Path Sum — Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.2);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.22);
+    --cyan: #06b6d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.01em; }
+  header p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    background: #273449;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  button:hover:not(:disabled) { background: #334155; border-color: #475569; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--indigo); border-color: #818cf8; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #4f46e5; }
+  .step-info { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+  .step-info span { color: var(--text); }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .card h2 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .stage {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .edge { stroke: #475569; stroke-width: 3; transition: stroke 0.25s, stroke-width 0.25s; }
+  .edge.active { stroke: var(--amber); stroke-width: 4; }
+  .edge.best { stroke: var(--green); stroke-width: 5; }
+  .node circle {
+    fill: #1e293b;
+    stroke: #64748b;
+    stroke-width: 2.5;
+    transition: fill 0.25s, stroke 0.25s, stroke-width 0.25s;
+  }
+  .node.visiting circle { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 3.5; }
+  .node.done circle { fill: var(--indigo-soft); stroke: var(--indigo); stroke-width: 3; }
+  .node.best circle { fill: var(--green-soft); stroke: var(--green); stroke-width: 4; }
+  .node text.val {
+    fill: #f8fafc;
+    font-size: 16px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node text.meta {
+    fill: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .side { display: grid; gap: 16px; align-content: start; }
+  .vars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .var-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .var-box.highlight { border-color: var(--green); background: rgba(34, 197, 94, 0.08); }
+  .var-name { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .var-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; font-family: ui-monospace, Consolas, monospace; }
+  .stack-list {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+    min-height: 54px;
+  }
+  .stack-item {
+    background: var(--indigo-soft);
+    border: 1px solid rgba(99, 102, 241, 0.45);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    font-family: ui-monospace, Consolas, monospace;
+    display: flex;
+    justify-content: space-between;
+  }
+  .stack-item.top { background: var(--amber-soft); border-color: var(--amber); }
+  .empty-stack { color: var(--muted); font-size: 0.84rem; font-style: italic; }
+  .explain {
+    background: var(--panel-2);
+    border-left: 4px solid var(--indigo);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 0.94rem;
+  }
+  .explain strong { color: #a5b4fc; }
+  .kbd {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  kbd {
+    background: #273449;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>124. Binary Tree Maximum Path Sum</h1>
+      <p>Example 2: <code>root = [-10, 9, 20, null, null, 15, 7]</code> &mdash; Post-order DFS (Arch vs Single-Branch Return)</p>
+    </div>
+    <span class="badge">Hard &bull; DP on Trees</span>
+  </header>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button id="resetBtn">Reset</button>
+      <button id="prevBtn">&larr; Prev</button>
+      <button id="playBtn" class="primary">Play</button>
+      <button id="nextBtn">Next &rarr;</button>
+    </div>
+    <div class="step-info">Step <span id="stepCounter">1 / 1</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Tree Stage (Post-Order DFS)</h2>
+      <div class="stage">
+        <svg id="treeSvg" viewBox="0 0 600 320" aria-label="Binary tree visualization">
+          <g id="edges"></g>
+          <g id="nodes"></g>
+        </svg>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#f59e0b"></span>Active node</span>
+        <span class="legend-item"><span class="dot" style="background:#6366f1"></span>Completed (returned)</span>
+        <span class="legend-item"><span class="dot" style="background:#22c55e"></span>Winning path (15 &rarr; 20 &rarr; 7 = 42)</span>
+      </div>
+      <div class="kbd">Shortcuts: <kbd>&larr;</kbd> Prev &bull; <kbd>&rarr;</kbd> Next &bull; <kbd>Space</kbd> Play / Pause</div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Live Variables</h2>
+        <div class="vars">
+          <div class="var-box highlight">
+            <div class="var-name">ans (global max)</div>
+            <div class="var-val" id="vAns">INT_MIN</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">current node</div>
+            <div class="var-val" id="vNode">&mdash;</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">left = max(0, L)</div>
+            <div class="var-val" id="vLeft">&mdash;</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">right = max(0, R)</div>
+            <div class="var-val" id="vRight">&mdash;</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">arch (val+L+R)</div>
+            <div class="var-val" id="vArch">&mdash;</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">return (val+max)</div>
+            <div class="var-val" id="vRet">&mdash;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Call Stack (Bottom &rarr; Top)</h2>
+        <div class="stack-list" id="stackList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Step Explanation</h2>
+    <div class="explain" id="explainBox"></div>
+  </div>
+</div>
+
+<script>
+const NODES = [
+  { id: 'n-10', val: -10, x: 280, y: 60 },
+  { id: 'n9',   val: 9,   x: 150, y: 160 },
+  { id: 'n20',  val: 20,  x: 410, y: 160 },
+  { id: 'n15',  val: 15,  x: 325, y: 260 },
+  { id: 'n7',   val: 7,   x: 495, y: 260 },
+];
+
+const EDGES = [
+  { id: 'e-10-9',  from: 'n-10', to: 'n9'  },
+  { id: 'e-10-20', from: 'n-10', to: 'n20' },
+  { id: 'e20-15',  from: 'n20',  to: 'n15' },
+  { id: 'e20-7',   from: 'n20',  to: 'n7'  },
+];
+
+const STEPS = [
+  {
+    node: '—', left: '—', right: '—', arch: '—', ret: '—', ans: 'INT_MIN',
+    stack: [], states: {}, activeEdges: [], bestNodes: [], bestEdges: [], metas: {},
+    text: 'Initial state: <strong>ans = INT_MIN</strong> (so all-negative trees still work). We call <strong>solve(-10)</strong> to begin post-order DFS.'
+  },
+  {
+    node: '-10', left: '?', right: '?', arch: '—', ret: '—', ans: 'INT_MIN',
+    stack: ['solve(-10)'], states: { 'n-10': 'visiting' }, activeEdges: ['e-10-9'], bestNodes: [], bestEdges: [], metas: {},
+    text: 'At node <strong>-10</strong>: before computing its arch or return value, recurse into its left child <strong>9</strong>.'
+  },
+  {
+    node: '9', left: '0', right: '0', arch: '9', ret: '9', ans: '9',
+    stack: ['solve(-10)', 'solve(9)'], states: { 'n-10': 'visiting', 'n9': 'visiting' }, activeEdges: ['e-10-9'], bestNodes: [], bestEdges: [],
+    metas: { 'n9': 'ret 9' },
+    text: 'At leaf <strong>9</strong>: null children return 0. Arch = <code>9 + 0 + 0 = 9</code>, so <strong>ans</strong> updates from <code>INT_MIN</code> to <strong>9</strong>. Returns <code>9 + max(0, 0) = 9</code> upward.'
+  },
+  {
+    node: '-10', left: '9', right: '?', arch: '—', ret: '—', ans: '9',
+    stack: ['solve(-10)'], states: { 'n-10': 'visiting', 'n9': 'done' }, activeEdges: ['e-10-20'], bestNodes: [], bestEdges: [],
+    metas: { 'n9': 'ret 9' },
+    text: 'Back at <strong>-10</strong>: <code>left = max(0, 9) = 9</code>. Now recurse into its right child <strong>20</strong>.'
+  },
+  {
+    node: '20', left: '?', right: '?', arch: '—', ret: '—', ans: '9',
+    stack: ['solve(-10)', 'solve(20)'], states: { 'n-10': 'visiting', 'n9': 'done', 'n20': 'visiting' }, activeEdges: ['e20-15'], bestNodes: [], bestEdges: [],
+    metas: { 'n9': 'ret 9' },
+    text: 'At node <strong>20</strong>: recurse into its left child <strong>15</strong> first.'
+  },
+  {
+    node: '15', left: '0', right: '0', arch: '15', ret: '15', ans: '15',
+    stack: ['solve(-10)', 'solve(20)', 'solve(15)'], states: { 'n-10': 'visiting', 'n9': 'done', 'n20': 'visiting', 'n15': 'visiting' }, activeEdges: ['e20-15'], bestNodes: [], bestEdges: [],
+    metas: { 'n9': 'ret 9', 'n15': 'ret 15' },
+    text: 'At leaf <strong>15</strong>: left = 0, right = 0. Arch = <strong>15</strong> beats <code>ans = 9</code>, so <strong>ans = 15</strong>. Returns <strong>15</strong>.'
+  },
+  {
+    node: '20', left: '15', right: '?', arch: '—', ret: '—', ans: '15',
+    stack: ['solve(-10)', 'solve(20)'], states: { 'n-10': 'visiting', 'n9': 'done', 'n20': 'visiting', 'n15': 'done' }, activeEdges: ['e20-7'], bestNodes: [], bestEdges: [],
+    metas: { 'n9': 'ret 9', 'n15': 'ret 15' },
+    text: 'Back at <strong>20</strong>: <code>left = max(0, 15) = 15</code>. Now recurse into its right child <strong>7</strong>.'
+  },
+  {
+    node: '7', left: '0', right: '0', arch: '7', ret: '7', ans: '15',
+    stack: ['solve(-10)', 'solve(20)', 'solve(7)'], states: { 'n-10': 'visiting', 'n9': 'done', 'n20': 'visiting', 'n15': 'done', 'n7': 'visiting' }, activeEdges: ['e20-7'], bestNodes: [], bestEdges: [],
+    metas: { 'n9': 'ret 9', 'n15': 'ret 15', 'n7': 'ret 7' },
+    text: 'At leaf <strong>7</strong>: left = 0, right = 0. Arch = <strong>7</strong> does not beat <code>ans = 15</code>. Returns <strong>7</strong>.'
+  },
+  {
+    node: '20', left: '15', right: '7', arch: '42', ret: '35', ans: '42',
+    stack: ['solve(-10)', 'solve(20)'], states: { 'n-10': 'visiting', 'n9': 'done', 'n20': 'best', 'n15': 'best', 'n7': 'best' }, activeEdges: [], bestNodes: ['n20','n15','n7'], bestEdges: ['e20-15','e20-7'],
+    metas: { 'n9': 'ret 9', 'n15': 'ret 15', 'n7': 'ret 7', 'n20': 'arch 42 | ret 35' },
+    text: 'At node <strong>20</strong>: <code>left = 15, right = 7</code>. The arch <strong>15 + 20 + 7 = 42</strong> updates <strong>ans = 42</strong>! Only ONE branch can extend upward, so it returns <code>20 + max(15, 7) = 35</code>.'
+  },
+  {
+    node: '-10', left: '9', right: '35', arch: '34', ret: '25', ans: '42',
+    stack: ['solve(-10)'], states: { 'n-10': 'visiting', 'n9': 'done', 'n20': 'best', 'n15': 'best', 'n7': 'best' }, activeEdges: [], bestNodes: ['n20','n15','n7'], bestEdges: ['e20-15','e20-7'],
+    metas: { 'n9': 'ret 9', 'n15': 'ret 15', 'n7': 'ret 7', 'n20': 'ret 35', 'n-10': 'arch 34 | ret 25' },
+    text: 'Back at root <strong>-10</strong>: <code>left = 9, right = 35</code>. Arch = <code>-10 + 9 + 35 = 34</code>, which is smaller than <strong>42</strong>. Returns <code>-10 + 35 = 25</code>.'
+  },
+  {
+    node: 'DONE', left: '—', right: '—', arch: '—', ret: '42', ans: '42',
+    stack: [], states: { 'n-10': 'done', 'n9': 'done', 'n20': 'best', 'n15': 'best', 'n7': 'best' }, activeEdges: [], bestNodes: ['n20','n15','n7'], bestEdges: ['e20-15','e20-7'],
+    metas: { 'n9': 'ret 9', 'n15': 'ret 15', 'n7': 'ret 7', 'n20': 'ret 35', 'n-10': 'ret 25' },
+    text: 'Finished! <strong>maxPathSum</strong> returns <strong>ans = 42</strong> from the highlighted optimal path <strong>15 &rarr; 20 &rarr; 7</strong>.'
+  }
+];
+
+const svgNS = 'http://www.w3.org/2000/svg';
+const edgesG = document.getElementById('edges');
+const nodesG = document.getElementById('nodes');
+const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+function initSvg() {
+  edgesG.innerHTML = '';
+  nodesG.innerHTML = '';
+  for (const e of EDGES) {
+    const a = nodeMap[e.from], b = nodeMap[e.to];
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('id', e.id);
+    line.setAttribute('class', 'edge');
+    line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+    line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+    edgesG.appendChild(line);
+  }
+  for (const n of NODES) {
+    const g = document.createElementNS(svgNS, 'g');
+    g.setAttribute('id', n.id);
+    g.setAttribute('class', 'node');
+    const c = document.createElementNS(svgNS, 'circle');
+    c.setAttribute('cx', n.x); c.setAttribute('cy', n.y); c.setAttribute('r', 26);
+    const t = document.createElementNS(svgNS, 'text');
+    t.setAttribute('class', 'val');
+    t.setAttribute('x', n.x); t.setAttribute('y', n.y);
+    t.textContent = n.val;
+    const m = document.createElementNS(svgNS, 'text');
+    m.setAttribute('class', 'meta');
+    m.setAttribute('id', n.id + '-meta');
+    m.setAttribute('x', n.x); m.setAttribute('y', n.y + 42);
+    g.appendChild(c); g.appendChild(t); g.appendChild(m);
+    nodesG.appendChild(g);
+  }
+}
+
+let idx = 0, timer = null;
+
+function render() {
+  const s = STEPS[idx];
+  document.getElementById('stepCounter').textContent = `${idx + 1} / ${STEPS.length}`;
+  document.getElementById('vAns').textContent = s.ans;
+  document.getElementById('vNode').textContent = s.node;
+  document.getElementById('vLeft').textContent = s.left;
+  document.getElementById('vRight').textContent = s.right;
+  document.getElementById('vArch').textContent = s.arch;
+  document.getElementById('vRet').textContent = s.ret;
+  document.getElementById('explainBox').innerHTML = s.text;
+
+  for (const e of EDGES) {
+    const el = document.getElementById(e.id);
+    let cls = 'edge';
+    if (s.bestEdges.includes(e.id)) cls += ' best';
+    else if (s.activeEdges.includes(e.id)) cls += ' active';
+    el.setAttribute('class', cls);
+  }
+  for (const n of NODES) {
+    const el = document.getElementById(n.id);
+    const st = s.bestNodes.includes(n.id) ? 'best' : (s.states[n.id] || '');
+    el.setAttribute('class', st ? `node ${st}` : 'node');
+    document.getElementById(n.id + '-meta').textContent = s.metas[n.id] || '';
+  }
+
+  const stackEl = document.getElementById('stackList');
+  if (!s.stack.length) {
+    stackEl.innerHTML = '<div class="empty-stack">(empty)</div>';
+  } else {
+    stackEl.innerHTML = s.stack.map((item, i) =>
+      `<div class="stack-item${i === s.stack.length - 1 ? ' top' : ''}"><span>${item}</span><span>${i === s.stack.length - 1 ? 'TOP' : ''}</span></div>`
+    ).join('');
+  }
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === STEPS.length - 1;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('playBtn').textContent = 'Play';
+}
+
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === STEPS.length - 1) idx = 0;
+  document.getElementById('playBtn').textContent = 'Pause';
+  timer = setInterval(() => {
+    if (idx < STEPS.length - 1) { idx++; render(); }
+    else stopPlay();
+  }, 1450);
+}
+
+document.getElementById('resetBtn').onclick = () => { stopPlay(); idx = 0; render(); };
+document.getElementById('prevBtn').onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+document.getElementById('nextBtn').onclick = () => { stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } };
+document.getElementById('playBtn').onclick = togglePlay;
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft') { e.preventDefault(); stopPlay(); if (idx > 0) { idx--; render(); } }
+  if (e.code === 'ArrowRight') { e.preventDefault(); stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } }
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+});
+
+initSvg();
+render();
+</script>
+</body>
+</html>

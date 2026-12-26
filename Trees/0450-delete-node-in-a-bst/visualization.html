@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>450. Delete Node in a BST — Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.22);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.22);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { font-size: 1.28rem; font-weight: 700; }
+  header p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    background: #273449;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover:not(:disabled) { background: #334155; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--indigo); border-color: #818cf8; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #4f46e5; }
+  .step-info { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+  .step-info span { color: var(--text); }
+  .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .card h2 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .stage {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .edge { stroke: #475569; stroke-width: 3; transition: all 0.25s; }
+  .edge.active { stroke: var(--amber); stroke-width: 4; }
+  .edge.removed { stroke: var(--red); stroke-dasharray: 6 5; opacity: 0.65; }
+  .edge.gone { opacity: 0; }
+  .node { transition: opacity 0.3s; }
+  .node circle {
+    fill: #1e293b;
+    stroke: #64748b;
+    stroke-width: 2.5;
+    transition: fill 0.25s, stroke 0.25s, stroke-width 0.25s;
+  }
+  .node.active circle { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 3.6; }
+  .node.target circle { fill: var(--red-soft); stroke: var(--red); stroke-width: 3.6; }
+  .node.successor circle { fill: var(--green-soft); stroke: var(--green); stroke-width: 3.6; }
+  .node.removed { opacity: 0.35; }
+  .node.gone { opacity: 0; }
+  .node text.val {
+    fill: #f8fafc;
+    font-size: 16px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node text.meta {
+    fill: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .side { display: grid; gap: 16px; align-content: start; }
+  .vars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .var-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .var-name { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .var-val { font-size: 1rem; font-weight: 700; margin-top: 2px; font-family: ui-monospace, Consolas, monospace; }
+  .stack-list { display: flex; flex-direction: column-reverse; gap: 6px; min-height: 48px; }
+  .stack-item {
+    background: var(--indigo-soft);
+    border: 1px solid rgba(99, 102, 241, 0.45);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    font-family: ui-monospace, Consolas, monospace;
+    display: flex;
+    justify-content: space-between;
+  }
+  .stack-item.top { background: var(--amber-soft); border-color: var(--amber); }
+  .empty-stack { color: var(--muted); font-size: 0.84rem; font-style: italic; }
+  .explain {
+    background: var(--panel-2);
+    border-left: 4px solid var(--indigo);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 0.94rem;
+  }
+  .explain strong { color: #a5b4fc; }
+  .kbd { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+  kbd { background: #273449; border: 1px solid #475569; border-radius: 4px; padding: 1px 5px; font-size: 0.74rem; color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>450. Delete Node in a BST</h1>
+      <p>Example 1: <code>root = [5, 3, 6, 2, 4, null, 7]</code>, <code>key = 3</code> &mdash; Two-Child Deletion via Inorder Successor</p>
+    </div>
+    <span class="badge">Medium &bull; BST</span>
+  </header>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button id="resetBtn">Reset</button>
+      <button id="prevBtn">&larr; Prev</button>
+      <button id="playBtn" class="primary">Play</button>
+      <button id="nextBtn">Next &rarr;</button>
+    </div>
+    <div class="step-info">Step <span id="stepCounter">1 / 1</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>BST Deletion Stage</h2>
+      <div class="stage">
+        <svg id="treeSvg" viewBox="0 0 600 310" aria-label="BST delete visualization">
+          <g id="edges"></g>
+          <g id="nodes"></g>
+        </svg>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#f59e0b"></span>Searching / active</span>
+        <span class="legend-item"><span class="dot" style="background:#ef4444"></span>Target / duplicate removed</span>
+        <span class="legend-item"><span class="dot" style="background:#22c55e"></span>Inorder successor (4)</span>
+      </div>
+      <div class="kbd">Shortcuts: <kbd>&larr;</kbd> Prev &bull; <kbd>&rarr;</kbd> Next &bull; <kbd>Space</kbd> Play / Pause</div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Live Variables</h2>
+        <div class="vars">
+          <div class="var-box">
+            <div class="var-name">phase</div>
+            <div class="var-val" id="vPhase">&mdash;</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">target key</div>
+            <div class="var-val" id="vKey">3</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">current node</div>
+            <div class="var-val" id="vNode">&mdash;</div>
+          </div>
+          <div class="var-box">
+            <div class="var-name">temp (successor)</div>
+            <div class="var-val" id="vTemp">&mdash;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Call Stack (Bottom &rarr; Top)</h2>
+        <div class="stack-list" id="stackList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Step Explanation</h2>
+    <div class="explain" id="explainBox"></div>
+  </div>
+</div>
+
+<script>
+const NODES = [
+  { id: 'n5', x: 300, y: 55  },
+  { id: 'n3', x: 165, y: 155 },
+  { id: 'n6', x: 435, y: 155 },
+  { id: 'n2', x: 95,  y: 255 },
+  { id: 'n4', x: 235, y: 255 },
+  { id: 'n7', x: 505, y: 255 },
+];
+const EDGES = [
+  { id: 'e5-3', a: 'n5', b: 'n3' },
+  { id: 'e5-6', a: 'n5', b: 'n6' },
+  { id: 'e3-2', a: 'n3', b: 'n2' },
+  { id: 'e3-4', a: 'n3', b: 'n4' },
+  { id: 'e6-7', a: 'n6', b: 'n7' },
+];
+const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+const STEPS = [
+  {
+    phase: 'Start', key: '3', node: '—', temp: '—',
+    vals: { n5: 5, n3: 3, n6: 6, n2: 2, n4: 4, n7: 7 },
+    states: {}, edgeStates: {}, metas: {}, stack: [],
+    text: 'Initial valid BST <code>[5, 3, 6, 2, 4, null, 7]</code>. Goal: call <strong>deleteNode(5, 3)</strong> to remove node <strong>3</strong>.'
+  },
+  {
+    phase: 'Search', key: '3', node: '5', temp: '—',
+    vals: { n5: 5, n3: 3, n6: 6, n2: 2, n4: 4, n7: 7 },
+    states: { n5: 'active' }, edgeStates: { 'e5-3': 'active' }, metas: { n5: '3 < 5 -> left' },
+    stack: ['deleteNode(5, 3)'],
+    text: 'At root <strong>5</strong>: since <code>key = 3 &lt; 5</code>, recurse left: <code>5-&gt;left = deleteNode(3, 3)</code>.'
+  },
+  {
+    phase: 'Found!', key: '3', node: '3', temp: '—',
+    vals: { n5: 5, n3: 3, n6: 6, n2: 2, n4: 4, n7: 7 },
+    states: { n3: 'target' }, edgeStates: { 'e5-3': 'active' }, metas: { n3: '2 children!' },
+    stack: ['deleteNode(5, 3)', 'deleteNode(3, 3)'],
+    text: 'Found node <strong>3</strong>! Both <code>left (2)</code> and <code>right (4)</code> are non-null, so we hit the <strong>two-child deletion case</strong>.'
+  },
+  {
+    phase: 'Successor', key: '3', node: '3', temp: '4',
+    vals: { n5: 5, n3: 3, n6: 6, n2: 2, n4: 4, n7: 7 },
+    states: { n3: 'target', n4: 'successor' }, edgeStates: { 'e3-4': 'active' }, metas: { n4: 'inorder successor' },
+    stack: ['deleteNode(5, 3)', 'deleteNode(3, 3)'],
+    text: 'Start at <code>temp = root-&gt;right</code> (<strong>4</strong>). Loop <code>while (temp-&gt;left != NULL)</code> stops immediately because <code>4-&gt;left</code> is <code>NULL</code>. So <strong>4</strong> is the inorder successor!'
+  },
+  {
+    phase: 'Copy val', key: '3', node: '3 -> 4', temp: '4',
+    vals: { n5: 5, n3: 4, n6: 6, n2: 2, n4: 4, n7: 7 },
+    states: { n3: 'successor', n4: 'target' }, edgeStates: { 'e3-4': 'active' }, metas: { n3: 'copied val = 4', n4: 'delete dup' },
+    stack: ['deleteNode(5, 3)', 'deleteNode(3, 3)'],
+    text: 'Overwrite target node&apos;s value: <code>root-&gt;val = temp-&gt;val</code> (now <strong>4</strong>). Notice there is temporarily a duplicate <strong>4</strong> in the right subtree.'
+  },
+  {
+    phase: 'Delete dup', key: '4', node: '4', temp: '4',
+    vals: { n5: 5, n3: 4, n6: 6, n2: 2, n4: 4, n7: 7 },
+    states: { n3: 'successor', n4: 'removed' }, edgeStates: { 'e3-4': 'removed' }, metas: { n4: 'left==NULL -> NULL' },
+    stack: ['deleteNode(5, 3)', 'deleteNode(3, 3)', 'deleteNode(4, 4)'],
+    text: 'Call <code>root-&gt;right = deleteNode(4, 4)</code>. Since <code>4-&gt;left == NULL</code>, it returns <code>4-&gt;right</code> (which is <strong>NULL</strong>), unlinking the duplicate node <strong>4</strong>.'
+  },
+  {
+    phase: 'Done', key: '3', node: '5', temp: '—',
+    vals: { n5: 5, n3: 4, n6: 6, n2: 2, n4: 4, n7: 7 },
+    states: { n3: 'successor', n4: 'gone' }, edgeStates: { 'e3-4': 'gone' }, metas: { n3: 'valid BST!' },
+    stack: [],
+    text: 'Unwinding reconnects <code>node-&gt;right = NULL</code> and <code>5-&gt;left = 4</code>. Final valid BST: <strong>[5, 4, 6, 2, null, null, 7]</strong>!'
+  }
+];
+
+const svgNS = 'http://www.w3.org/2000/svg';
+let idx = 0, timer = null;
+
+function render() {
+  const s = STEPS[idx];
+  document.getElementById('stepCounter').textContent = `${idx + 1} / ${STEPS.length}`;
+  document.getElementById('vPhase').textContent = s.phase;
+  document.getElementById('vKey').textContent = s.key;
+  document.getElementById('vNode').textContent = s.node;
+  document.getElementById('vTemp').textContent = s.temp;
+  document.getElementById('explainBox').innerHTML = s.text;
+
+  const edgesG = document.getElementById('edges');
+  const nodesG = document.getElementById('nodes');
+  edgesG.innerHTML = '';
+  nodesG.innerHTML = '';
+
+  for (const e of EDGES) {
+    const a = nodeMap[e.a], b = nodeMap[e.b];
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+    line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+    line.setAttribute('class', 'edge ' + (s.edgeStates[e.id] || ''));
+    edgesG.appendChild(line);
+  }
+  for (const n of NODES) {
+    const g = document.createElementNS(svgNS, 'g');
+    g.setAttribute('class', 'node ' + (s.states[n.id] || ''));
+    const c = document.createElementNS(svgNS, 'circle');
+    c.setAttribute('cx', n.x); c.setAttribute('cy', n.y); c.setAttribute('r', 26);
+    const t = document.createElementNS(svgNS, 'text');
+    t.setAttribute('class', 'val');
+    t.setAttribute('x', n.x); t.setAttribute('y', n.y);
+    t.textContent = s.vals[n.id];
+    const m = document.createElementNS(svgNS, 'text');
+    m.setAttribute('class', 'meta');
+    m.setAttribute('x', n.x); m.setAttribute('y', n.y + 42);
+    m.textContent = s.metas[n.id] || '';
+    g.appendChild(c); g.appendChild(t); g.appendChild(m);
+    nodesG.appendChild(g);
+  }
+
+  const stackEl = document.getElementById('stackList');
+  stackEl.innerHTML = s.stack.length
+    ? s.stack.map((item, i) => `<div class="stack-item${i === s.stack.length - 1 ? ' top' : ''}"><span>${item}</span><span>${i === s.stack.length - 1 ? 'TOP' : ''}</span></div>`).join('')
+    : '<div class="empty-stack">(empty)</div>';
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === STEPS.length - 1;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('playBtn').textContent = 'Play';
+}
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === STEPS.length - 1) idx = 0;
+  document.getElementById('playBtn').textContent = 'Pause';
+  timer = setInterval(() => {
+    if (idx < STEPS.length - 1) { idx++; render(); }
+    else stopPlay();
+  }, 1550);
+}
+
+document.getElementById('resetBtn').onclick = () => { stopPlay(); idx = 0; render(); };
+document.getElementById('prevBtn').onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+document.getElementById('nextBtn').onclick = () => { stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } };
+document.getElementById('playBtn').onclick = togglePlay;
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft') { e.preventDefault(); stopPlay(); if (idx > 0) { idx--; render(); } }
+  if (e.code === 'ArrowRight') { e.preventDefault(); stopPlay(); if (idx < STEPS.length - 1) { idx++; render(); } }
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+});
+
+render();
+</script>
+</body>
+</html>
