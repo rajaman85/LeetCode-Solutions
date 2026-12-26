@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>994. Rotting Oranges — Multi-Source BFS Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #162032;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-light: #818cf8;
+    --fresh: #22c55e;
+    --fresh-bg: rgba(34, 197, 94, 0.16);
+    --rotten: #f97316;
+    --rotten-bg: rgba(249, 115, 22, 0.2);
+    --active: #facc15;
+    --danger: #ef4444;
+    --empty-bg: #0b1120;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 48%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  .title h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  .title p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); margin-left: 8px; vertical-align: middle;
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover { color: var(--text); border-color: var(--indigo-light); }
+  .preset-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px;
+  }
+  @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+  }
+  .card-title {
+    font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--indigo-light); font-weight: 700; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .grid-stage {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 250px; padding: 14px; background: var(--panel-alt); border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .orange-grid { display: grid; gap: 10px; }
+  .cell {
+    width: 78px; height: 78px; border-radius: 12px; border: 2px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; transition: transform 0.2s ease, border-color 0.2s ease, background 0.25s ease, box-shadow 0.2s ease;
+  }
+  @media (max-width: 500px) { .cell { width: 64px; height: 64px; } }
+  .cell.empty { background: var(--empty-bg); opacity: 0.65; }
+  .cell.fresh { background: var(--fresh-bg); border-color: rgba(34, 197, 94, 0.5); }
+  .cell.rotten { background: var(--rotten-bg); border-color: rgba(249, 115, 22, 0.7); }
+  .cell.popped {
+    border-color: var(--active); transform: scale(1.06);
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35), 0 0 20px rgba(250, 204, 21, 0.25);
+    z-index: 2;
+  }
+  .cell.newly-rotten {
+    border-color: #fb7185; transform: scale(1.06);
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.4), 0 0 20px rgba(249, 115, 22, 0.45);
+    background: rgba(239, 68, 68, 0.28);
+    z-index: 2;
+  }
+  .cell-coord {
+    position: absolute; top: 4px; left: 6px; font-size: 0.65rem; color: var(--muted); font-family: monospace;
+  }
+  .cell-val {
+    position: absolute; bottom: 4px; right: 6px; font-size: 0.68rem; font-weight: 700; color: var(--muted); font-family: monospace;
+  }
+  .cell-tag {
+    position: absolute; top: -10px; right: -6px; font-size: 0.62rem; font-weight: 700;
+    padding: 1px 5px; border-radius: 6px; background: var(--active); color: #0f172a;
+  }
+  .cell-tag.new { background: #fb7185; color: #fff; }
+  .legend {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 14px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); }
+
+  .side-stack { display: flex; flex-direction: column; gap: 16px; }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+  .var-label { font-size: 0.72rem; color: var(--muted); font-family: monospace; }
+  .var-value { font-size: 1.15rem; font-weight: 700; font-family: monospace; margin-top: 2px; color: var(--text); }
+  .var-value.ok { color: #4ade80; }
+  .var-value.warn { color: #fbbf24; }
+  .var-value.bad { color: #f87171; }
+
+  .queue-list {
+    display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; align-items: center;
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+  }
+  .q-item {
+    font-family: monospace; font-size: 0.85rem; font-weight: 700; padding: 5px 10px;
+    border-radius: 8px; background: rgba(99, 102, 241, 0.22); border: 1px solid var(--indigo-light); color: #e0e7ff;
+  }
+  .q-item.front { background: rgba(250, 204, 21, 0.2); border-color: var(--active); color: #fef08a; }
+  .q-empty { color: var(--muted); font-size: 0.84rem; font-style: italic; }
+
+  .explain-box {
+    background: var(--panel-alt); border-left: 4px solid var(--indigo);
+    border-radius: 8px; padding: 12px 14px; font-size: 0.92rem; color: #e2e8f0; min-height: 68px;
+  }
+  .explain-box strong { color: #fff; }
+  .explain-box.done-ok { border-left-color: var(--fresh); }
+  .explain-box.done-bad { border-left-color: var(--danger); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 18px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    transition: all 0.15s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo-light); background: #263349; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .step-counter { font-family: monospace; font-weight: 700; color: var(--indigo-light); font-size: 0.92rem; }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); }
+  kbd {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 5px; font-size: 0.72rem; font-family: monospace; color: var(--text);
+  }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+  select {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 6px; font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title">
+      <h1>994. Rotting Oranges <span class="badge">Medium</span></h1>
+      <p>Multi-Source BFS propagating rot minute by minute across a 2D grid</p>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="0">Example 1 (ans: 4)</button>
+      <button class="preset-btn" data-preset="1">Example 2 (ans: -1)</button>
+      <button class="preset-btn" data-preset="2">Example 3 (ans: 0)</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-title">
+        <span>Grid State (dirs: ↓ ↑ → ←)</span>
+        <span id="phaseBadge" style="color: var(--muted); font-family: monospace;"></span>
+      </div>
+      <div class="grid-stage">
+        <div id="gridEl" class="orange-grid"></div>
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background: var(--empty-bg);"></span> 0 Empty</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--fresh-bg); border-color: rgba(34,197,94,0.6);"></span> 1 Fresh</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--rotten-bg); border-color: rgba(249,115,22,0.8);"></span> 2 Rotten</div>
+          <div class="legend-item"><span class="swatch" style="border-color: var(--active);"></span> Popped Source</div>
+          <div class="legend-item"><span class="swatch" style="border-color: #fb7185; background: rgba(239,68,68,0.28);"></span> Newly Rotted</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-stack">
+      <div class="card">
+        <div class="card-title"><span>Live Variables</span></div>
+        <div class="vars-grid">
+          <div class="var-box">
+            <div class="var-label">time (minutes)</div>
+            <div class="var-value" id="vTime">0</div>
+          </div>
+          <div class="var-box">
+            <div class="var-label">freshCount</div>
+            <div class="var-value" id="vFresh">0</div>
+          </div>
+          <div class="var-box">
+            <div class="var-label">wave len left</div>
+            <div class="var-value" id="vLen">-</div>
+          </div>
+          <div class="var-box">
+            <div class="var-label">active (row, col)</div>
+            <div class="var-value" id="vCell">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>BFS Queue (FIFO)</span><span id="qCount" style="color: var(--muted);">size: 0</span></div>
+        <div id="queueEl" class="queue-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Step Explanation</span></div>
+        <div id="explainEl" class="explain-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btnReset">↺ Reset</button>
+      <button class="ctrl" id="btnPrev">← Prev</button>
+      <button class="ctrl primary" id="btnPlay">▶ Play</button>
+      <button class="ctrl" id="btnNext">Next →</button>
+    </div>
+    <div class="step-info">
+      <div class="speed-wrap">
+        <label for="speedSel">Speed:</label>
+        <select id="speedSel">
+          <option value="1400">Slow</option>
+          <option value="850" selected>Normal</option>
+          <option value="400">Fast</option>
+        </select>
+      </div>
+      <span class="step-counter" id="stepCounter">Step 1 / 1</span>
+      <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const PRESETS = [
+    [[2,1,1],[1,1,0],[0,1,1]],
+    [[2,1,1],[0,1,1],[1,0,1]],
+    [[0,2]]
+  ];
+  const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  function cloneGrid(g) { return g.map(r => r.slice()); }
+
+  function buildSteps(initialGrid) {
+    const grid = cloneGrid(initialGrid);
+    const m = grid.length, n = grid[0].length;
+    const q = [];
+    let freshCount = 0;
+    let time = 0;
+    const steps = [];
+
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) {
+        if (grid[i][j] === 2) q.push([i, j]);
+        else if (grid[i][j] === 1) freshCount++;
+      }
+    }
+
+    steps.push({
+      grid: cloneGrid(grid),
+      q: q.map(x => x.slice()),
+      time,
+      freshCount,
+      len: "-",
+      popped: null,
+      newly: [],
+      phase: "INIT",
+      status: "",
+      text: `<strong>Initial Scan Complete:</strong> Found <strong>${q.length}</strong> rotten orange(s) and added them to the BFS queue. Total <strong>freshCount = ${freshCount}</strong>.`
+    });
+
+    if (freshCount === 0) {
+      steps.push({
+        grid: cloneGrid(grid),
+        q: q.map(x => x.slice()),
+        time: 0,
+        freshCount: 0,
+        len: 0,
+        popped: null,
+        newly: [],
+        phase: "DONE",
+        status: "ok",
+        text: `<strong>Early Return → 0:</strong> Since <code>freshCount == 0</code> right at minute 0, no waiting is needed!`
+      });
+      return steps;
+    }
+
+    while (q.length > 0 && freshCount > 0) {
+      let len = q.length;
+      const minuteNum = time + 1;
+
+      steps.push({
+        grid: cloneGrid(grid),
+        q: q.map(x => x.slice()),
+        time,
+        freshCount,
+        len,
+        popped: null,
+        newly: [],
+        phase: `WAVE ${minuteNum}`,
+        status: "",
+        text: `<strong>Start Minute ${minuteNum}:</strong> Snapshot current queue wave size <code>len = ${len}</code>. Only these ${len} rotten orange(s) will spread rot during this minute.`
+      });
+
+      while (len-- > 0) {
+        const [r, c] = q.shift();
+        const newly = [];
+        for (const [dr, dc] of DIRS) {
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] !== 1) continue;
+          freshCount--;
+          grid[nr][nc] = 2;
+          q.push([nr, nc]);
+          newly.push([nr, nc]);
+        }
+
+        const infectedMsg = newly.length
+          ? `Infected <strong>${newly.map(([nr,nc]) => `(${nr},${nc})`).join(", ")}</strong>, marked as <code>2</code>, and pushed to back of queue.`
+          : `No adjacent fresh oranges to infect.`;
+
+        steps.push({
+          grid: cloneGrid(grid),
+          q: q.map(x => x.slice()),
+          time,
+          freshCount,
+          len,
+          popped: [r, c],
+          newly,
+          phase: `WAVE ${minuteNum}`,
+          status: "",
+          text: `<strong>Pop (${r}, ${c}):</strong> Checked 4 neighbors (↓ ↑ → ←). ${infectedMsg} Remaining <code>freshCount = ${freshCount}</code>.`
+        });
+      }
+
+      time++;
+      steps.push({
+        grid: cloneGrid(grid),
+        q: q.map(x => x.slice()),
+        time,
+        freshCount,
+        len: 0,
+        popped: null,
+        newly: [],
+        phase: `END MIN ${time}`,
+        status: "",
+        text: `<strong>End of Minute ${time}:</strong> Wave finished, incremented <code>time++</code> to <strong>${time}</strong>. ${freshCount === 0 ? "All fresh oranges are now rotten!" : "Still fresh oranges left; continuing if queue is non-empty."}`
+      });
+    }
+
+    const ans = freshCount === 0 ? time : -1;
+    steps.push({
+      grid: cloneGrid(grid),
+      q: q.map(x => x.slice()),
+      time,
+      freshCount,
+      len: 0,
+      popped: null,
+      newly: [],
+      phase: "DONE",
+      status: ans === -1 ? "bad" : "ok",
+      text: ans === -1
+        ? `<strong>Finished → Return -1:</strong> Queue is empty, yet <strong>${freshCount}</strong> fresh orange(s) remain unreachable!`
+        : `<strong>Finished → Return ${ans}:</strong> Loop stopped early because <code>freshCount == 0</code>! Minimum minutes required: <strong>${ans}</strong>.`
+    });
+
+    return steps;
+  }
+
+  function orangeSVG(type) {
+    if (type === 0) {
+      return `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="#334155"/></svg>`;
+    }
+    if (type === 1) {
+      return `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M18 9 C18 5, 23 4, 24 7 C21 8, 19 9, 18 9Z" fill="#4ade80"/>
+        <circle cx="18" cy="20" r="11" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+        <circle cx="14" cy="16" r="2.5" fill="rgba(255,255,255,0.35)"/>
+      </svg>`;
+    }
+    return `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <path d="M18 9 C18 5, 21 4, 22 6" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="18" cy="20" r="11" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+      <circle cx="14" cy="18" r="2" fill="#431407" opacity="0.7"/>
+      <circle cx="22" cy="22" r="2.4" fill="#431407" opacity="0.65"/>
+      <circle cx="19" cy="15" r="1.4" fill="#fdba74" opacity="0.6"/>
+    </svg>`;
+  }
+
+  let presetIdx = 0;
+  let steps = buildSteps(PRESETS[0]);
+  let idx = 0;
+  let timer = null;
+
+  const gridEl = document.getElementById("gridEl");
+  const queueEl = document.getElementById("queueEl");
+  const qCount = document.getElementById("qCount");
+  const vTime = document.getElementById("vTime");
+  const vFresh = document.getElementById("vFresh");
+  const vLen = document.getElementById("vLen");
+  const vCell = document.getElementById("vCell");
+  const explainEl = document.getElementById("explainEl");
+  const phaseBadge = document.getElementById("phaseBadge");
+  const stepCounter = document.getElementById("stepCounter");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnPlay = document.getElementById("btnPlay");
+  const btnReset = document.getElementById("btnReset");
+  const speedSel = document.getElementById("speedSel");
+
+  function render() {
+    const s = steps[idx];
+    const m = s.grid.length, n = s.grid[0].length;
+    gridEl.style.gridTemplateColumns = `repeat(${n}, auto)`;
+    gridEl.innerHTML = "";
+
+    const newSet = new Set(s.newly.map(([r, c]) => `${r},${c}`));
+    for (let r = 0; r < m; r++) {
+      for (let c = 0; c < n; c++) {
+        const val = s.grid[r][c];
+        const cell = document.createElement("div");
+        const isPopped = s.popped && s.popped[0] === r && s.popped[1] === c;
+        const isNew = newSet.has(`${r},${c}`);
+        cell.className = "cell " + (val === 0 ? "empty" : val === 1 ? "fresh" : "rotten");
+        if (isPopped) cell.classList.add("popped");
+        if (isNew) cell.classList.add("newly-rotten");
+
+        cell.innerHTML = `
+          <span class="cell-coord">${r},${c}</span>
+          ${isPopped ? `<span class="cell-tag">POP</span>` : ""}
+          ${isNew ? `<span class="cell-tag new">NEW</span>` : ""}
+          ${orangeSVG(val)}
+          <span class="cell-val">${val}</span>
+        `;
+        gridEl.appendChild(cell);
+      }
+    }
+
+    vTime.textContent = s.time;
+    vFresh.textContent = s.freshCount;
+    vFresh.className = "var-value " + (s.freshCount === 0 ? "ok" : s.status === "bad" ? "bad" : "warn");
+    vLen.textContent = s.len;
+    vCell.textContent = s.popped ? `(${s.popped[0]}, ${s.popped[1]})` : "-";
+    phaseBadge.textContent = s.phase;
+
+    qCount.textContent = `size: ${s.q.length}`;
+    if (s.q.length === 0) {
+      queueEl.innerHTML = `<span class="q-empty">[ empty ]</span>`;
+    } else {
+      queueEl.innerHTML = s.q.map(([r, c], i) =>
+        `<span class="q-item ${i === 0 ? "front" : ""}">(${r},${c})</span>`
+      ).join("");
+    }
+
+    explainEl.innerHTML = s.text;
+    explainEl.className = "explain-box" + (s.status === "ok" ? " done-ok" : s.status === "bad" ? " done-bad" : "");
+
+    stepCounter.textContent = `Step ${idx + 1} / ${steps.length}`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    btnPlay.textContent = "▶ Play";
+  }
+
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    btnPlay.textContent = "❚❚ Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); }
+    }, Number(speedSel.value));
+  }
+
+  btnPrev.addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  btnNext.addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  btnReset.addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  btnPlay.addEventListener("click", togglePlay);
+  speedSel.addEventListener("change", () => { if (timer) { stopPlay(); togglePlay(); } });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      presetIdx = Number(btn.dataset.preset);
+      steps = buildSteps(PRESETS[presetIdx]);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (e.code === "ArrowRight") { e.preventDefault(); stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); stopPlay(); if (idx > 0) { idx--; render(); } }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

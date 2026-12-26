@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>53. Maximum Subarray — Kadane's Algorithm Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #162032;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-light: #818cf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #1e1b4b 0%, var(--bg) 48%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  .title h1 { font-size: 1.35rem; font-weight: 700; }
+  .title p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); margin-left: 8px; vertical-align: middle;
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+  }
+  .preset-btn:hover { color: var(--text); border-color: var(--indigo-light); }
+  .preset-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+  }
+  .card-title {
+    font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--indigo-light); font-weight: 700; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .array-stage {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 12px;
+    padding: 28px 16px 22px; overflow-x: auto;
+  }
+  .array-row {
+    display: flex; gap: 10px; justify-content: center; align-items: center; min-width: max-content; margin: 0 auto;
+  }
+  .tile-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+  .ptr-badge {
+    font-size: 0.68rem; font-weight: 700; font-family: monospace; padding: 1px 6px; border-radius: 5px;
+    min-height: 18px; color: transparent;
+  }
+  .ptr-badge.show { background: var(--amber); color: #0f172a; }
+  .tile {
+    width: 68px; height: 68px; border-radius: 12px; border: 2px solid var(--border);
+    background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: monospace; font-weight: 700; font-size: 1.25rem; transition: all 0.2s ease;
+    position: relative;
+  }
+  .tile .idx { font-size: 0.68rem; color: var(--muted); font-weight: 600; position: absolute; bottom: 4px; }
+  .tile.in-curr {
+    background: rgba(99, 102, 241, 0.2); border-color: var(--indigo-light);
+  }
+  .tile.in-curr-neg {
+    background: rgba(239, 68, 68, 0.18); border-color: var(--red);
+  }
+  .tile.in-best {
+    box-shadow: inset 0 -4px 0 var(--green);
+  }
+  .tile.active {
+    transform: translateY(-5px) scale(1.06);
+    border-color: var(--amber);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+  }
+  .best-tag {
+    font-size: 0.64rem; font-weight: 700; color: #34d399; font-family: monospace; min-height: 15px;
+  }
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 14px;
+    font-size: 0.78rem; color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); }
+
+  .mid-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .mid-grid { grid-template-columns: 1fr; } }
+
+  .chart-wrap {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  }
+  svg.sum-chart { width: 100%; height: 160px; display: block; }
+
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+  .var-label { font-size: 0.72rem; color: var(--muted); font-family: monospace; }
+  .var-value { font-size: 1.2rem; font-weight: 700; font-family: monospace; margin-top: 2px; }
+  .var-value.green { color: #34d399; }
+  .var-value.amber { color: #fbbf24; }
+  .var-value.red { color: #f87171; }
+  .var-value.indigo { color: #a5b4fc; }
+
+  .explain-box {
+    background: var(--panel-alt); border-left: 4px solid var(--indigo);
+    border-radius: 8px; padding: 12px 14px; font-size: 0.92rem; color: #e2e8f0; margin-top: 12px;
+  }
+  .explain-box.new-best { border-left-color: var(--green); }
+  .explain-box.reset { border-left-color: var(--red); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 18px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo-light); background: #263349; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .step-counter { font-family: monospace; font-weight: 700; color: var(--indigo-light); font-size: 0.92rem; }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); }
+  kbd {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 5px; font-size: 0.72rem; font-family: monospace; color: var(--text);
+  }
+  select {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 6px; font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title">
+      <h1>53. Maximum Subarray <span class="badge">Medium</span></h1>
+      <p>Kadane's Algorithm — extend when helpful, reset when running sum turns negative</p>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="0">Example 1 (ans: 6)</button>
+      <button class="preset-btn" data-preset="1">Example 3 (ans: 23)</button>
+      <button class="preset-btn" data-preset="2">All Negative (ans: -2)</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Input Array nums[]</span>
+      <span id="bestRangeText" style="color: #34d399; font-family: monospace;"></span>
+    </div>
+    <div class="array-stage">
+      <div id="arrayRow" class="array-row"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="border-color: var(--amber);"></span> Current index i</div>
+        <div class="legend-item"><span class="swatch" style="background: rgba(99,102,241,0.25); border-color: var(--indigo-light);"></span> Active running window</div>
+        <div class="legend-item"><span class="swatch" style="background: rgba(239,68,68,0.2); border-color: var(--red);"></span> Sum &lt; 0 (reset!)</div>
+        <div class="legend-item"><span class="swatch" style="border-bottom: 3px solid var(--green);"></span> Best subarray so far</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mid-grid">
+    <div class="card">
+      <div class="card-title"><span>Running Sum History (sum after nums[i])</span></div>
+      <div class="chart-wrap">
+        <svg id="sumChart" class="sum-chart" viewBox="0 0 480 160"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Live Variables</span></div>
+      <div class="vars-grid">
+        <div class="var-box">
+          <div class="var-label">i / nums[i]</div>
+          <div class="var-value amber" id="vIdx">-</div>
+        </div>
+        <div class="var-box">
+          <div class="var-label">sum (running)</div>
+          <div class="var-value indigo" id="vSum">0</div>
+        </div>
+        <div class="var-box">
+          <div class="var-label">maxi (global best)</div>
+          <div class="var-value green" id="vMax">-</div>
+        </div>
+        <div class="var-box">
+          <div class="var-label">reset sum &lt; 0?</div>
+          <div class="var-value" id="vReset">No</div>
+        </div>
+      </div>
+      <div id="explainEl" class="explain-box"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btnReset">↺ Reset</button>
+      <button class="ctrl" id="btnPrev">← Prev</button>
+      <button class="ctrl primary" id="btnPlay">▶ Play</button>
+      <button class="ctrl" id="btnNext">Next →</button>
+    </div>
+    <div class="step-info">
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--muted);">
+        <label for="speedSel">Speed:</label>
+        <select id="speedSel">
+          <option value="1400">Slow</option>
+          <option value="850" selected>Normal</option>
+          <option value="400">Fast</option>
+        </select>
+      </div>
+      <span class="step-counter" id="stepCounter">Step 1 / 1</span>
+      <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const PRESETS = [
+    [-2, 1, -3, 4, -1, 2, 1, -5, 4],
+    [5, 4, -1, 7, 8],
+    [-5, -2, -8, -4]
+  ];
+
+  function buildSteps(nums) {
+    const steps = [];
+    let sum = 0;
+    let maxi = nums[0];
+    let currStart = 0;
+    let bestStart = 0, bestEnd = 0;
+    const history = [];
+
+    steps.push({
+      nums,
+      i: -1,
+      sum: 0,
+      sumBeforeReset: 0,
+      maxi,
+      didReset: false,
+      newBest: false,
+      currRange: null,
+      bestRange: [0, 0],
+      history: [],
+      text: `<strong>Initialize:</strong> <code>sum = 0</code> and <code>maxi = nums[0] = ${nums[0]}</code>. Initializing <code>maxi</code> to <code>nums[0]</code> ensures all-negative arrays still pick the least negative element.`
+    });
+
+    for (let i = 0; i < nums.length; i++) {
+      sum += nums[i];
+      const sumBeforeReset = sum;
+      let newBest = false;
+      if (sum > maxi || i === 0) {
+        if (sum > maxi) newBest = true;
+        if (sum >= maxi && (i === 0 || sum > maxi)) {
+          maxi = sum;
+          bestStart = currStart;
+          bestEnd = i;
+        }
+      }
+      history.push({ i, val: sumBeforeReset });
+      const didReset = sum < 0;
+      const currRange = [currStart, i];
+      const sumAfter = didReset ? 0 : sum;
+
+      let msg = `<strong>i = ${i}, nums[${i}] = ${nums[i]}:</strong> Add to running sum → <code>sum = ${sumBeforeReset}</code>. `;
+      msg += newBest
+        ? `New record! <code>maxi</code> becomes <strong>${maxi}</strong> (subarray <code>[${nums.slice(bestStart, bestEnd + 1).join(", ")}]</code>). `
+        : `<code>maxi</code> stays <strong>${maxi}</strong>. `;
+      msg += didReset
+        ? `Since <code>sum &lt; 0</code>, carrying it forward hurts future subarrays → <strong>reset <code>sum = 0</code></strong>.`
+        : `Since <code>sum &gt;= 0</code>, keep it for the next step.`;
+
+      steps.push({
+        nums,
+        i,
+        sum: sumAfter,
+        sumBeforeReset,
+        maxi,
+        didReset,
+        newBest,
+        currRange,
+        bestRange: [bestStart, bestEnd],
+        history: history.slice(),
+        text: msg
+      });
+
+      if (didReset) {
+        sum = 0;
+        currStart = i + 1;
+      }
+    }
+
+    steps.push({
+      nums,
+      i: nums.length,
+      sum,
+      sumBeforeReset: sum,
+      maxi,
+      didReset: false,
+      newBest: true,
+      currRange: null,
+      bestRange: [bestStart, bestEnd],
+      history: history.slice(),
+      text: `<strong>Done → Return ${maxi}:</strong> Maximum subarray is <code>[${nums.slice(bestStart, bestEnd + 1).join(", ")}]</code> (indices ${bestStart}..${bestEnd}) with sum <strong>${maxi}</strong>.`
+    });
+
+    return steps;
+  }
+
+  let steps = buildSteps(PRESETS[0]);
+  let idx = 0;
+  let timer = null;
+
+  const arrayRow = document.getElementById("arrayRow");
+  const sumChart = document.getElementById("sumChart");
+  const vIdx = document.getElementById("vIdx");
+  const vSum = document.getElementById("vSum");
+  const vMax = document.getElementById("vMax");
+  const vReset = document.getElementById("vReset");
+  const explainEl = document.getElementById("explainEl");
+  const bestRangeText = document.getElementById("bestRangeText");
+  const stepCounter = document.getElementById("stepCounter");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnPlay = document.getElementById("btnPlay");
+  const btnReset = document.getElementById("btnReset");
+  const speedSel = document.getElementById("speedSel");
+
+  function renderChart(s) {
+    const W = 480, H = 160, padL = 36, padR = 16, padT = 18, padB = 26;
+    const n = s.nums.length;
+    const vals = s.history.map(h => h.val);
+    const maxV = Math.max(2, ...vals, ...s.nums);
+    const minV = Math.min(-2, ...vals, ...s.nums);
+    const span = maxV - minV || 1;
+    const yOf = v => padT + ((maxV - v) / span) * (H - padT - padB);
+    const zeroY = yOf(0);
+    const slotW = (W - padL - padR) / n;
+    const barW = Math.max(12, slotW * 0.6);
+
+    let out = `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    out += `<text x="${padL - 6}" y="${zeroY + 4}" fill="#94a3b8" font-size="11" text-anchor="end" font-family="monospace">0</text>`;
+    out += `<text x="${padL - 6}" y="${padT + 4}" fill="#94a3b8" font-size="10" text-anchor="end" font-family="monospace">${maxV}</text>`;
+    out += `<text x="${padL - 6}" y="${H - padB + 4}" fill="#94a3b8" font-size="10" text-anchor="end" font-family="monospace">${minV}</text>`;
+
+    for (let k = 0; k < n; k++) {
+      const cx = padL + k * slotW + slotW / 2;
+      out += `<text x="${cx}" y="${H - 8}" fill="#64748b" font-size="10" text-anchor="middle" font-family="monospace">${k}</text>`;
+      if (k < s.history.length) {
+        const val = s.history[k].val;
+        const y = yOf(val);
+        const top = Math.min(y, zeroY);
+        const h = Math.max(2, Math.abs(zeroY - y));
+        const isBestEnd = k === s.bestRange[1] && s.i >= 0;
+        const color = val < 0 ? "#ef4444" : isBestEnd ? "#10b981" : "#6366f1";
+        out += `<rect x="${cx - barW / 2}" y="${top}" width="${barW}" height="${h}" rx="4" fill="${color}" opacity="${k === s.i ? 1 : 0.72}" />`;
+        out += `<text x="${cx}" y="${val >= 0 ? top - 4 : top + h + 11}" fill="#e2e8f0" font-size="10" text-anchor="middle" font-family="monospace" font-weight="700">${val}</text>`;
+      }
+    }
+    sumChart.innerHTML = out;
+  }
+
+  function render() {
+    const s = steps[idx];
+    arrayRow.innerHTML = "";
+    s.nums.forEach((val, k) => {
+      const wrap = document.createElement("div");
+      wrap.className = "tile-wrap";
+      const inCurr = s.currRange && k >= s.currRange[0] && k <= s.currRange[1];
+      const inBest = s.i >= 0 && k >= s.bestRange[0] && k <= s.bestRange[1];
+      const isAct = k === s.i;
+
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      if (inCurr) tile.classList.add(s.didReset ? "in-curr-neg" : "in-curr");
+      if (inBest) tile.classList.add("in-best");
+      if (isAct) tile.classList.add("active");
+      tile.innerHTML = `${val}<span class="idx">[${k}]</span>`;
+
+      const ptr = document.createElement("div");
+      ptr.className = "ptr-badge" + (isAct ? " show" : "");
+      ptr.textContent = "i";
+
+      const bTag = document.createElement("div");
+      bTag.className = "best-tag";
+      bTag.textContent = inBest ? "BEST" : "";
+
+      wrap.appendChild(ptr);
+      wrap.appendChild(tile);
+      wrap.appendChild(bTag);
+      arrayRow.appendChild(wrap);
+    });
+
+    bestRangeText.textContent = `Best: [${s.nums.slice(s.bestRange[0], s.bestRange[1] + 1).join(", ")}] = ${s.maxi}`;
+    vIdx.textContent = s.i >= 0 && s.i < s.nums.length ? `${s.i} / ${s.nums[s.i]}` : "-";
+    vSum.textContent = s.didReset ? `${s.sumBeforeReset} → 0` : s.sum;
+    vSum.className = "var-value " + (s.didReset ? "red" : "indigo");
+    vMax.textContent = s.maxi;
+    vReset.textContent = s.didReset ? "Yes → 0" : "No";
+    vReset.className = "var-value " + (s.didReset ? "red" : "");
+
+    explainEl.innerHTML = s.text;
+    explainEl.className = "explain-box" + (s.didReset ? " reset" : s.newBest ? " new-best" : "");
+
+    renderChart(s);
+
+    stepCounter.textContent = `Step ${idx + 1} / ${steps.length}`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    btnPlay.textContent = "▶ Play";
+  }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    btnPlay.textContent = "❚❚ Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); }
+    }, Number(speedSel.value));
+  }
+
+  btnPrev.addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  btnNext.addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  btnReset.addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  btnPlay.addEventListener("click", togglePlay);
+  speedSel.addEventListener("change", () => { if (timer) { stopPlay(); togglePlay(); } });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      steps = buildSteps(PRESETS[Number(btn.dataset.preset)]);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (e.code === "ArrowRight") { e.preventDefault(); stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); stopPlay(); if (idx > 0) { idx--; render(); } }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

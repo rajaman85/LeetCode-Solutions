@@ -20,9 +20,9 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B14 | Graphs (Part 2) & DP (Part 1) | 12/12 | 3/3 | Completed |
 | B15 | Dynamic-Programming (Part 2) | 11/11 | 2/2 | Completed |
 | B16 | Dynamic-Programming (Part 3) | 11/11 | 0/4 | Completed |
-| B17 | Dynamic-Programming (Part 4) | 4/11 | 1/1 | In Progress (4/11) |
+| B17 | Dynamic-Programming (Part 4) | 8/11 | 1/1 | In Progress (8/11) |
 
-**Overall:** `192 / 199` documented (`45` interactive visualizations, `193` Mermaid diagrams).
+**Overall:** `196 / 199` documented (`45` interactive visualizations, `197` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -266,10 +266,10 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0518` [Coin Change II](./Dynamic-Programming/0518-coin-change-ii/README.md) — Medium
 - [x] `0546` [Remove Boxes](./Dynamic-Programming/0546-remove-boxes/README.md) — Hard
 - [x] `1143` [Longest Common Subsequence](./Dynamic-Programming/1143-longest-common-subsequence/README.md) — Medium | [viz](./Dynamic-Programming/1143-longest-common-subsequence/visualization.html)
-- [ ] `1723` [Find Minimum Time to Finish All Jobs](./Dynamic-Programming/1723-find-minimum-time-to-finish-all-jobs/README.md) — Hard
-- [ ] `1879` [Minimum XOR Sum of Two Arrays](./Dynamic-Programming/1879-minimum-xor-sum-of-two-arrays/README.md) — Hard
-- [ ] `2060` [Check if an Original String Exists Given Two Encoded Strings](./Dynamic-Programming/2060-check-if-an-original-string-exists-given-two-encoded-strings/README.md) — Hard
-- [ ] `2088` [Count Fertile Pyramids in a Land](./Dynamic-Programming/2088-count-fertile-pyramids-in-a-land/README.md) — Hard
+- [x] `1723` [Find Minimum Time to Finish All Jobs](./Dynamic-Programming/1723-find-minimum-time-to-finish-all-jobs/README.md) — Hard
+- [x] `1879` [Minimum XOR Sum of Two Arrays](./Dynamic-Programming/1879-minimum-xor-sum-of-two-arrays/README.md) — Hard
+- [x] `2060` [Check if an Original String Exists Given Two Encoded Strings](./Dynamic-Programming/2060-check-if-an-original-string-exists-given-two-encoded-strings/README.md) — Hard
+- [x] `2088` [Count Fertile Pyramids in a Land](./Dynamic-Programming/2088-count-fertile-pyramids-in-a-land/README.md) — Hard
 - [ ] `2262` [Total Appeal of A String](./Dynamic-Programming/2262-total-appeal-of-a-string/README.md) — Hard
 - [ ] `3500` [Minimum Cost to Divide Array Into Subarrays](./Dynamic-Programming/3500-minimum-cost-to-divide-array-into-subarrays/README.md) — Hard
 - [ ] `3738` [Longest Non-Decreasing Subarray After Replacing at Most One Element](./Dynamic-Programming/3738-longest-non-decreasing-subarray-after-replacing-at-most-one-element/README.md) — Medium
