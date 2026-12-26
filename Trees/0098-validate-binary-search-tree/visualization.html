@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>98. Validate Binary Search Tree — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111a2e;
+    --panel-alt: #16223c;
+    --border: #253453;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.20);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.22);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.18);
+    --slate: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #131f3a 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+
+  .title-block h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .title-block p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+    color: var(--text);
+  }
+
+  .pill.medium {
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.4);
+    background: var(--amber-soft);
+  }
+
+  .example-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .example-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.18s ease;
+  }
+
+  .tab-btn:hover { color: var(--text); border-color: var(--indigo); }
+
+  .tab-btn.active {
+    background: var(--indigo-soft);
+    border-color: var(--indigo);
+    color: #c7d2fe;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .card-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stage {
+    position: relative;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(11, 17, 32, 0.95));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  svg#tree-svg {
+    width: 100%;
+    height: 360px;
+    display: block;
+  }
+
+  .edge {
+    stroke: #334155;
+    stroke-width: 3;
+    transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease;
+  }
+
+  .edge.active { stroke: var(--indigo); stroke-width: 4; }
+  .edge.pass { stroke: var(--green); stroke-width: 3.5; }
+  .edge.fail { stroke: var(--red); stroke-width: 4; }
+  .edge.pruned { stroke: #475569; stroke-dasharray: 6 6; opacity: 0.45; }
+
+  .node-circle {
+    fill: #1e293b;
+    stroke: #475569;
+    stroke-width: 3;
+    transition: all 0.25s ease;
+  }
+
+  .node-group.active .node-circle {
+    fill: #312e81;
+    stroke: #818cf8;
+    stroke-width: 4;
+    filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.6));
+  }
+
+  .node-group.pass .node-circle {
+    fill: #064e3b;
+    stroke: var(--green);
+    stroke-width: 3.5;
+  }
+
+  .node-group.fail .node-circle {
+    fill: #7f1d1d;
+    stroke: var(--red);
+    stroke-width: 4;
+    filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.65));
+  }
+
+  .node-group.pruned .node-circle {
+    fill: #0f172a;
+    stroke: #475569;
+    stroke-dasharray: 4 4;
+    opacity: 0.45;
+  }
+
+  .node-val {
+    fill: #f8fafc;
+    font-size: 19px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .node-group.pruned .node-val { fill: #64748b; }
+
+  .bound-rect {
+    fill: #0f172a;
+    stroke: #334155;
+    stroke-width: 1.4;
+    rx: 8;
+    ry: 8;
+    transition: all 0.25s ease;
+  }
+
+  .node-group.active .bound-rect { stroke: #818cf8; fill: #1e1b4b; }
+  .node-group.pass .bound-rect { stroke: var(--green); fill: #052e23; }
+  .node-group.fail .bound-rect { stroke: var(--red); fill: #450a0a; }
+  .node-group.pruned .bound-rect { stroke: #334155; opacity: 0.4; }
+
+  .bound-text {
+    fill: #cbd5e1;
+    font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .status-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-anchor: middle;
+    letter-spacing: 0.04em;
+  }
+
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .vars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .var-box {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .var-box.wide { grid-column: span 2; }
+
+  .var-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin-bottom: 3px;
+  }
+
+  .var-value {
+    font-size: 0.96rem;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .var-value.ok { color: #34d399; }
+  .var-value.bad { color: #f87171; }
+  .var-value.accent { color: #a5b4fc; }
+
+  .stack-list {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+    min-height: 116px;
+    background: rgba(11, 17, 32, 0.6);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .stack-empty {
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: center;
+    margin: auto;
+  }
+
+  .stack-frame {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stack-frame.top {
+    border-color: var(--indigo);
+    background: var(--indigo-soft);
+    color: #e0e7ff;
+    font-weight: 700;
+  }
+
+  .explain-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--indigo);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+
+  .explain-card.pass { border-left-color: var(--green); }
+  .explain-card.fail { border-left-color: var(--red); }
+
+  .explain-head {
+    font-size: 0.96rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .explain-body {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+
+  .explain-body code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: rgba(99, 102, 241, 0.16);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.85em;
+    color: #c7d2fe;
+  }
+
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button.ctrl {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button.ctrl:hover:not(:disabled) {
+    border-color: var(--indigo);
+    background: #1e2d4f;
+  }
+
+  button.ctrl.primary {
+    background: var(--indigo);
+    border-color: var(--indigo);
+    color: #fff;
+  }
+
+  button.ctrl.primary:hover:not(:disabled) { background: #5254e8; }
+
+  button.ctrl:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .step-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .progress-wrap {
+    width: 120px;
+    height: 7px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--indigo), #818cf8);
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+
+  .hint {
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .hint kbd {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-block">
+      <h1>98. Validate Binary Search Tree</h1>
+      <p>Top-Down DFS enforcing strict ancestor bounds <code>(low, high)</code> with <code>LLONG_MIN</code> / <code>LLONG_MAX</code></p>
+    </div>
+    <div class="badges">
+      <span class="pill medium">Medium</span>
+      <span class="pill">Time: O(n)</span>
+      <span class="pill">Space: O(h)</span>
+    </div>
+  </header>
+
+  <div class="example-bar">
+    <div class="example-tabs">
+      <button class="tab-btn active" id="tab-ex2">Example 2: [5,1,4,null,null,3,6] (false)</button>
+      <button class="tab-btn" id="tab-ex1">Example 1: [2,1,3] (true)</button>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background:#818cf8"></span>Active</span>
+      <span class="legend-item"><span class="dot" style="background:#10b981"></span>Pass</span>
+      <span class="legend-item"><span class="dot" style="background:#ef4444"></span>Violation</span>
+      <span class="legend-item"><span class="dot" style="background:#475569"></span>Pruned / Unvisited</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-title">
+        <span>Binary Tree &amp; Inherited (low, high) Bounds</span>
+        <span id="tree-input-label" style="font-family: ui-monospace, monospace; text-transform:none;"></span>
+      </div>
+      <div class="stage">
+        <svg id="tree-svg" viewBox="0 0 640 360" aria-label="Binary Search Tree Visualization"></svg>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="card">
+        <div class="card-title"><span>Live Variables</span></div>
+        <div class="vars-grid">
+          <div class="var-box">
+            <div class="var-label">root->val</div>
+            <div class="var-value accent" id="var-node">—</div>
+          </div>
+          <div class="var-box">
+            <div class="var-label">Result</div>
+            <div class="var-value" id="var-result">pending</div>
+          </div>
+          <div class="var-box">
+            <div class="var-label">low (exclusive)</div>
+            <div class="var-value" id="var-low">—</div>
+          </div>
+          <div class="var-box">
+            <div class="var-label">high (exclusive)</div>
+            <div class="var-value" id="var-high">—</div>
+          </div>
+          <div class="var-box wide">
+            <div class="var-label">Condition: root->val &lt;= low || root->val &gt;= high</div>
+            <div class="var-value" id="var-cond">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Recursion Call Stack</span>
+          <span id="stack-depth">depth: 0</span>
+        </div>
+        <div class="stack-list" id="stack-list">
+          <div class="stack-empty">Stack is empty</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="explain-card" id="explain-card">
+    <div class="explain-head" id="explain-head">Ready</div>
+    <div class="explain-body" id="explain-body">Press Next or Play to step through <code>check(root, LLONG_MIN, LLONG_MAX)</code>.</div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button class="ctrl" id="btn-reset" title="Reset (R)">&#8634; Reset</button>
+      <button class="ctrl" id="btn-prev" title="Previous (Left Arrow)">&#9664; Prev</button>
+      <button class="ctrl primary" id="btn-play" title="Play / Pause (Space)">&#9654; Play</button>
+      <button class="ctrl" id="btn-next" title="Next (Right Arrow)">Next &#9654;</button>
+    </div>
+    <div class="step-meta">
+      <span id="step-counter">Step 1 / 1</span>
+      <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="hint">
+    Shortcuts: <kbd>&#8592;</kbd> Prev &nbsp;&middot;&nbsp; <kbd>&#8594;</kbd> Next &nbsp;&middot;&nbsp; <kbd>Space</kbd> Play / Pause &nbsp;&middot;&nbsp; <kbd>R</kbd> Reset
+  </div>
+</div>
+
+<script>
+const SCENARIOS = {
+  ex2: {
+    inputLabel: "root = [5, 1, 4, null, null, 3, 6]",
+    nodes: [
+      { id: "n5", val: 5, x: 320, y: 68 },
+      { id: "n1", val: 1, x: 170, y: 176 },
+      { id: "n4", val: 4, x: 470, y: 176 },
+      { id: "n3", val: 3, x: 385, y: 288 },
+      { id: "n6", val: 6, x: 555, y: 288 }
+    ],
+    edges: [
+      { id: "e5-1", from: "n5", to: "n1" },
+      { id: "e5-4", from: "n5", to: "n4" },
+      { id: "e4-3", from: "n4", to: "n3" },
+      { id: "e4-6", from: "n4", to: "n6" }
+    ],
+    steps: [
+      {
+        title: "Start: Call isValidBST(root = 5)",
+        body: "We launch <code>check(5, LLONG_MIN, LLONG_MAX)</code> (shown as <code>(-∞, +∞)</code>). Using 64-bit <code>long long</code> bounds guarantees even <code>INT_MIN</code> and <code>INT_MAX</code> are strictly inside the range.",
+        tone: "info",
+        vars: { node: "5", low: "-∞", high: "+∞", cond: "waiting to check...", result: "pending" },
+        stack: ["check(5, -∞, +∞)"],
+        nodeState: { n5: "active" },
+        nodeBounds: { n5: "(-∞, +∞)" },
+        nodeTags: { n5: "ACTIVE" },
+        edgeState: {}
+      },
+      {
+        title: "Validate Node 5: PASS",
+        body: "Check <code>5 &lt;= -∞ || 5 &gt;= +∞</code> -> <code>false</code>. So <code>5</code> is strictly inside <code>(-∞, +∞)</code>. Next, recurse into its left subtree with tightened upper bound <code>high = 5</code>.",
+        tone: "pass",
+        vars: { node: "5", low: "-∞", high: "+∞", cond: "false (5 is valid!)", result: "pending" },
+        stack: ["check(5, -∞, +∞)"],
+        nodeState: { n5: "pass" },
+        nodeBounds: { n5: "(-∞, +∞)" },
+        nodeTags: { n5: "PASS" },
+        edgeState: {}
+      },
+      {
+        title: "Descend Left to Node 1",
+        body: "Going left from <code>5</code> keeps <code>low = -∞</code> and sets <code>high = 5</code>. Every node in <code>5</code>'s left subtree must be strictly less than <code>5</code>.",
+        tone: "info",
+        vars: { node: "1", low: "-∞", high: "5", cond: "checking 1 ∈ (-∞, 5)", result: "pending" },
+        stack: ["check(5, -∞, +∞)", "check(1, -∞, 5)"],
+        nodeState: { n5: "pass", n1: "active" },
+        nodeBounds: { n5: "(-∞, +∞)", n1: "(-∞, 5)" },
+        nodeTags: { n5: "PASS", n1: "ACTIVE" },
+        edgeState: { "e5-1": "active" }
+      },
+      {
+        title: "Validate Node 1: PASS",
+        body: "Check <code>1 &lt;= -∞ || 1 &gt;= 5</code> -> <code>false</code>. Node <code>1</code> satisfies <code>-∞ &lt; 1 &lt; 5</code>. Now check its left and right children (both <code>nullptr</code>).",
+        tone: "pass",
+        vars: { node: "1", low: "-∞", high: "5", cond: "false (1 is valid!)", result: "pending" },
+        stack: ["check(5, -∞, +∞)", "check(1, -∞, 5)"],
+        nodeState: { n5: "pass", n1: "pass" },
+        nodeBounds: { n5: "(-∞, +∞)", n1: "(-∞, 5)" },
+        nodeTags: { n5: "PASS", n1: "PASS" },
+        edgeState: { "e5-1": "pass" }
+      },
+      {
+        title: "Check Left & Right of 1 (both null)",
+        body: "<code>check(null, -∞, 1)</code> returns <code>true</code> and <code>check(null, 1, 5)</code> returns <code>true</code>. Empty subtrees are always valid BSTs, so <code>check(1)</code> returns <code>true</code> to node <code>5</code>.",
+        tone: "pass",
+        vars: { node: "null", low: "1", high: "5", cond: "!root -> return true", result: "left = true" },
+        stack: ["check(5, -∞, +∞)", "check(1, -∞, 5)", "check(null, 1, 5)"],
+        nodeState: { n5: "pass", n1: "pass" },
+        nodeBounds: { n5: "(-∞, +∞)", n1: "(-∞, 5)" },
+        nodeTags: { n5: "PASS", n1: "TRUE" },
+        edgeState: { "e5-1": "pass" }
+      },
+      {
+        title: "Descend Right to Node 4",
+        body: "Since the left side of <code>5</code> returned <code>true</code>, we evaluate the right side: <code>check(4, 5, +∞)</code>. Going right sets <code>low = 5</code> and keeps <code>high = +∞</code>.",
+        tone: "info",
+        vars: { node: "4", low: "5", high: "+∞", cond: "checking 4 ∈ (5, +∞)", result: "left = true" },
+        stack: ["check(5, -∞, +∞)", "check(4, 5, +∞)"],
+        nodeState: { n5: "pass", n1: "pass", n4: "active" },
+        nodeBounds: { n5: "(-∞, +∞)", n1: "(-∞, 5)", n4: "(5, +∞)" },
+        nodeTags: { n5: "PASS", n1: "TRUE", n4: "ACTIVE" },
+        edgeState: { "e5-1": "pass", "e5-4": "active" }
+      },
+      {
+        title: "VIOLATION at Node 4: 4 <= 5!",
+        body: "Check <code>4 &lt;= 5 || 4 &gt;= +∞</code> -> <code>true</code>! Even though <code>4</code> is valid with respect to its own children (<code>3 &lt; 4 &lt; 6</code>), it sits in the <strong>right subtree of 5</strong> and cannot be <code>&lt;= 5</code>. Return <code>false</code> immediately.",
+        tone: "fail",
+        vars: { node: "4", low: "5", high: "+∞", cond: "TRUE (4 <= 5 -> FAIL!)", result: "false" },
+        stack: ["check(5, -∞, +∞)", "check(4, 5, +∞)"],
+        nodeState: { n5: "pass", n1: "pass", n4: "fail" },
+        nodeBounds: { n5: "(-∞, +∞)", n1: "(-∞, 5)", n4: "(5, +∞)" },
+        nodeTags: { n5: "PASS", n1: "TRUE", n4: "FAIL: 4<=5" },
+        edgeState: { "e5-1": "pass", "e5-4": "fail" }
+      },
+      {
+        title: "Short-Circuit & Final Answer: false",
+        body: "<code>check(5)</code> receives <code>true && false</code> and immediately returns <code>false</code>. Nodes <code>3</code> and <code>6</code> are <strong>never visited</strong> (pruned) because the BST property is already broken at node <code>4</code>.",
+        tone: "fail",
+        vars: { node: "5", low: "-∞", high: "+∞", cond: "true && false", result: "false" },
+        stack: [],
+        nodeState: { n5: "fail", n1: "pass", n4: "fail", n3: "pruned", n6: "pruned" },
+        nodeBounds: { n5: "(-∞, +∞)", n1: "(-∞, 5)", n4: "(5, +∞)", n3: "skipped", n6: "skipped" },
+        nodeTags: { n5: "RETURNS FALSE", n1: "TRUE", n4: "FAIL: 4<=5", n3: "PRUNED", n6: "PRUNED" },
+        edgeState: { "e5-1": "pass", "e5-4": "fail", "e4-3": "pruned", "e4-6": "pruned" }
+      }
+    ]
+  },
+  ex1: {
+    inputLabel: "root = [2, 1, 3]",
+    nodes: [
+      { id: "n2", val: 2, x: 320, y: 100 },
+      { id: "n1", val: 1, x: 185, y: 242 },
+      { id: "n3", val: 3, x: 455, y: 242 }
+    ],
+    edges: [
+      { id: "e2-1", from: "n2", to: "n1" },
+      { id: "e2-3", from: "n2", to: "n3" }
+    ],
+    steps: [
+      {
+        title: "Start: Call isValidBST(root = 2)",
+        body: "Call <code>check(2, LLONG_MIN, LLONG_MAX)</code> with the full open range <code>(-∞, +∞)</code>.",
+        tone: "info",
+        vars: { node: "2", low: "-∞", high: "+∞", cond: "waiting to check...", result: "pending" },
+        stack: ["check(2, -∞, +∞)"],
+        nodeState: { n2: "active" },
+        nodeBounds: { n2: "(-∞, +∞)" },
+        nodeTags: { n2: "ACTIVE" },
+        edgeState: {}
+      },
+      {
+        title: "Validate Node 2: PASS",
+        body: "<code>2</code> is strictly between <code>-∞</code> and <code>+∞</code>. Recurse left with range <code>(-∞, 2)</code>.",
+        tone: "pass",
+        vars: { node: "2", low: "-∞", high: "+∞", cond: "false (2 is valid!)", result: "pending" },
+        stack: ["check(2, -∞, +∞)"],
+        nodeState: { n2: "pass" },
+        nodeBounds: { n2: "(-∞, +∞)" },
+        nodeTags: { n2: "PASS" },
+        edgeState: {}
+      },
+      {
+        title: "Descend Left to Node 1",
+        body: "Call <code>check(1, -∞, 2)</code>. Left child <code>1</code> must be strictly less than parent <code>2</code>.",
+        tone: "info",
+        vars: { node: "1", low: "-∞", high: "2", cond: "checking 1 ∈ (-∞, 2)", result: "pending" },
+        stack: ["check(2, -∞, +∞)", "check(1, -∞, 2)"],
+        nodeState: { n2: "pass", n1: "active" },
+        nodeBounds: { n2: "(-∞, +∞)", n1: "(-∞, 2)" },
+        nodeTags: { n2: "PASS", n1: "ACTIVE" },
+        edgeState: { "e2-1": "active" }
+      },
+      {
+        title: "Validate Node 1: PASS (returns true)",
+        body: "<code>-∞ &lt; 1 &lt; 2</code> holds, and both children of <code>1</code> are <code>nullptr</code> (returning <code>true</code>). So <code>check(1)</code> returns <code>true</code>.",
+        tone: "pass",
+        vars: { node: "1", low: "-∞", high: "2", cond: "false (1 is valid!)", result: "left = true" },
+        stack: ["check(2, -∞, +∞)", "check(1, -∞, 2)"],
+        nodeState: { n2: "pass", n1: "pass" },
+        nodeBounds: { n2: "(-∞, +∞)", n1: "(-∞, 2)" },
+        nodeTags: { n2: "PASS", n1: "TRUE" },
+        edgeState: { "e2-1": "pass" }
+      },
+      {
+        title: "Descend Right to Node 3",
+        body: "Call <code>check(3, 2, +∞)</code>. Right child <code>3</code> must be strictly greater than parent <code>2</code>.",
+        tone: "info",
+        vars: { node: "3", low: "2", high: "+∞", cond: "checking 3 ∈ (2, +∞)", result: "left = true" },
+        stack: ["check(2, -∞, +∞)", "check(3, 2, +∞)"],
+        nodeState: { n2: "pass", n1: "pass", n3: "active" },
+        nodeBounds: { n2: "(-∞, +∞)", n1: "(-∞, 2)", n3: "(2, +∞)" },
+        nodeTags: { n2: "PASS", n1: "TRUE", n3: "ACTIVE" },
+        edgeState: { "e2-1": "pass", "e2-3": "active" }
+      },
+      {
+        title: "Validate Node 3: PASS (returns true)",
+        body: "<code>2 &lt; 3 &lt; +∞</code> holds, and both children of <code>3</code> are <code>nullptr</code> (returning <code>true</code>). So <code>check(3)</code> returns <code>true</code>.",
+        tone: "pass",
+        vars: { node: "3", low: "2", high: "+∞", cond: "false (3 is valid!)", result: "right = true" },
+        stack: ["check(2, -∞, +∞)", "check(3, 2, +∞)"],
+        nodeState: { n2: "pass", n1: "pass", n3: "pass" },
+        nodeBounds: { n2: "(-∞, +∞)", n1: "(-∞, 2)", n3: "(2, +∞)" },
+        nodeTags: { n2: "PASS", n1: "TRUE", n3: "TRUE" },
+        edgeState: { "e2-1": "pass", "e2-3": "pass" }
+      },
+      {
+        title: "Final Answer: true",
+        body: "<code>check(2)</code> combines <code>true && true</code> and returns <code>true</code>. Every node satisfies its inherited strict bounds.",
+        tone: "pass",
+        vars: { node: "2", low: "-∞", high: "+∞", cond: "true && true", result: "true" },
+        stack: [],
+        nodeState: { n2: "pass", n1: "pass", n3: "pass" },
+        nodeBounds: { n2: "(-∞, +∞)", n1: "(-∞, 2)", n3: "(2, +∞)" },
+        nodeTags: { n2: "RETURNS TRUE", n1: "TRUE", n3: "TRUE" },
+        edgeState: { "e2-1": "pass", "e2-3": "pass" }
+      }
+    ]
+  }
+};
+
+let currentKey = "ex2";
+let stepIdx = 0;
+let timer = null;
+
+const svg = document.getElementById("tree-svg");
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs = {}) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+}
+
+function renderTree(scenario, step) {
+  svg.innerHTML = "";
+  const nodeMap = {};
+  for (const n of scenario.nodes) nodeMap[n.id] = n;
+
+  for (const e of scenario.edges) {
+    const a = nodeMap[e.from];
+    const b = nodeMap[e.to];
+    const st = step.edgeState[e.id] || "";
+    svg.appendChild(el("line", {
+      x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+      class: `edge ${st}`
+    }));
+  }
+
+  for (const n of scenario.nodes) {
+    const st = step.nodeState[n.id] || "";
+    const g = el("g", { class: `node-group ${st}` });
+
+    g.appendChild(el("circle", { cx: n.x, cy: n.y, r: 28, class: "node-circle" }));
+    const txt = el("text", { x: n.x, y: n.y, class: "node-val" });
+    txt.textContent = String(n.val);
+    g.appendChild(txt);
+
+    const bound = step.nodeBounds[n.id];
+    if (bound) {
+      const w = Math.max(76, bound.length * 7.6 + 16);
+      g.appendChild(el("rect", {
+        x: n.x - w / 2, y: n.y + 34, width: w, height: 22, class: "bound-rect"
+      }));
+      const bt = el("text", { x: n.x, y: n.y + 45, class: "bound-text" });
+      bt.textContent = bound;
+      g.appendChild(bt);
+    }
+
+    const tag = step.nodeTags[n.id];
+    if (tag) {
+      let color = "#94a3b8";
+      if (st === "active") color = "#a5b4fc";
+      else if (st === "pass") color = "#34d399";
+      else if (st === "fail") color = "#f87171";
+      const tt = el("text", {
+        x: n.x, y: n.y - 38, class: "status-tag", fill: color
+      });
+      tt.textContent = tag;
+      g.appendChild(tt);
+    }
+
+    svg.appendChild(g);
+  }
+}
+
+function render() {
+  const scenario = SCENARIOS[currentKey];
+  const step = scenario.steps[stepIdx];
+  const total = scenario.steps.length;
+
+  document.getElementById("tree-input-label").textContent = scenario.inputLabel;
+  renderTree(scenario, step);
+
+  document.getElementById("var-node").textContent = step.vars.node;
+  document.getElementById("var-low").textContent = step.vars.low;
+  document.getElementById("var-high").textContent = step.vars.high;
+
+  const condEl = document.getElementById("var-cond");
+  condEl.textContent = step.vars.cond;
+  condEl.className = "var-value" + (step.tone === "fail" ? " bad" : step.tone === "pass" ? " ok" : "");
+
+  const resEl = document.getElementById("var-result");
+  resEl.textContent = step.vars.result;
+  resEl.className = "var-value" + (step.vars.result.includes("false") ? " bad" : step.vars.result.includes("true") ? " ok" : "");
+
+  const stackList = document.getElementById("stack-list");
+  document.getElementById("stack-depth").textContent = `depth: ${step.stack.length}`;
+  if (step.stack.length === 0) {
+    stackList.innerHTML = '<div class="stack-empty">Stack is empty (returned)</div>';
+  } else {
+    stackList.innerHTML = "";
+    step.stack.forEach((frame, i) => {
+      const div = document.createElement("div");
+      div.className = "stack-frame" + (i === step.stack.length - 1 ? " top" : "");
+      div.innerHTML = `<span>${frame}</span><span>${i === step.stack.length - 1 ? "TOP" : ""}</span>`;
+      stackList.appendChild(div);
+    });
+  }
+
+  const explainCard = document.getElementById("explain-card");
+  explainCard.className = "explain-card" + (step.tone === "pass" ? " pass" : step.tone === "fail" ? " fail" : "");
+  document.getElementById("explain-head").textContent = step.title;
+  document.getElementById("explain-body").innerHTML = step.body;
+
+  document.getElementById("step-counter").textContent = `Step ${stepIdx + 1} / ${total}`;
+  document.getElementById("progress-fill").style.width = `${((stepIdx + 1) / total) * 100}%`;
+
+  document.getElementById("btn-prev").disabled = stepIdx === 0;
+  document.getElementById("btn-next").disabled = stepIdx === total - 1;
+}
+
+function stopPlay() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  document.getElementById("btn-play").innerHTML = "&#9654; Play";
+}
+
+function togglePlay() {
+  const total = SCENARIOS[currentKey].steps.length;
+  if (timer) {
+    stopPlay();
+    return;
+  }
+  if (stepIdx >= total - 1) stepIdx = 0;
+  render();
+  document.getElementById("btn-play").innerHTML = "&#10074;&#10074; Pause";
+  timer = setInterval(() => {
+    if (stepIdx < SCENARIOS[currentKey].steps.length - 1) {
+      stepIdx++;
+      render();
+    } else {
+      stopPlay();
+    }
+  }, 1350);
+}
+
+function switchScenario(key) {
+  stopPlay();
+  currentKey = key;
+  stepIdx = 0;
+  document.getElementById("tab-ex2").classList.toggle("active", key === "ex2");
+  document.getElementById("tab-ex1").classList.toggle("active", key === "ex1");
+  render();
+}
+
+document.getElementById("tab-ex2").addEventListener("click", () => switchScenario("ex2"));
+document.getElementById("tab-ex1").addEventListener("click", () => switchScenario("ex1"));
+document.getElementById("btn-reset").addEventListener("click", () => { stopPlay(); stepIdx = 0; render(); });
+document.getElementById("btn-prev").addEventListener("click", () => { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } });
+document.getElementById("btn-next").addEventListener("click", () => {
+  stopPlay();
+  if (stepIdx < SCENARIOS[currentKey].steps.length - 1) { stepIdx++; render(); }
+});
+document.getElementById("btn-play").addEventListener("click", togglePlay);
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    stopPlay();
+    if (stepIdx < SCENARIOS[currentKey].steps.length - 1) { stepIdx++; render(); }
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    stopPlay();
+    if (stepIdx > 0) { stepIdx--; render(); }
+  } else if (e.key === " ") {
+    e.preventDefault();
+    togglePlay();
+  } else if (e.key === "r" || e.key === "R") {
+    stopPlay();
+    stepIdx = 0;
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
