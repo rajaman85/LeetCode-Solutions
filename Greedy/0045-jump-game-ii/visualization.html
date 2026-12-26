@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>45. Jump Game II — Interactive Greedy Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-2: #1a2642;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --sky: #38bdf8;
+    --sky-soft: rgba(56, 189, 248, 0.2);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.2);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.2);
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at top, #17203a 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    line-height: 1.5;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .title-block h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--amber-soft);
+    color: var(--amber);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: 0.15s ease;
+  }
+  .preset-btn:hover { border-color: var(--indigo); background: var(--panel-2); }
+  .preset-btn.active {
+    background: var(--indigo);
+    border-color: var(--indigo);
+    color: #fff;
+    font-weight: 600;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+  .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .svg-wrap { width: 100%; overflow-x: auto; padding-bottom: 6px; }
+  svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .vars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .var-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .var-box.changed { border-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+  .var-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .var-value { font-size: 1.35rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .section-title { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .explain-title { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .explain-body { color: #cbd5e1; font-size: 0.94rem; }
+  .explain-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: var(--indigo-soft);
+    color: #a5b4fc;
+  }
+  .explain-tag.jump { background: var(--emerald-soft); color: var(--emerald); }
+  .explain-tag.done { background: var(--amber-soft); color: var(--amber); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--sky); background: #233356; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.92rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hint { font-size: 0.78rem; color: #64748b; margin-top: 8px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>45. Jump Game II <span class="badge">Medium</span></h1>
+      <div class="subtitle">Greedy BFS-Layer Expansion &mdash; track <code>farthest</code> inside the current jump range <code>[0..end]</code></div>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="0">Example 1: [2,3,1,1,4]</button>
+      <button class="preset-btn" data-preset="1">Example 2: [2,3,0,1,4]</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="stage-header">
+      <div class="section-title" style="margin:0;">Array &amp; Reachability Stage</div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:var(--sky);"></span>Active index <code>i</code></span>
+        <span class="legend-item"><span class="dot" style="background:var(--indigo);"></span>Current layer <code>end</code></span>
+        <span class="legend-item"><span class="dot" style="background:var(--emerald);"></span>Best reach <code>farthest</code></span>
+        <span class="legend-item"><span class="dot" style="background:var(--amber);"></span>Goal <code>n - 1</code></span>
+      </div>
+    </div>
+    <div class="svg-wrap" id="stage"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-title">Step Explanation</div>
+      <div id="explain-tag" class="explain-tag">INIT</div>
+      <div id="explain-title" class="explain-title"></div>
+      <div id="explain-body" class="explain-body"></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="vars"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="controls">
+      <div class="btn-group">
+        <button class="ctrl" id="btn-reset">&#8634; Reset</button>
+        <button class="ctrl" id="btn-prev">&larr; Prev</button>
+        <button class="ctrl primary" id="btn-play">&#9654; Play</button>
+        <button class="ctrl" id="btn-next">Next &rarr;</button>
+      </div>
+      <div class="step-info" id="step-indicator">Step 1 / 1</div>
+    </div>
+    <div class="hint">Keyboard shortcuts: &larr; Prev &bull; &rarr; Next &bull; Space Play/Pause</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PRESETS = [
+    { name: "Example 1", nums: [2, 3, 1, 1, 4] },
+    { name: "Example 2", nums: [2, 3, 0, 1, 4] }
+  ];
+
+  function buildSteps(nums) {
+    const steps = [];
+    let jumps = 0, farthest = 0, end = 0;
+    steps.push({
+      nums, i: -1, reach: null, jumps, farthest, end,
+      layerStart: 0, triggeredJump: false, done: false, changed: [],
+      tag: "INIT", tagClass: "",
+      title: "Initialize greedy pointers",
+      body: `We start at index 0 with jumps = 0, end = 0, and farthest = 0. The loop runs for i = 0 to n - 2 (${nums.length - 2}) because we never need to jump from the last index ${nums.length - 1}.`
+    });
+
+    for (let i = 0; i < nums.length - 1; i++) {
+      const prevFarthest = farthest;
+      const reach = i + nums[i];
+      farthest = Math.max(farthest, reach);
+      const changed = [];
+      if (farthest !== prevFarthest) changed.push("farthest");
+
+      steps.push({
+        nums, i, reach, jumps, farthest, end,
+        triggeredJump: false, done: false, changed,
+        tag: `CHECK i = ${i}`, tagClass: "",
+        title: `Evaluate reach from index ${i}`,
+        body: `From index ${i} (nums[${i}] = ${nums[i]}), we can jump up to index i + nums[i] = ${i} + ${nums[i]} = ${reach}. Update farthest = max(${prevFarthest}, ${reach}) = ${farthest}.`
+      });
+
+      if (i === end) {
+        jumps++;
+        const prevEnd = end;
+        end = farthest;
+        steps.push({
+          nums, i, reach, jumps, farthest, end,
+          triggeredJump: true, done: false, changed: ["jumps", "end"],
+          tag: "JUMP COMMITTED", tagClass: "jump",
+          title: `Hit layer boundary (i == end = ${prevEnd})`,
+          body: `We finished scanning every launchpad in the current jump window. Commit jump #${jumps} and extend the new window boundary to end = farthest = ${end}.`
+        });
+      }
+    }
+
+    steps.push({
+      nums, i: nums.length - 1, reach: null, jumps, farthest, end,
+      triggeredJump: false, done: true, changed: [],
+      tag: "COMPLETE", tagClass: "done",
+      title: `Minimum jumps = ${jumps}`,
+      body: `Loop finished (reached destination index ${nums.length - 1}). Total jumps required: ${jumps}.`
+    });
+    return steps;
+  }
+
+  let currentPreset = 0;
+  let steps = buildSteps(PRESETS[0].nums);
+  let idx = 0;
+  let timer = null;
+
+  const stageEl = document.getElementById("stage");
+  const varsEl = document.getElementById("vars");
+  const tagEl = document.getElementById("explain-tag");
+  const titleEl = document.getElementById("explain-title");
+  const bodyEl = document.getElementById("explain-body");
+  const stepInd = document.getElementById("step-indicator");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnPlay = document.getElementById("btn-play");
+  const btnReset = document.getElementById("btn-reset");
+
+  function renderSVG(s) {
+    const n = s.nums.length;
+    const boxW = 92, gap = 26, padX = 56;
+    const width = padX * 2 + n * boxW + (n - 1) * gap;
+    const height = 270;
+    const baseY = 148;
+    const cx = k => padX + k * (boxW + gap) + boxW / 2;
+
+    let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
+    svg += `<defs>
+      <marker id="arrSky" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8"/>
+      </marker>
+      <marker id="arrEm" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#34d399"/>
+      </marker>
+    </defs>`;
+
+    // Current layer bracket [0 .. end]
+    const endX1 = padX - 8;
+    const endX2 = padX + Math.min(s.end, n - 1) * (boxW + gap) + boxW + 8;
+    svg += `<rect x="${endX1}" y="${baseY - 12}" width="${endX2 - endX1}" height="96" rx="14" fill="rgba(99,102,241,0.12)" stroke="#6366f1" stroke-width="2" stroke-dasharray="6 4"/>`;
+    svg += `<text x="${(endX1 + endX2) / 2}" y="${baseY + 104}" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="600">Current jump window [0 .. ${Math.min(s.end, n - 1)}] (jumps = ${s.jumps})</text>`;
+
+    // Active jump arc from i to i + nums[i]
+    if (s.i >= 0 && s.i < n - 1 && s.reach !== null) {
+      const targetIdx = Math.min(s.reach, n - 1);
+      const x1 = cx(s.i);
+      const x2 = cx(targetIdx);
+      const span = Math.max(1, targetIdx - s.i);
+      const arcH = 40 + span * 20;
+      if (targetIdx > s.i) {
+        svg += `<path d="M ${x1} ${baseY - 6} Q ${(x1 + x2) / 2} ${baseY - arcH - 18} ${x2} ${baseY - 10}" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrSky)"/>`;
+        svg += `<rect x="${(x1 + x2) / 2 - 42}" y="${baseY - arcH / 2 - 30}" width="84" height="22" rx="11" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>`;
+        svg += `<text x="${(x1 + x2) / 2}" y="${baseY - arcH / 2 - 15}" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">reach = ${s.reach}</text>`;
+      } else {
+        svg += `<text x="${x1}" y="${baseY - 26}" text-anchor="middle" fill="#fb7185" font-size="11.5" font-weight="700">0 jump</text>`;
+      }
+    }
+
+    // Boxes
+    for (let k = 0; k < n; k++) {
+      const x = padX + k * (boxW + gap);
+      const isGoal = k === n - 1;
+      const isActive = k === s.i;
+      const isEnd = k === Math.min(s.end, n - 1);
+      const isFar = k === Math.min(s.farthest, n - 1);
+
+      let fill = "#1e293b";
+      let stroke = "#334155";
+      let sw = 2;
+      if (isGoal) { stroke = "#fbbf24"; fill = "rgba(251,191,36,0.12)"; }
+      if (isActive) { stroke = "#38bdf8"; fill = "rgba(56,189,248,0.22)"; sw = 3; }
+      if (s.done && isGoal) { stroke = "#34d399"; fill = "rgba(52,211,153,0.24)"; sw = 3; }
+
+      svg += `<rect x="${x}" y="${baseY}" width="${boxW}" height="72" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      svg += `<text x="${x + boxW / 2}" y="${baseY + 38}" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="700">${s.nums[k]}</text>`;
+      svg += `<text x="${x + boxW / 2}" y="${baseY + 60}" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">idx ${k}${isGoal ? " ★" : ""}</text>`;
+
+      // Pointer pills below
+      const pills = [];
+      if (isActive) pills.push({ label: "i", color: "#38bdf8" });
+      if (isEnd) pills.push({ label: "end", color: "#818cf8" });
+      if (isFar) pills.push({ label: "far", color: "#34d399" });
+
+      let py = baseY + 122;
+      if (pills.length) {
+        const pw = pills.length === 1 ? 44 : 40;
+        const pgap = 4;
+        const total = pills.length * pw + (pills.length - 1) * pgap;
+        let px = x + (boxW - total) / 2;
+        pills.forEach(p => {
+          svg += `<rect x="${px}" y="${py}" width="${pw}" height="22" rx="6" fill="${p.color}" fill-opacity="0.18" stroke="${p.color}" stroke-width="1.3"/>`;
+          svg += `<text x="${px + pw / 2}" y="${py + 15}" text-anchor="middle" fill="${p.color}" font-size="11.5" font-weight="700">${p.label}</text>`;
+          px += pw + pgap;
+        });
+      }
+    }
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function render() {
+    const s = steps[idx];
+    stageEl.innerHTML = renderSVG(s);
+
+    tagEl.className = "explain-tag" + (s.tagClass ? " " + s.tagClass : "");
+    tagEl.textContent = s.tag;
+    titleEl.textContent = s.title;
+    bodyEl.textContent = s.body;
+
+    const varItems = [
+      { key: "i", label: "Index i", val: s.i < 0 ? "—" : s.i, color: "#38bdf8" },
+      { key: "jumps", label: "jumps", val: s.jumps, color: "#fbbf24" },
+      { key: "end", label: "end (layer bound)", val: s.end, color: "#818cf8" },
+      { key: "farthest", label: "farthest", val: s.farthest, color: "#34d399" }
+    ];
+    varsEl.innerHTML = varItems.map(v => `
+      <div class="var-box ${s.changed.includes(v.key) ? "changed" : ""}">
+        <div class="var-label">${v.label}</div>
+        <div class="var-value" style="color:${v.color};">${v.val}</div>
+      </div>
+    `).join("");
+
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+    btnPlay.innerHTML = timer ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function togglePlay() {
+    if (timer) { stopPlay(); render(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); render(); }
+    }, 1100);
+    render();
+  }
+
+  btnReset.addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  btnPrev.addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  btnNext.addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  btnPlay.addEventListener("click", togglePlay);
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentPreset = Number(btn.dataset.preset);
+      steps = buildSteps(PRESETS[currentPreset].nums);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+    else if (e.code === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

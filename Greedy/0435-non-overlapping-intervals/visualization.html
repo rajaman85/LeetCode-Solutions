@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>435. Non-overlapping Intervals — Greedy Timeline Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-2: #1a2642;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --sky: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at top, #17203a 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    line-height: 1.5;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 12px; margin-bottom: 20px;
+  }
+  h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 600;
+    background: rgba(251, 191, 36, 0.16); color: var(--amber);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    margin-left: 8px; vertical-align: middle;
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.83rem;
+    transition: 0.15s ease;
+  }
+  .preset-btn:hover { border-color: var(--indigo); background: var(--panel-2); }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+  .stage-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+  }
+  .section-title { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .var-box.changed { border-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+  .var-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .var-value { font-size: 1.3rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .explain-tag {
+    display: inline-block; font-size: 0.74rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;
+    background: rgba(99, 102, 241, 0.22); color: #a5b4fc;
+  }
+  .explain-tag.keep { background: rgba(52, 211, 153, 0.2); color: var(--emerald); }
+  .explain-tag.remove { background: rgba(251, 113, 133, 0.2); color: var(--rose); }
+  .explain-tag.done { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+  .explain-title { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .explain-body { color: #cbd5e1; font-size: 0.94rem; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--sky); background: #233356; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.92rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hint { font-size: 0.78rem; color: #64748b; margin-top: 8px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>435. Non-overlapping Intervals <span class="badge">Medium</span></h1>
+      <div class="subtitle">Sort by end time <code>a[1] &lt; b[1]</code> &mdash; keep earliest-finishing intervals and drop overlaps</div>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="0">Ex 1: [[1,2],[2,3],[3,4],[1,3]]</button>
+      <button class="preset-btn" data-preset="1">Ex 2: [[1,2],[1,2],[1,2]]</button>
+      <button class="preset-btn" data-preset="2">Ex 3: [[1,2],[2,3]]</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="stage-header">
+      <div class="section-title" style="margin:0;">Timeline Stage (Sorted by End Time)</div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:var(--emerald);"></span>Kept</span>
+        <span class="legend-item"><span class="dot" style="background:var(--rose);"></span>Removed (overlap)</span>
+        <span class="legend-item"><span class="dot" style="background:var(--sky);"></span>Active boundary <code>end</code></span>
+        <span class="legend-item"><span class="dot" style="background:#475569;"></span>Pending</span>
+      </div>
+    </div>
+    <div class="svg-wrap" id="stage"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-title">Step Explanation</div>
+      <div id="explain-tag" class="explain-tag">SORT</div>
+      <div id="explain-title" class="explain-title"></div>
+      <div id="explain-body" class="explain-body"></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="vars"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="controls">
+      <div class="btn-group">
+        <button class="ctrl" id="btn-reset">&#8634; Reset</button>
+        <button class="ctrl" id="btn-prev">&larr; Prev</button>
+        <button class="ctrl primary" id="btn-play">&#9654; Play</button>
+        <button class="ctrl" id="btn-next">Next &rarr;</button>
+      </div>
+      <div class="step-info" id="step-indicator">Step 1 / 1</div>
+    </div>
+    <div class="hint">Keyboard shortcuts: &larr; Prev &bull; &rarr; Next &bull; Space Play/Pause</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PRESETS = [
+    { raw: [[1,2],[2,3],[3,4],[1,3]] },
+    { raw: [[1,2],[1,2],[1,2]] },
+    { raw: [[1,2],[2,3]] }
+  ];
+
+  function buildSteps(raw) {
+    const sorted = raw.map(x => [...x]).sort((a, b) => a[1] - b[1]);
+    const status = sorted.map(() => "pending");
+    const steps = [];
+
+    steps.push({
+      sorted, status: [...status], i: -1, end: null, count: 0, kept: 0, changed: [],
+      tag: "SORT", tagClass: "",
+      title: "Sort intervals by end time",
+      body: `Original: ${JSON.stringify(raw)} → Sorted by end time: ${JSON.stringify(sorted)}. Keeping the earliest-ending interval always leaves the most room for later intervals.`
+    });
+
+    status[0] = "kept";
+    let end = sorted[0][1];
+    let count = 0;
+    let kept = 1;
+    steps.push({
+      sorted, status: [...status], i: 0, end, count, kept, changed: ["end", "kept"],
+      tag: "KEEP", tagClass: "keep",
+      title: `Keep first interval [${sorted[0][0]}, ${sorted[0][1]}]`,
+      body: `Always start by keeping the interval that finishes earliest. Set end = ${end} and count = 0.`
+    });
+
+    for (let i = 1; i < sorted.length; i++) {
+      const [st, en] = sorted[i];
+      if (st < end) {
+        status[i] = "removed";
+        count++;
+        steps.push({
+          sorted, status: [...status], i, end, count, kept, changed: ["count"],
+          tag: "REMOVE (OVERLAP)", tagClass: "remove",
+          title: `Overlap detected at [${st}, ${en}]`,
+          body: `Since start (${st}) < current end (${end}), [${st}, ${en}] overlaps with our last kept interval. Remove it (count = ${count}) and keep the smaller end = ${end}.`
+        });
+      } else {
+        const prevEnd = end;
+        status[i] = "kept";
+        end = en;
+        kept++;
+        steps.push({
+          sorted, status: [...status], i, end, count, kept, changed: ["end", "kept"],
+          tag: "KEEP", tagClass: "keep",
+          title: `No overlap at [${st}, ${en}]`,
+          body: `Since start (${st}) >= previous end (${prevEnd}), touching endpoints are allowed! Keep [${st}, ${en}] and advance end = ${end}.`
+        });
+      }
+    }
+
+    steps.push({
+      sorted, status: [...status], i: -1, end, count, kept, changed: [],
+      tag: "COMPLETE", tagClass: "done",
+      title: `Minimum removals = ${count}`,
+      body: `Kept ${kept} non-overlapping interval(s) and removed ${count}. Return count = ${count}.`
+    });
+    return steps;
+  }
+
+  let steps = buildSteps(PRESETS[0].raw);
+  let idx = 0;
+  let timer = null;
+
+  const stageEl = document.getElementById("stage");
+  const varsEl = document.getElementById("vars");
+  const tagEl = document.getElementById("explain-tag");
+  const titleEl = document.getElementById("explain-title");
+  const bodyEl = document.getElementById("explain-body");
+  const stepInd = document.getElementById("step-indicator");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnPlay = document.getElementById("btn-play");
+  const btnReset = document.getElementById("btn-reset");
+
+  function renderSVG(s) {
+    const minX = Math.min(...s.sorted.map(a => a[0])) - 0.5;
+    const maxX = Math.max(...s.sorted.map(a => a[1])) + 0.5;
+    const width = 820;
+    const leftPad = 110, rightPad = 90;
+    const plotW = width - leftPad - rightPad;
+    const rowH = 46;
+    const topPad = 36;
+    const height = topPad + s.sorted.length * rowH + 54;
+    const mapX = v => leftPad + ((v - minX) / (maxX - minX)) * plotW;
+
+    let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
+
+    // Vertical grid ticks
+    const tickStart = Math.floor(minX + 0.5);
+    const tickEnd = Math.ceil(maxX - 0.5);
+    for (let t = tickStart; t <= tickEnd; t++) {
+      const tx = mapX(t);
+      svg += `<line x1="${tx}" y1="${topPad - 8}" x2="${tx}" y2="${height - 40}" stroke="#1e293b" stroke-width="1.5"/>`;
+      svg += `<text x="${tx}" y="${height - 20}" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">${t}</text>`;
+    }
+
+    // Active end boundary line
+    if (s.end !== null) {
+      const ex = mapX(s.end);
+      svg += `<line x1="${ex}" y1="${topPad - 12}" x2="${ex}" y2="${height - 38}" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+      svg += `<rect x="${ex - 36}" y="${6}" width="72" height="22" rx="6" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.3"/>`;
+      svg += `<text x="${ex}" y="${21}" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">end = ${s.end}</text>`;
+    }
+
+    // Interval bars
+    s.sorted.forEach(([st, en], k) => {
+      const y = topPad + k * rowH + 10;
+      const x1 = mapX(st);
+      const x2 = mapX(en);
+      const w = Math.max(24, x2 - x1);
+      const state = s.status[k];
+      const isActive = k === s.i;
+
+      let fill = "#334155", stroke = "#64748b", textCol = "#e2e8f0", statusTxt = "pending";
+      if (state === "kept") { fill = "rgba(52,211,153,0.28)"; stroke = "#34d399"; statusTxt = "KEPT"; }
+      else if (state === "removed") { fill = "rgba(251,113,133,0.22)"; stroke = "#fb7185"; statusTxt = "DROP"; }
+
+      svg += `<text x="${leftPad - 14}" y="${y + 20}" text-anchor="end" fill="#94a3b8" font-size="12.5" font-weight="600">i=${k} [${st},${en}]</text>`;
+      svg += `<rect x="${x1}" y="${y}" width="${w}" height="30" rx="8" fill="${fill}" stroke="${isActive ? "#fbbf24" : stroke}" stroke-width="${isActive ? 3 : 2}" ${state === "removed" ? 'stroke-dasharray="5 3"' : ''}/>`;
+      svg += `<text x="${x1 + w / 2}" y="${y + 19}" text-anchor="middle" fill="${textCol}" font-size="12" font-weight="700">[${st}, ${en}]</text>`;
+      svg += `<text x="${width - rightPad + 14}" y="${y + 19}" fill="${stroke}" font-size="11.5" font-weight="700">${statusTxt}</text>`;
+    });
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function render() {
+    const s = steps[idx];
+    stageEl.innerHTML = renderSVG(s);
+
+    tagEl.className = "explain-tag" + (s.tagClass ? " " + s.tagClass : "");
+    tagEl.textContent = s.tag;
+    titleEl.textContent = s.title;
+    bodyEl.textContent = s.body;
+
+    const items = [
+      { key: "i", label: "Index i", val: s.i < 0 ? "—" : s.i, color: "#a5b4fc" },
+      { key: "end", label: "Current end", val: s.end === null ? "—" : s.end, color: "#38bdf8" },
+      { key: "kept", label: "Intervals Kept", val: s.kept, color: "#34d399" },
+      { key: "count", label: "count (Removed)", val: s.count, color: "#fb7185" }
+    ];
+    varsEl.innerHTML = items.map(v => `
+      <div class="var-box ${s.changed.includes(v.key) ? "changed" : ""}">
+        <div class="var-label">${v.label}</div>
+        <div class="var-value" style="color:${v.color};">${v.val}</div>
+      </div>
+    `).join("");
+
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+    btnPlay.innerHTML = timer ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } }
+  function togglePlay() {
+    if (timer) { stopPlay(); render(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); render(); }
+    }, 1150);
+    render();
+  }
+
+  btnReset.addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  btnPrev.addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  btnNext.addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  btnPlay.addEventListener("click", togglePlay);
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      steps = buildSteps(PRESETS[Number(btn.dataset.preset)].raw);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+    else if (e.code === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

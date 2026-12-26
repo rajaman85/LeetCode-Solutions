@@ -12,7 +12,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B06 | Stack-and-Queue | 11/11 | 3/3 | Completed |
 | B07 | Two-Pointers & Sliding-Window | 14/14 | 5/5 | Completed |
 | B08 | Greedy | 10/10 | 3/3 | Completed |
-| B09 | Heap-and-Priority-Queue & Math (Part 1) | 14/14 | 0/1 | Completed |
+| B09 | Heap-and-Priority-Queue & Math (Part 1) | 14/14 | 1/1 | Completed |
 | B10 | Math (Part 2) & Trees (Part 1) | 14/14 | 0/1 | Completed |
 | B11 | Trees (Part 2) | 10/10 | 0/4 | Completed |
 | B12 | Backtracking | 8/12 | 0/3 | In Progress (8/12) |
@@ -22,7 +22,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B16 | Dynamic-Programming (Part 3) | 0/11 | 0/4 | Pending |
 | B17 | Dynamic-Programming (Part 4) | 0/11 | 0/1 | Pending |
 
-**Overall:** `140 / 199` documented (`26` interactive visualizations, `140` Mermaid diagrams).
+**Overall:** `140 / 199` documented (`27` interactive visualizations, `140` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -144,7 +144,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 
 ## B09: Heap-and-Priority-Queue & Math (Part 1)
 
-- [x] `0347` [Top K Frequent Elements](./Heap-and-Priority-Queue/0347-top-k-frequent-elements/README.md) — Medium *(viz planned)*
+- [x] `0347` [Top K Frequent Elements](./Heap-and-Priority-Queue/0347-top-k-frequent-elements/README.md) — Medium | [viz](./Heap-and-Priority-Queue/0347-top-k-frequent-elements/visualization.html)
 - [x] `0451` [Sort Characters By Frequency](./Heap-and-Priority-Queue/0451-sort-characters-by-frequency/README.md) — Medium
 - [x] `0767` [Reorganize String](./Heap-and-Priority-Queue/0767-reorganize-string/README.md) — Medium
 - [x] `0973` [K Closest Points to Origin](./Heap-and-Priority-Queue/0973-k-closest-points-to-origin/README.md) — Medium

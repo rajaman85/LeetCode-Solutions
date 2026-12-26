@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>135. Candy — Two-Pass Greedy Visualization</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --panel-2: #1a2642;
+    --border: #2a3958;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --sky: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at top, #17203a 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    line-height: 1.5;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 12px; margin-bottom: 20px;
+  }
+  h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 600;
+    background: rgba(251, 113, 133, 0.16); color: var(--rose);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    margin-left: 8px; vertical-align: middle;
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.84rem;
+    transition: 0.15s ease;
+  }
+  .preset-btn:hover { border-color: var(--indigo); background: var(--panel-2); }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+  .stage-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+  }
+  .section-title { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .children-row {
+    display: flex; justify-content: center; align-items: flex-end;
+    gap: 18px; min-height: 250px; padding: 20px 10px 10px;
+    overflow-x: auto;
+  }
+  .child-col {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 96px; padding: 12px 10px; border-radius: 14px;
+    border: 2px solid transparent; background: rgba(26, 38, 66, 0.55);
+    transition: all 0.25s ease;
+  }
+  .child-col.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.14); transform: translateY(-4px); }
+  .child-col.active-rl { border-color: var(--amber); background: rgba(251, 191, 36, 0.13); transform: translateY(-4px); }
+  .child-col.neighbor { border-color: rgba(148, 163, 184, 0.55); background: rgba(148, 163, 184, 0.08); }
+  .child-col.done { border-color: rgba(52, 211, 153, 0.6); background: rgba(52, 211, 153, 0.1); }
+
+  .candy-stack {
+    display: flex; flex-direction: column-reverse; align-items: center;
+    gap: 5px; min-height: 120px; justify-content: flex-start; margin-bottom: 10px;
+  }
+  .candy-pill {
+    width: 44px; height: 22px; border-radius: 999px;
+    background: linear-gradient(135deg, #6366f1, #38bdf8);
+    box-shadow: 0 3px 10px rgba(56, 189, 248, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700; color: #0b1120;
+    transition: transform 0.2s ease;
+  }
+  .candy-pill.updated-rl {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
+  }
+  .candy-count { font-size: 1.35rem; font-weight: 800; color: #f8fafc; margin-bottom: 6px; }
+  .rating-badge {
+    width: 100%; text-align: center; padding: 6px 0; border-radius: 8px;
+    background: #0f172a; border: 1px solid var(--border);
+    font-size: 0.86rem; font-weight: 700; color: #cbd5e1;
+  }
+  .idx-label { font-size: 0.75rem; color: var(--muted); margin-top: 6px; font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .var-box.changed { border-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+  .var-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .var-value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .explain-tag {
+    display: inline-block; font-size: 0.74rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;
+    background: rgba(99, 102, 241, 0.22); color: #a5b4fc;
+  }
+  .explain-tag.lr { background: rgba(56, 189, 248, 0.2); color: var(--sky); }
+  .explain-tag.rl { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+  .explain-tag.done { background: rgba(52, 211, 153, 0.2); color: var(--emerald); }
+  .explain-title { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .explain-body { color: #cbd5e1; font-size: 0.94rem; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--sky); background: #233356; }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.92rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hint { font-size: 0.78rem; color: #64748b; margin-top: 8px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>135. Candy <span class="badge">Hard</span></h1>
+      <div class="subtitle">Two-Pass Greedy Sweep &mdash; satisfy left neighbors (L &rarr; R), then right neighbors with <code>max()</code> (R &rarr; L)</div>
+    </div>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="0">Example 1: [1,0,2]</button>
+      <button class="preset-btn" data-preset="1">Example 2: [1,2,2]</button>
+      <button class="preset-btn" data-preset="2">Extra Peak: [1,3,2,2,1]</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="stage-header">
+      <div class="section-title" style="margin:0;">Children Ratings &amp; Candy Stacks</div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:var(--sky);"></span>Pass 1 (L &rarr; R)</span>
+        <span class="legend-item"><span class="dot" style="background:var(--amber);"></span>Pass 2 (R &rarr; L)</span>
+        <span class="legend-item"><span class="dot" style="background:var(--emerald);"></span>Final total</span>
+      </div>
+    </div>
+    <div class="children-row" id="stage"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-title">Step Explanation</div>
+      <div id="explain-tag" class="explain-tag">INIT</div>
+      <div id="explain-title" class="explain-title"></div>
+      <div id="explain-body" class="explain-body"></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="section-title">Live Variables</div>
+      <div class="vars-grid" id="vars"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="controls">
+      <div class="btn-group">
+        <button class="ctrl" id="btn-reset">&#8634; Reset</button>
+        <button class="ctrl" id="btn-prev">&larr; Prev</button>
+        <button class="ctrl primary" id="btn-play">&#9654; Play</button>
+        <button class="ctrl" id="btn-next">Next &rarr;</button>
+      </div>
+      <div class="step-info" id="step-indicator">Step 1 / 1</div>
+    </div>
+    <div class="hint">Keyboard shortcuts: &larr; Prev &bull; &rarr; Next &bull; Space Play/Pause</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PRESETS = [
+    { name: "Example 1", ratings: [1, 0, 2] },
+    { name: "Example 2", ratings: [1, 2, 2] },
+    { name: "Extra Peak", ratings: [1, 3, 2, 2, 1] }
+  ];
+
+  function buildSteps(ratings) {
+    const n = ratings.length;
+    const candies = new Array(n).fill(1);
+    const updatedRL = new Array(n).fill(false);
+    const steps = [];
+    const sum = arr => arr.reduce((a, b) => a + b, 0);
+
+    steps.push({
+      ratings, candies: [...candies], updatedRL: [...updatedRL],
+      pass: "Init", i: -1, neighbor: -1, total: sum(candies), done: false, changed: [],
+      tag: "INIT", tagClass: "",
+      title: "Give every child 1 candy",
+      body: `Start with candies = [${candies.join(", ")}] so every child satisfies the minimum requirement of at least 1 candy.`
+    });
+
+    for (let i = 1; i < n; i++) {
+      const cond = ratings[i] > ratings[i - 1];
+      let body = `Compare ratings[${i}] (${ratings[i]}) with left neighbor ratings[${i - 1}] (${ratings[i - 1]}). `;
+      const changed = [];
+      if (cond) {
+        candies[i] = candies[i - 1] + 1;
+        changed.push("total");
+        body += `${ratings[i]} > ${ratings[i - 1]}, so set candies[${i}] = candies[${i - 1}] + 1 = ${candies[i]}.`;
+      } else {
+        body += `Not strictly greater, so candies[${i}] stays ${candies[i]}.`;
+      }
+      steps.push({
+        ratings, candies: [...candies], updatedRL: [...updatedRL],
+        pass: "L → R", i, neighbor: i - 1, total: sum(candies), done: false, changed,
+        tag: "PASS 1 (L → R)", tagClass: "lr",
+        title: `Check left neighbor of child ${i}`,
+        body
+      });
+    }
+
+    for (let i = n - 2; i >= 0; i--) {
+      const cond = ratings[i] > ratings[i + 1];
+      const oldVal = candies[i];
+      let body = `Compare ratings[${i}] (${ratings[i]}) with right neighbor ratings[${i + 1}] (${ratings[i + 1]}). `;
+      const changed = [];
+      if (cond) {
+        const candidate = candies[i + 1] + 1;
+        candies[i] = Math.max(candies[i], candidate);
+        if (candies[i] !== oldVal) {
+          updatedRL[i] = true;
+          changed.push("total");
+        }
+        body += `${ratings[i]} > ${ratings[i + 1]}, so set candies[${i}] = max(${oldVal}, ${candies[i + 1]} + 1) = ${candies[i]}.`;
+      } else {
+        body += `Not strictly greater, so candies[${i}] stays ${candies[i]}.`;
+      }
+      steps.push({
+        ratings, candies: [...candies], updatedRL: [...updatedRL],
+        pass: "R → L", i, neighbor: i + 1, total: sum(candies), done: false, changed,
+        tag: "PASS 2 (R → L)", tagClass: "rl",
+        title: `Check right neighbor of child ${i}`,
+        body
+      });
+    }
+
+    steps.push({
+      ratings, candies: [...candies], updatedRL: [...updatedRL],
+      pass: "Done", i: -1, neighbor: -1, total: sum(candies), done: true, changed: ["total"],
+      tag: "COMPLETE", tagClass: "done",
+      title: `Minimum total candies = ${sum(candies)}`,
+      body: `Final allocation: [${candies.join(", ")}]. Sum = ${candies.join(" + ")} = ${sum(candies)}. Both left and right neighbor rules hold everywhere.`
+    });
+
+    return steps;
+  }
+
+  let steps = buildSteps(PRESETS[0].ratings);
+  let idx = 0;
+  let timer = null;
+
+  const stageEl = document.getElementById("stage");
+  const varsEl = document.getElementById("vars");
+  const tagEl = document.getElementById("explain-tag");
+  const titleEl = document.getElementById("explain-title");
+  const bodyEl = document.getElementById("explain-body");
+  const stepInd = document.getElementById("step-indicator");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnPlay = document.getElementById("btn-play");
+  const btnReset = document.getElementById("btn-reset");
+
+  function render() {
+    const s = steps[idx];
+    stageEl.innerHTML = s.ratings.map((r, k) => {
+      let cls = "child-col";
+      if (s.done) cls += " done";
+      else if (k === s.i && s.pass === "L → R") cls += " active";
+      else if (k === s.i && s.pass === "R → L") cls += " active-rl";
+      else if (k === s.neighbor) cls += " neighbor";
+
+      const pills = Array.from({ length: s.candies[k] }, (_, c) =>
+        `<div class="candy-pill ${s.updatedRL[k] && c === s.candies[k] - 1 ? "updated-rl" : ""}">+1</div>`
+      ).join("");
+
+      return `
+        <div class="${cls}">
+          <div class="candy-stack">${pills}</div>
+          <div class="candy-count">${s.candies[k]}</div>
+          <div class="rating-badge">rating: ${r}</div>
+          <div class="idx-label">child ${k}</div>
+        </div>
+      `;
+    }).join("");
+
+    tagEl.className = "explain-tag" + (s.tagClass ? " " + s.tagClass : "");
+    tagEl.textContent = s.tag;
+    titleEl.textContent = s.title;
+    bodyEl.textContent = s.body;
+
+    const items = [
+      { key: "pass", label: "Current Pass", val: s.pass, color: s.pass === "R → L" ? "#fbbf24" : (s.done ? "#34d399" : "#38bdf8") },
+      { key: "i", label: "Active Index i", val: s.i < 0 ? "—" : s.i, color: "#a5b4fc" },
+      { key: "cmp", label: "Neighbor Compared", val: s.neighbor < 0 ? "—" : s.neighbor, color: "#94a3b8" },
+      { key: "total", label: "Current Sum", val: s.total, color: "#34d399" }
+    ];
+    varsEl.innerHTML = items.map(v => `
+      <div class="var-box ${s.changed.includes(v.key) ? "changed" : ""}">
+        <div class="var-label">${v.label}</div>
+        <div class="var-value" style="color:${v.color};">${v.val}</div>
+      </div>
+    `).join("");
+
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+    btnPlay.innerHTML = timer ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } }
+  function togglePlay() {
+    if (timer) { stopPlay(); render(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else { stopPlay(); render(); }
+    }, 1050);
+    render();
+  }
+
+  btnReset.addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  btnPrev.addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  btnNext.addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  btnPlay.addEventListener("click", togglePlay);
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      steps = buildSteps(PRESETS[Number(btn.dataset.preset)].ratings);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+    else if (e.code === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
