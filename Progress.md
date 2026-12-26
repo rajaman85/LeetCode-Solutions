@@ -10,7 +10,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B04 | Binary-Search | 11/11 | 3/3 | Completed |
 | B05 | Linked-List, Bit-Manipulation & Other | 14/14 | 5/5 | Completed |
 | B06 | Stack-and-Queue | 11/11 | 3/3 | Completed |
-| B07 | Two-Pointers & Sliding-Window | 5/14 | 0/5 | In Progress (5/14) |
+| B07 | Two-Pointers & Sliding-Window | 10/14 | 0/5 | In Progress (10/14) |
 | B08 | Greedy | 0/10 | 0/3 | Pending |
 | B09 | Heap-and-Priority-Queue & Math (Part 1) | 0/14 | 0/1 | Pending |
 | B10 | Math (Part 2) & Trees (Part 1) | 0/14 | 0/1 | Pending |
@@ -22,7 +22,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B16 | Dynamic-Programming (Part 3) | 0/11 | 0/4 | Pending |
 | B17 | Dynamic-Programming (Part 4) | 0/11 | 0/1 | Pending |
 
-**Overall:** `75 / 199` documented (`18` interactive visualizations, `75` Mermaid diagrams).
+**Overall:** `80 / 199` documented (`18` interactive visualizations, `80` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -119,11 +119,11 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0026` [Remove Duplicates from Sorted Array](./Two-Pointers/0026-remove-duplicates-from-sorted-array/README.md) — Easy
 - [x] `0075` [Sort Colors](./Two-Pointers/0075-sort-colors/README.md) — Medium *(viz planned)*
 - [x] `0088` [Merge Sorted Array](./Two-Pointers/0088-merge-sorted-array/README.md) — Easy
-- [ ] `0167` [Two Sum II - Input Array Is Sorted](./Two-Pointers/0167-two-sum-ii-input-array-is-sorted/README.md) — Medium
-- [ ] `0532` [K-diff Pairs in an Array](./Two-Pointers/0532-k-diff-pairs-in-an-array/README.md) — Medium
-- [ ] `3983` [Subsequence After One Replacement](./Two-Pointers/3983-subsequence-after-one-replacement/README.md) — Medium
-- [ ] `0003` [Longest Substring Without Repeating Characters](./Sliding-Window/0003-longest-substring-without-repeating-characters/README.md) — Medium *(viz planned)*
-- [ ] `0030` [Substring with Concatenation of All Words](./Sliding-Window/0030-substring-with-concatenation-of-all-words/README.md) — Hard
+- [x] `0167` [Two Sum II - Input Array Is Sorted](./Two-Pointers/0167-two-sum-ii-input-array-is-sorted/README.md) — Medium
+- [x] `0532` [K-diff Pairs in an Array](./Two-Pointers/0532-k-diff-pairs-in-an-array/README.md) — Medium
+- [x] `3983` [Subsequence After One Replacement](./Two-Pointers/3983-subsequence-after-one-replacement/README.md) — Medium
+- [x] `0003` [Longest Substring Without Repeating Characters](./Sliding-Window/0003-longest-substring-without-repeating-characters/README.md) — Medium *(viz planned)*
+- [x] `0030` [Substring with Concatenation of All Words](./Sliding-Window/0030-substring-with-concatenation-of-all-words/README.md) — Hard
 - [ ] `0076` [Minimum Window Substring](./Sliding-Window/0076-minimum-window-substring/README.md) — Hard *(viz planned)*
 - [ ] `0187` [Repeated DNA Sequences](./Sliding-Window/0187-repeated-dna-sequences/README.md) — Medium
 - [ ] `0239` [Sliding Window Maximum](./Sliding-Window/0239-sliding-window-maximum/README.md) — Hard *(viz planned)*

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>33. Search in Rotated Sorted Array — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-soft: rgba(99, 102, 241, 0.2);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.18);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.2);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.18);
+    --cyan: #06b6d4;
+    --cyan-soft: rgba(6, 182, 212, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1020px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .title-wrap h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; }
+  .title-wrap p { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .scenario-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .scenario-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .scenario-btn:hover { color: var(--text); border-color: var(--accent); }
+  .scenario-btn.active {
+    background: var(--accent-soft);
+    color: #c7d2fe;
+    border-color: var(--accent);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.75rem; text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .stage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    min-height: 220px;
+    padding: 36px 12px 14px;
+    overflow-x: auto;
+  }
+  .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 78px;
+    position: relative;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .slot.discarded { opacity: 0.28; }
+  .ptr-stack {
+    min-height: 26px;
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ptr {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    letter-spacing: 0.03em;
+  }
+  .ptr-l { background: var(--cyan-soft); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45); }
+  .ptr-m { background: var(--accent-soft); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.55); }
+  .ptr-r { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+
+  .bar-wrap {
+    height: 112px;
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 8px;
+    width: 100%;
+    justify-content: center;
+  }
+  .bar {
+    width: 44px;
+    border-radius: 7px 7px 3px 3px;
+    background: #334155;
+    border: 1px solid #475569;
+    transition: all 0.25s;
+  }
+  .slot.sorted-half .bar {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: rgba(16, 185, 129, 0.65);
+  }
+  .slot.is-mid .bar {
+    background: rgba(99, 102, 241, 0.45);
+    border-color: #818cf8;
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.35);
+  }
+  .slot.found .bar {
+    background: rgba(16, 185, 129, 0.55);
+    border-color: #34d399;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+  }
+  .val-box {
+    width: 64px;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    transition: all 0.25s;
+  }
+  .slot.sorted-half .val-box {
+    border-color: rgba(16, 185, 129, 0.65);
+    background: rgba(16, 185, 129, 0.1);
+  }
+  .slot.is-mid .val-box {
+    border-color: #818cf8;
+    background: rgba(99, 102, 241, 0.22);
+    transform: translateY(-2px);
+  }
+  .slot.found .val-box {
+    border-color: #34d399;
+    background: rgba(16, 185, 129, 0.28);
+    color: #ecfdf5;
+    transform: translateY(-4px);
+  }
+  .idx { font-size: 0.75rem; color: var(--muted); margin-top: 6px; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .cliff-gap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 34px;
+    font-size: 0.68rem;
+    color: #f87171;
+    font-weight: 700;
+  }
+  .cliff-line {
+    width: 2px;
+    height: 120px;
+    background: repeating-linear-gradient(to bottom, #f87171 0 5px, transparent 5px 10px);
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .vars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .var-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .var-label { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+  .var-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .var-val.cyan { color: #67e8f9; }
+  .var-val.indigo { color: #a5b4fc; }
+  .var-val.amber { color: #fcd34d; }
+  .var-val.green { color: #34d399; }
+  .var-val.red { color: #f87171; }
+
+  .branch-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .branch {
+    font-size: 0.8rem;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .branch.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #e0e7ff;
+    font-weight: 600;
+  }
+  .branch.active-green {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #a7f3d0;
+    font-weight: 600;
+  }
+  .branch.active-red {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: #fecaca;
+    font-weight: 600;
+  }
+
+  .explain-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.94rem;
+    min-height: 112px;
+  }
+  .explain-title { font-weight: 700; color: #e2e8f0; margin-bottom: 6px; font-size: 0.98rem; }
+  .explain-body { color: #cbd5e1; }
+  .explain-box.ok { border-left-color: var(--green); }
+  .explain-box.miss { border-left-color: var(--red); }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 15px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.ctrl:hover:not(:disabled) { background: #334155; border-color: var(--accent); }
+  button.ctrl.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-info { font-size: 0.9rem; font-weight: 600; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+  .kbd-hint { font-size: 0.78rem; color: var(--muted); }
+  kbd {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.72rem;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>33. Search in Rotated Sorted Array <span class="badge">Medium</span></h1>
+      <p>Identify the guaranteed sorted half at every midpoint to discard half the array in O(log n).</p>
+    </div>
+    <div class="scenario-bar">
+      <button class="scenario-btn active" id="sc-0" onclick="selectScenario(0)">Ex 1: target = 0 (Found)</button>
+      <button class="scenario-btn" id="sc-1" onclick="selectScenario(1)">Ex 2: target = 3 (Not Found)</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-title">
+      <span>Rotated Array State (bar height shows relative value)</span>
+      <div class="legend">
+        <span><i class="dot" style="background:rgba(16,185,129,0.55);border:1px solid #34d399;"></i>Sorted half</span>
+        <span><i class="dot" style="background:rgba(99,102,241,0.55);border:1px solid #818cf8;"></i>mid</span>
+        <span><i class="dot" style="background:#334155;"></i>Discarded</span>
+      </div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card" style="margin-bottom:0;">
+      <div class="card-title"><span>Live Variables</span></div>
+      <div class="vars-grid" id="vars"></div>
+      <div class="branch-list" id="branches"></div>
+    </section>
+
+    <section class="card" style="margin-bottom:0;">
+      <div class="card-title"><span>Step Explanation</span></div>
+      <div class="explain-box" id="explainBox">
+        <div class="explain-title" id="explainTitle"></div>
+        <div class="explain-body" id="explainBody"></div>
+      </div>
+      <p style="margin-top:12px;font-size:0.8rem;color:var(--muted);">
+        Shortcuts: <kbd>&larr;</kbd> Prev &nbsp; <kbd>&rarr;</kbd> Next &nbsp; <kbd>Space</kbd> Play / Pause
+      </p>
+    </section>
+  </div>
+
+  <div style="height:16px;"></div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btnReset" onclick="resetSim()">Reset</button>
+      <button class="ctrl" id="btnPrev" onclick="prevStep()">&larr; Prev</button>
+      <button class="ctrl primary" id="btnPlay" onclick="togglePlay()">Play</button>
+      <button class="ctrl" id="btnNext" onclick="nextStep()">Next &rarr;</button>
+    </div>
+    <div class="step-info" id="stepInfo">Step 1 / 1</div>
+  </div>
+</div>
+
+<script>
+  const SCENARIOS = [
+    { nums: [4, 5, 6, 7, 0, 1, 2], target: 0 },
+    { nums: [4, 5, 6, 7, 0, 1, 2], target: 3 }
+  ];
+
+  function buildSteps(nums, target) {
+    const steps = [];
+    let left = 0, right = nums.length - 1;
+    steps.push({
+      left, right, mid: null, sortedRange: null, status: "init", branch: null,
+      result: null,
+      title: "Initialize search window",
+      body: `We search for target = ${target} in [${nums.join(", ")}]. Notice the rotation cliff between index 3 (value 7) and index 4 (value 0). Both halves are internally sorted.`
+    });
+
+    while (left <= right) {
+      const mid = left + Math.floor((right - left) / 2);
+      if (nums[mid] === target) {
+        steps.push({
+          left, right, mid, sortedRange: [mid, mid], status: "found", branch: "match",
+          result: mid,
+          title: `Match found at index ${mid}!`,
+          body: `mid = ${left} + floor((${right} - ${left}) / 2) = ${mid}. nums[${mid}] == ${nums[mid]} == target (${target}). Immediately return ${mid}.`
+        });
+        return steps;
+      }
+
+      if (nums[left] <= nums[mid]) {
+        const inLeft = target >= nums[left] && target < nums[mid];
+        steps.push({
+          left, right, mid, sortedRange: [left, mid], status: "check",
+          branch: inLeft ? "left-in" : "left-out", result: null,
+          title: `Left half [${left}..${mid}] is sorted`,
+          body: `nums[left] (${nums[left]}) <= nums[mid] (${nums[mid]}), so [${left}..${mid}] (${nums.slice(left, mid + 1).join(", ")}) is sorted. Is target (${target}) in [${nums[left]}, ${nums[mid]})? ${inLeft ? "YES -> keep left half, set right = " + (mid - 1) : "NO -> discard left half, set left = " + (mid + 1)}.`
+        });
+        if (inLeft) right = mid - 1;
+        else left = mid + 1;
+      } else {
+        const inRight = target > nums[mid] && target <= nums[right];
+        steps.push({
+          left, right, mid, sortedRange: [mid, right], status: "check",
+          branch: inRight ? "right-in" : "right-out", result: null,
+          title: `Right half [${mid}..${right}] is sorted`,
+          body: `nums[left] (${nums[left]}) > nums[mid] (${nums[mid]}), so the pivot is on the left and [${mid}..${right}] (${nums.slice(mid, right + 1).join(", ")}) is sorted. Is target (${target}) in (${nums[mid]}, ${nums[right]}]? ${inRight ? "YES -> keep right half, set left = " + (mid + 1) : "NO -> discard right half, set right = " + (mid - 1)}.`
+        });
+        if (inRight) left = mid + 1;
+        else right = mid - 1;
+      }
+    }
+
+    steps.push({
+      left, right, mid: null, sortedRange: null, status: "miss", branch: "miss",
+      result: -1,
+      title: "Window exhausted — target not found",
+      body: `left (${left}) > right (${right}), so the while loop terminates. Target ${target} does not exist in nums; return -1.`
+    });
+    return steps;
+  }
+
+  let scenarioIdx = 0;
+  let steps = [];
+  let stepIdx = 0;
+  let timer = null;
+
+  function selectScenario(i) {
+    stopPlay();
+    scenarioIdx = i;
+    document.getElementById("sc-0").classList.toggle("active", i === 0);
+    document.getElementById("sc-1").classList.toggle("active", i === 1);
+    const sc = SCENARIOS[i];
+    steps = buildSteps(sc.nums, sc.target);
+    stepIdx = 0;
+    render();
+  }
+
+  function render() {
+    const sc = SCENARIOS[scenarioIdx];
+    const nums = sc.nums;
+    const s = steps[stepIdx];
+    const maxV = Math.max(...nums);
+    const minV = Math.min(...nums);
+
+    const stage = document.getElementById("stage");
+    stage.innerHTML = "";
+    for (let i = 0; i < nums.length; i++) {
+      if (i > 0 && nums[i] < nums[i - 1]) {
+        const gap = document.createElement("div");
+        gap.className = "cliff-gap";
+        gap.innerHTML = `<div class="cliff-line"></div><span>pivot</span>`;
+        stage.appendChild(gap);
+      }
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      const out = s.status === "miss" || i < s.left || i > s.right;
+      if (out) slot.classList.add("discarded");
+      if (s.sortedRange && i >= s.sortedRange[0] && i <= s.sortedRange[1] && s.status !== "found") {
+        slot.classList.add("sorted-half");
+      }
+      if (s.mid === i && s.status !== "found") slot.classList.add("is-mid");
+      if (s.status === "found" && s.mid === i) slot.classList.add("found");
+
+      const ptrs = [];
+      if (s.left === i && s.status !== "miss") ptrs.push(`<span class="ptr ptr-l">L</span>`);
+      if (s.mid === i) ptrs.push(`<span class="ptr ptr-m">M</span>`);
+      if (s.right === i && s.status !== "miss") ptrs.push(`<span class="ptr ptr-r">R</span>`);
+
+      const ratio = (nums[i] - minV + 1) / (maxV - minV + 1);
+      const h = Math.round(24 + ratio * 84);
+
+      slot.innerHTML = `
+        <div class="ptr-stack">${ptrs.join("")}</div>
+        <div class="bar-wrap"><div class="bar" style="height:${h}px"></div></div>
+        <div class="val-box">${nums[i]}</div>
+        <div class="idx">i=${i}</div>
+      `;
+      stage.appendChild(slot);
+    }
+
+    const vars = document.getElementById("vars");
+    const resText = s.result === null ? "—" : String(s.result);
+    const resClass = s.status === "found" ? "green" : (s.status === "miss" ? "red" : "");
+    vars.innerHTML = `
+      <div class="var-box"><div class="var-label">target</div><div class="var-val">${sc.target}</div></div>
+      <div class="var-box"><div class="var-label">left</div><div class="var-val cyan">${s.left}</div></div>
+      <div class="var-box"><div class="var-label">right</div><div class="var-val amber">${s.right}</div></div>
+      <div class="var-box"><div class="var-label">mid</div><div class="var-val indigo">${s.mid === null ? "—" : s.mid}</div></div>
+      <div class="var-box"><div class="var-label">nums[mid]</div><div class="var-val indigo">${s.mid === null ? "—" : nums[s.mid]}</div></div>
+      <div class="var-box"><div class="var-label">return</div><div class="var-val ${resClass}">${resText}</div></div>
+    `;
+
+    const branches = document.getElementById("branches");
+    branches.innerHTML = `
+      <div class="branch ${s.branch === "match" ? "active-green" : ""}">if (nums[mid] == target) return mid;</div>
+      <div class="branch ${s.branch === "left-in" ? "active" : ""}">left sorted &amp; target in [nums[left], nums[mid]) &rarr; right = mid - 1</div>
+      <div class="branch ${s.branch === "left-out" ? "active" : ""}">left sorted &amp; target outside &rarr; left = mid + 1</div>
+      <div class="branch ${s.branch === "right-in" ? "active" : ""}">right sorted &amp; target in (nums[mid], nums[right]] &rarr; left = mid + 1</div>
+      <div class="branch ${s.branch === "right-out" ? "active" : ""}">right sorted &amp; target outside &rarr; right = mid - 1</div>
+      <div class="branch ${s.branch === "miss" ? "active-red" : ""}">while ended (left &gt; right) &rarr; return -1</div>
+    `;
+
+    const eb = document.getElementById("explainBox");
+    eb.className = "explain-box" + (s.status === "found" ? " ok" : (s.status === "miss" ? " miss" : ""));
+    document.getElementById("explainTitle").textContent = s.title;
+    document.getElementById("explainBody").textContent = s.body;
+
+    document.getElementById("stepInfo").textContent = `Step ${stepIdx + 1} / ${steps.length}`;
+    document.getElementById("btnPrev").disabled = stepIdx === 0;
+    document.getElementById("btnNext").disabled = stepIdx === steps.length - 1;
+    document.getElementById("btnPlay").textContent = timer ? "Pause" : "Play";
+  }
+
+  function prevStep() { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } }
+  function nextStep() { if (stepIdx < steps.length - 1) { stepIdx++; render(); } else { stopPlay(); } }
+  function resetSim() { stopPlay(); stepIdx = 0; render(); }
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } document.getElementById("btnPlay").textContent = "Play"; }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (stepIdx >= steps.length - 1) stepIdx = 0;
+    render();
+    timer = setInterval(() => {
+      if (stepIdx < steps.length - 1) { stepIdx++; render(); }
+      else { stopPlay(); }
+    }, 1500);
+    document.getElementById("btnPlay").textContent = "Pause";
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); prevStep(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stopPlay(); nextStep(); }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  });
+
+  selectScenario(0);
+</script>
+</body>
+</html>
