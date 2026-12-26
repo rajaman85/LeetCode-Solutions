@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>1143. Longest Common Subsequence — Interactive 1D Rolling DP Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.2);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.22);
+    --sky: #38bdf8;
+    --sky-soft: rgba(56, 189, 248, 0.2);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.2);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(circle at top, #17203a 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  header .subtitle {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 2px;
+  }
+
+  .examples {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ex-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ex-btn:hover { color: var(--text); border-color: var(--indigo); }
+  .ex-btn.active {
+    background: var(--indigo-soft);
+    color: #c7d2fe;
+    border-color: var(--indigo);
+    font-weight: 600;
+  }
+
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .btn-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  button.ctrl {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: #263450; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ctrl.primary {
+    background: var(--indigo);
+    border-color: var(--indigo);
+    color: #fff;
+  }
+  button.ctrl.primary:hover:not(:disabled) { background: #5558e6; }
+
+  .step-badge {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    color: #c7d2fe;
+    background: var(--indigo-soft);
+    border: 1px solid rgba(99, 102, 241, 0.4);
+    border-radius: 8px;
+    padding: 6px 12px;
+  }
+
+  .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .hint kbd {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text);
+  }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .grid-layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .card-title {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .strings-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .str-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .str-label {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    min-width: 48px;
+  }
+
+  .char-strip { display: flex; gap: 5px; }
+
+  .char-cell {
+    width: 34px;
+    height: 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.96rem;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+  .char-cell span.idx {
+    font-size: 0.62rem;
+    color: var(--muted);
+    font-weight: 400;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .char-cell.active {
+    border-color: var(--indigo);
+    background: var(--indigo-soft);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .char-cell.match {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #6ee7b7;
+    transform: translateY(-2px);
+  }
+
+  .dp-table-wrap { overflow-x: auto; padding-bottom: 4px; }
+
+  table.dp-table {
+    border-collapse: separate;
+    border-spacing: 5px;
+    margin: 0 auto;
+  }
+
+  table.dp-table th {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+    width: 48px;
+    height: 36px;
+    text-align: center;
+  }
+
+  table.dp-table th.active-hdr { color: #c7d2fe; }
+
+  table.dp-table td {
+    width: 48px;
+    height: 48px;
+    text-align: center;
+    vertical-align: middle;
+    border-radius: 9px;
+    background: var(--panel-2);
+    border: 1.5px solid var(--border);
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--muted);
+    position: relative;
+    transition: all 0.2s ease;
+  }
+
+  table.dp-table td.computed { color: var(--text); background: #1a2842; }
+  table.dp-table td.base { color: #64748b; background: #131d31; }
+  table.dp-table td.dep-diag {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+    color: #fde68a;
+  }
+  table.dp-table td.dep-top {
+    border-color: var(--sky);
+    background: var(--sky-soft);
+    color: #bae6fd;
+  }
+  table.dp-table td.dep-left {
+    border-color: var(--rose);
+    background: var(--rose-soft);
+    color: #fecdd3;
+  }
+  table.dp-table td.curr {
+    border-color: var(--indigo);
+    background: var(--indigo);
+    color: #fff;
+    transform: scale(1.07);
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.55);
+    z-index: 2;
+  }
+  table.dp-table td.curr.is-match {
+    border-color: var(--green);
+    background: var(--green);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+  }
+  table.dp-table td.final-ans {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #6ee7b7;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+  }
+
+  .dep-tag {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    opacity: 0.9;
+  }
+
+  .rolling-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .rolling-strip {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .roll-cell {
+    min-width: 62px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1.5px solid var(--border);
+    text-align: center;
+    font-family: var(--mono);
+    transition: all 0.2s ease;
+  }
+  .roll-cell .r-idx { font-size: 0.7rem; color: var(--muted); }
+  .roll-cell .r-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+  .roll-cell.active { border-color: var(--indigo); background: var(--indigo-soft); color: #fff; }
+  .roll-cell.active.is-match { border-color: var(--green); background: var(--green-soft); color: #6ee7b7; }
+  .roll-cell.left { border-color: var(--rose); background: var(--rose-soft); color: #fecdd3; }
+  .roll-cell.final { border-color: var(--green); background: var(--green-soft); color: #6ee7b7; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1.5px solid transparent;
+  }
+
+  .vars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .var-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+  }
+  .var-name { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+  .var-val { font-family: var(--mono); font-size: 1.05rem; font-weight: 700; margin-top: 2px; color: var(--text); }
+  .var-box.amber .var-val { color: #fde68a; }
+  .var-box.sky .var-val { color: #bae6fd; }
+  .var-box.green .var-val { color: #6ee7b7; }
+  .var-box.indigo .var-val { color: #c7d2fe; }
+
+  .formula-box {
+    background: #0b1222;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--indigo);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    color: #e2e8f0;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+  }
+  .formula-box.match { border-left-color: var(--green); }
+  .formula-box.done { border-left-color: var(--green); background: rgba(16, 185, 129, 0.08); }
+
+  .explanation {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.91rem;
+    color: #e2e8f0;
+    min-height: 82px;
+  }
+  .explanation strong { color: #fff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>1143. Longest Common Subsequence</h1>
+      <div class="subtitle">Space-optimized 1D rolling DP alongside the conceptual 2D table (matches submitted C++ solution)</div>
+    </div>
+    <div class="examples" id="examples"></div>
+  </header>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btnReset" title="Reset">⟲ Reset</button>
+      <button class="ctrl" id="btnPrev" title="Previous Step">← Prev</button>
+      <button class="ctrl primary" id="btnPlay" title="Play / Pause">▶ Play</button>
+      <button class="ctrl" id="btnNext" title="Next Step">Next →</button>
+    </div>
+    <div class="step-badge" id="stepBadge">Step 1 / 1</div>
+    <div class="hint">Keys: <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Space</kbd> play/pause</div>
+  </div>
+
+  <div class="grid-layout">
+    <div class="card">
+      <div class="card-title">
+        <span>DP Table (Conceptual 2D)</span>
+        <span id="lcsResultBadge" style="color:#6ee7b7;font-family:var(--mono);text-transform:none;"></span>
+      </div>
+
+      <div class="strings-row">
+        <div class="str-box">
+          <div class="str-label">text1</div>
+          <div class="char-strip" id="strip1"></div>
+        </div>
+        <div class="str-box">
+          <div class="str-label">text2</div>
+          <div class="char-strip" id="strip2"></div>
+        </div>
+      </div>
+
+      <div class="dp-table-wrap">
+        <table class="dp-table" id="dpTable"></table>
+      </div>
+
+      <div class="rolling-section">
+        <div class="card-title" style="margin-bottom:4px;">
+          <span>Actual 1D Array: <code>dp[0..n]</code></span>
+          <span id="rowLabel" style="font-family:var(--mono);color:#c7d2fe;text-transform:none;"></span>
+        </div>
+        <div class="rolling-strip" id="rollingStrip"></div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:var(--indigo);border-color:var(--indigo);"></span>Current cell (mismatch)</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--green);border-color:var(--green);"></span>Match / final answer</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--amber-soft);border-color:var(--amber);"></span><code>prev</code> (diag)</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--sky-soft);border-color:var(--sky);"></span><code>temp</code> (top)</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--rose-soft);border-color:var(--rose);"></span><code>dp[j-1]</code> (left)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Live Variables &amp; Step Logic</span></div>
+      <div class="vars-grid" id="varsGrid"></div>
+      <div class="formula-box" id="formulaBox"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXAMPLES = [
+  { label: 'Ex 1: "abcde" / "ace"', s1: 'abcde', s2: 'ace' },
+  { label: 'Ex 2: "abc" / "abc"', s1: 'abc', s2: 'abc' },
+  { label: 'Ex 3: "abc" / "def"', s1: 'abc', s2: 'def' }
+];
+
+let currentExIdx = 0;
+let steps = [];
+let stepIdx = 0;
+let timer = null;
+
+function buildSteps(text1, text2) {
+  const m = text1.length, n = text2.length;
+  const mat = Array.from({ length: m + 1 }, () => Array(n + 1).fill(null));
+  for (let j = 0; j <= n; j++) mat[0][j] = 0;
+  for (let i = 0; i <= m; i++) mat[i][0] = 0;
+
+  const dp = Array(n + 1).fill(0);
+  const list = [];
+
+  const cloneMat = () => mat.map(r => r.slice());
+
+  list.push({
+    type: 'init',
+    i: null, j: null,
+    c1: '-', c2: '-',
+    prevIn: '-', temp: '-', prevOut: '-',
+    mat: cloneMat(),
+    dp: dp.slice(),
+    formula: 'vector<int> dp(n + 1, 0); // row 0 = all 0s',
+    desc: `Initialize 1D array <strong>dp</strong> of size <strong>${n + 1}</strong> to all zeros. This represents comparing an empty prefix of <code>text1</code> against every prefix of <code>text2</code>.`
+  });
+
+  for (let i = 1; i <= m; i++) {
+    let prev = 0;
+    list.push({
+      type: 'row',
+      i, j: null,
+      c1: text1[i - 1], c2: '-',
+      prevIn: 0, temp: '-', prevOut: 0,
+      mat: cloneMat(),
+      dp: dp.slice(),
+      formula: `// Outer loop i = ${i} ('${text1[i - 1]}')\nint prev = 0;`,
+      desc: `Start row <strong>i = ${i}</strong> for character <strong>'${text1[i - 1]}'</strong>. Reset <strong>prev = 0</strong> because the top-left diagonal before column 1 is <code>dp[i-1][0] = 0</code>.`
+    });
+
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      const prevIn = prev;
+      const c1 = text1[i - 1];
+      const c2 = text2[j - 1];
+      const matched = (c1 === c2);
+
+      let newVal, formula, desc;
+      if (matched) {
+        newVal = prevIn + 1;
+        formula = `temp = dp[${j}] = ${temp}\n'${c1}' == '${c2}' -> MATCH\ndp[${j}] = prev + 1 = ${prevIn} + 1 = ${newVal}\nprev = temp = ${temp}`;
+        desc = `Characters <strong>text1[${i - 1}] = '${c1}'</strong> and <strong>text2[${j - 1}] = '${c2}'</strong> <strong>match</strong>! Extend the diagonal LCS (<code>prev = ${prevIn}</code>) by 1 to get <strong>${newVal}</strong>. Then advance <code>prev = ${temp}</code> for column ${j + 1}.`;
+      } else {
+        const leftVal = dp[j - 1];
+        newVal = Math.max(dp[j], leftVal);
+        const picked = dp[j] >= leftVal ? 'top (temp)' : 'left (dp[j-1])';
+        formula = `temp = dp[${j}] = ${temp}\n'${c1}' != '${c2}' -> mismatch\ndp[${j}] = max(${temp}, ${leftVal}) = ${newVal}\nprev = temp = ${temp}`;
+        desc = `Characters <strong>'${c1}'</strong> and <strong>'${c2}'</strong> do <strong>not</strong> match. Take <code>max(top=${temp}, left=${leftVal})</code> = <strong>${newVal}</strong> (from ${picked}). Save old value <code>prev = ${temp}</code> for the next column.`;
+      }
+
+      dp[j] = newVal;
+      mat[i][j] = newVal;
+      prev = temp;
+
+      list.push({
+        type: matched ? 'match' : 'mismatch',
+        i, j, c1, c2,
+        prevIn, temp, prevOut: prev,
+        newVal,
+        mat: cloneMat(),
+        dp: dp.slice(),
+        formula,
+        desc
+      });
+    }
+  }
+
+  // Reconstruct one valid LCS string for display
+  let r = m, c = n, lcs = '';
+  const path = new Set();
+  while (r > 0 && c > 0) {
+    if (text1[r - 1] === text2[c - 1]) {
+      lcs = text1[r - 1] + lcs;
+      path.add(`${r},${c}`);
+      r--; c--;
+    } else if (mat[r - 1][c] >= mat[r][c - 1]) {
+      r--;
+    } else {
+      c--;
+    }
+  }
+
+  list.push({
+    type: 'done',
+    i: m, j: n,
+    c1: '-', c2: '-',
+    prevIn: '-', temp: '-', prevOut: '-',
+    mat: cloneMat(),
+    dp: dp.slice(),
+    lcs,
+    path,
+    formula: `return dp[${n}]; // -> ${dp[n]}`,
+    desc: `Finished! The final answer is <strong>dp[${n}] = ${dp[n]}</strong>.` + (lcs ? ` One matching LCS is <strong>"${lcs}"</strong> (highlighted diagonal matches).` : ' No common subsequence exists.')
+  });
+
+  return list;
+}
+
+function renderExamples() {
+  const wrap = document.getElementById('examples');
+  wrap.innerHTML = '';
+  EXAMPLES.forEach((ex, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'ex-btn' + (idx === currentExIdx ? ' active' : '');
+    btn.textContent = ex.label;
+    btn.onclick = () => loadExample(idx);
+    wrap.appendChild(btn);
+  });
+}
+
+function render() {
+  const ex = EXAMPLES[currentExIdx];
+  const s1 = ex.s1, s2 = ex.s2;
+  const st = steps[stepIdx];
+
+  document.getElementById('stepBadge').textContent = `Step ${stepIdx + 1} / ${steps.length}`;
+  document.getElementById('btnPrev').disabled = stepIdx === 0;
+  document.getElementById('btnNext').disabled = stepIdx === steps.length - 1;
+
+  // Strings
+  const strip1 = document.getElementById('strip1');
+  strip1.innerHTML = '';
+  for (let k = 0; k < s1.length; k++) {
+    const div = document.createElement('div');
+    let cls = 'char-cell';
+    if (st.i === k + 1) cls += st.type === 'match' ? ' match' : ' active';
+    div.className = cls;
+    div.innerHTML = `${s1[k]}<span class="idx">${k}</span>`;
+    strip1.appendChild(div);
+  }
+
+  const strip2 = document.getElementById('strip2');
+  strip2.innerHTML = '';
+  for (let k = 0; k < s2.length; k++) {
+    const div = document.createElement('div');
+    let cls = 'char-cell';
+    if (st.j === k + 1 && st.type !== 'done') cls += st.type === 'match' ? ' match' : ' active';
+    div.className = cls;
+    div.innerHTML = `${s2[k]}<span class="idx">${k}</span>`;
+    strip2.appendChild(div);
+  }
+
+  // 2D conceptual DP table
+  const table = document.getElementById('dpTable');
+  table.innerHTML = '';
+  const thead = document.createElement('thead');
+  const hrow = document.createElement('tr');
+  let th0 = document.createElement('th'); th0.textContent = ''; hrow.appendChild(th0);
+  let thEps = document.createElement('th'); thEps.textContent = '""'; hrow.appendChild(thEps);
+  for (let j = 1; j <= s2.length; j++) {
+    const th = document.createElement('th');
+    th.textContent = `${s2[j - 1]} (${j})`;
+    if (st.j === j && st.type !== 'done') th.className = 'active-hdr';
+    hrow.appendChild(th);
+  }
+  thead.appendChild(hrow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  for (let i = 0; i <= s1.length; i++) {
+    const tr = document.createElement('tr');
+    const rth = document.createElement('th');
+    rth.textContent = i === 0 ? '""' : `${s1[i - 1]} (${i})`;
+    if (st.i === i && st.type !== 'done') rth.className = 'active-hdr';
+    tr.appendChild(rth);
+
+    for (let j = 0; j <= s2.length; j++) {
+      const td = document.createElement('td');
+      const val = st.mat[i][j];
+      td.textContent = val === null ? '·' : val;
+
+      let cls = '';
+      if (i === 0 || j === 0) cls = 'base';
+      else if (val !== null) cls = 'computed';
+
+      let tag = '';
+      if (st.type === 'match' || st.type === 'mismatch') {
+        if (i === st.i && j === st.j) {
+          cls = 'curr' + (st.type === 'match' ? ' is-match' : '');
+        } else if (i === st.i - 1 && j === st.j - 1 && st.type === 'match') {
+          cls = 'dep-diag'; tag = 'prev';
+        } else if (i === st.i - 1 && j === st.j && st.type === 'mismatch') {
+          cls = 'dep-top'; tag = 'top';
+        } else if (i === st.i && j === st.j - 1 && st.type === 'mismatch') {
+          cls = 'dep-left'; tag = 'left';
+        } else if (i === st.i - 1 && j === st.j - 1) {
+          cls = 'dep-diag'; tag = 'prev';
+        }
+      } else if (st.type === 'done') {
+        if (i === s1.length && j === s2.length) cls = 'final-ans';
+        else if (st.path && st.path.has(`${i},${j}`)) {
+          cls = 'dep-diag'; tag = '✓';
+        }
+      }
+
+      td.className = cls;
+      if (tag) {
+        const sp = document.createElement('span');
+        sp.className = 'dep-tag';
+        sp.textContent = tag;
+        td.appendChild(sp);
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+
+  // Rolling 1D strip
+  const rStrip = document.getElementById('rollingStrip');
+  rStrip.innerHTML = '';
+  st.dp.forEach((val, j) => {
+    const div = document.createElement('div');
+    let cls = 'roll-cell';
+    if (st.type === 'done' && j === s2.length) cls += ' final';
+    else if ((st.type === 'match' || st.type === 'mismatch') && j === st.j) {
+      cls += ' active' + (st.type === 'match' ? ' is-match' : '');
+    } else if (st.type === 'mismatch' && j === st.j - 1) {
+      cls += ' left';
+    }
+    div.className = cls;
+    div.innerHTML = `<div class="r-idx">dp[${j}]</div><div class="r-val">${val}</div>`;
+    rStrip.appendChild(div);
+  });
+
+  document.getElementById('rowLabel').textContent = st.i !== null && st.type !== 'done'
+    ? `Processing row i = ${st.i} ('${s1[st.i - 1]}')`
+    : (st.type === 'done' ? `Final result: ${st.dp[s2.length]}` : 'Row 0 initialized');
+
+  document.getElementById('lcsResultBadge').textContent =
+    st.type === 'done' ? `LCS = ${st.dp[s2.length]}${st.lcs ? ` ("${st.lcs}")` : ''}` : '';
+
+  // Live Variables
+  const vars = [
+    { name: 'i / text1[i-1]', val: st.i === null ? '-' : `${st.i} / ${st.c1 === '-' ? '-' : "'" + st.c1 + "'"}`, cls: 'indigo' },
+    { name: 'j / text2[j-1]', val: st.j === null ? '-' : `${st.j} / ${st.c2 === '-' ? '-' : "'" + st.c2 + "'"}`, cls: 'indigo' },
+    { name: 'prev (entering)', val: st.prevIn, cls: 'amber' },
+    { name: 'temp (old dp[j])', val: st.temp, cls: 'sky' },
+    { name: 'dp[j] (updated)', val: (st.type === 'match' || st.type === 'mismatch') ? st.newVal : (st.type === 'done' ? st.dp[s2.length] : '-'), cls: st.type === 'match' || st.type === 'done' ? 'green' : '' },
+    { name: 'prev (leaving)', val: st.prevOut, cls: 'amber' }
+  ];
+  const varsGrid = document.getElementById('varsGrid');
+  varsGrid.innerHTML = vars.map(v =>
+    `<div class="var-box ${v.cls}"><div class="var-name">${v.name}</div><div class="var-val">${v.val}</div></div>`
+  ).join('');
+
+  const fBox = document.getElementById('formulaBox');
+  fBox.textContent = st.formula;
+  fBox.className = 'formula-box' + (st.type === 'match' ? ' match' : (st.type === 'done' ? ' done' : ''));
+
+  document.getElementById('explanation').innerHTML = st.desc;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('btnPlay').textContent = '▶ Play';
+}
+
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (stepIdx >= steps.length - 1) stepIdx = 0;
+  document.getElementById('btnPlay').textContent = '⏸ Pause';
+  timer = setInterval(() => {
+    if (stepIdx < steps.length - 1) {
+      stepIdx++;
+      render();
+    } else {
+      stopPlay();
+    }
+  }, 900);
+}
+
+function loadExample(idx) {
+  stopPlay();
+  currentExIdx = idx;
+  const ex = EXAMPLES[idx];
+  steps = buildSteps(ex.s1, ex.s2);
+  stepIdx = 0;
+  renderExamples();
+  render();
+}
+
+document.getElementById('btnReset').onclick = () => { stopPlay(); stepIdx = 0; render(); };
+document.getElementById('btnPrev').onclick = () => { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } };
+document.getElementById('btnNext').onclick = () => { stopPlay(); if (stepIdx < steps.length - 1) { stepIdx++; render(); } };
+document.getElementById('btnPlay').onclick = togglePlay;
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); stopPlay(); if (stepIdx < steps.length - 1) { stepIdx++; render(); } }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } }
+  else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+});
+
+loadExample(0);
+</script>
+</body>
+</html>
