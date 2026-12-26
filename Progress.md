@@ -4,13 +4,13 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 
 | Batch | Scope | Problems Documented | Interactive Viz | Status |
 | :--- | :--- | :---: | :---: | :--- |
-| B01 | Arrays (Part 1) | 5/10 | 0/5 | In Progress (5/10) |
+| B01 | Arrays (Part 1) | 10/10 | 5/5 | Completed |
 | B02 | Arrays (Part 2) | 10/10 | 0/0 | Completed |
-| B03 | Strings | 10/14 | 0/2 | In Progress (10/14) |
-| B04 | Binary-Search | 8/11 | 0/3 | In Progress (8/11) |
-| B05 | Linked-List, Bit-Manipulation & Other | 11/14 | 0/5 | In Progress (11/14) |
-| B06 | Stack-and-Queue | 8/11 | 0/3 | In Progress (8/11) |
-| B07 | Two-Pointers & Sliding-Window | 0/14 | 0/5 | Pending |
+| B03 | Strings | 14/14 | 2/2 | Completed |
+| B04 | Binary-Search | 11/11 | 3/3 | Completed |
+| B05 | Linked-List, Bit-Manipulation & Other | 14/14 | 3/5 | Completed |
+| B06 | Stack-and-Queue | 11/11 | 3/3 | Completed |
+| B07 | Two-Pointers & Sliding-Window | 5/14 | 0/5 | In Progress (5/14) |
 | B08 | Greedy | 0/10 | 0/3 | Pending |
 | B09 | Heap-and-Priority-Queue & Math (Part 1) | 0/14 | 0/1 | Pending |
 | B10 | Math (Part 2) & Trees (Part 1) | 0/14 | 0/1 | Pending |
@@ -22,20 +22,20 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B16 | Dynamic-Programming (Part 3) | 0/11 | 0/4 | Pending |
 | B17 | Dynamic-Programming (Part 4) | 0/11 | 0/1 | Pending |
 
-**Overall:** `52 / 199` documented (`0` interactive visualizations, `52` Mermaid diagrams).
+**Overall:** `75 / 199` documented (`16` interactive visualizations, `75` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
 - [x] `0001` [Two Sum](./Arrays/0001-two-sum/README.md) — Easy
 - [x] `0004` [Median of Two Sorted Arrays](./Arrays/0004-median-of-two-sorted-arrays/README.md) — Hard
-- [x] `0031` [Next Permutation](./Arrays/0031-next-permutation/README.md) — Medium *(viz planned)*
-- [x] `0041` [First Missing Positive](./Arrays/0041-first-missing-positive/README.md) — Hard *(viz planned)*
-- [x] `0048` [Rotate Image](./Arrays/0048-rotate-image/README.md) — Medium *(viz planned)*
-- [ ] `0164` [Maximum Gap](./Arrays/0164-maximum-gap/README.md) — Medium
-- [ ] `0169` [Majority Element](./Arrays/0169-majority-element/README.md) — Easy *(viz planned)*
-- [ ] `0215` [Kth Largest Element in an Array](./Arrays/0215-kth-largest-element-in-an-array/README.md) — Medium
-- [ ] `0217` [Contains Duplicate](./Arrays/0217-contains-duplicate/README.md) — Easy
-- [ ] `0315` [Count of Smaller Numbers After Self](./Arrays/0315-count-of-smaller-numbers-after-self/README.md) — Hard *(viz planned)*
+- [x] `0031` [Next Permutation](./Arrays/0031-next-permutation/README.md) — Medium | [viz](./Arrays/0031-next-permutation/visualization.html)
+- [x] `0041` [First Missing Positive](./Arrays/0041-first-missing-positive/README.md) — Hard | [viz](./Arrays/0041-first-missing-positive/visualization.html)
+- [x] `0048` [Rotate Image](./Arrays/0048-rotate-image/README.md) — Medium | [viz](./Arrays/0048-rotate-image/visualization.html)
+- [x] `0164` [Maximum Gap](./Arrays/0164-maximum-gap/README.md) — Medium
+- [x] `0169` [Majority Element](./Arrays/0169-majority-element/README.md) — Easy | [viz](./Arrays/0169-majority-element/visualization.html)
+- [x] `0215` [Kth Largest Element in an Array](./Arrays/0215-kth-largest-element-in-an-array/README.md) — Medium
+- [x] `0217` [Contains Duplicate](./Arrays/0217-contains-duplicate/README.md) — Easy
+- [x] `0315` [Count of Smaller Numbers After Self](./Arrays/0315-count-of-smaller-numbers-after-self/README.md) — Hard | [viz](./Arrays/0315-count-of-smaller-numbers-after-self/visualization.html)
 
 ## B02: Arrays (Part 2)
 
@@ -52,24 +52,24 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 
 ## B03: Strings
 
-- [x] `0005` [Longest Palindromic Substring](./Strings/0005-longest-palindromic-substring/README.md) — Medium *(viz planned)*
+- [x] `0005` [Longest Palindromic Substring](./Strings/0005-longest-palindromic-substring/README.md) — Medium | [viz](./Strings/0005-longest-palindromic-substring/visualization.html)
 - [x] `0008` [String to Integer (atoi)](./Strings/0008-string-to-integer-atoi/README.md) — Medium
 - [x] `0013` [Roman to Integer](./Strings/0013-roman-to-integer/README.md) — Easy
 - [x] `0014` [Longest Common Prefix](./Strings/0014-longest-common-prefix/README.md) — Easy
 - [x] `0028` [Find the Index of the First Occurrence in a String](./Strings/0028-find-the-index-of-the-first-occurrence-in-a-string/README.md) — Easy
 - [x] `0038` [Count and Say](./Strings/0038-count-and-say/README.md) — Medium
 - [x] `0049` [Group Anagrams](./Strings/0049-group-anagrams/README.md) — Medium
-- [x] `0214` [Shortest Palindrome](./Strings/0214-shortest-palindrome/README.md) — Hard *(viz planned)*
+- [x] `0214` [Shortest Palindrome](./Strings/0214-shortest-palindrome/README.md) — Hard | [viz](./Strings/0214-shortest-palindrome/visualization.html)
 - [x] `0242` [Valid Anagram](./Strings/0242-valid-anagram/README.md) — Easy
 - [x] `0459` [Repeated Substring Pattern](./Strings/0459-repeated-substring-pattern/README.md) — Easy
-- [ ] `0686` [Repeated String Match](./Strings/0686-repeated-string-match/README.md) — Medium
-- [ ] `1844` [Replace All Digits with Characters](./Strings/1844-replace-all-digits-with-characters/README.md) — Easy
-- [ ] `1961` [Check If String Is a Prefix of Array](./Strings/1961-check-if-string-is-a-prefix-of-array/README.md) — Easy
-- [ ] `2301` [Match Substring After Replacement](./Strings/2301-match-substring-after-replacement/README.md) — Hard
+- [x] `0686` [Repeated String Match](./Strings/0686-repeated-string-match/README.md) — Medium
+- [x] `1844` [Replace All Digits with Characters](./Strings/1844-replace-all-digits-with-characters/README.md) — Easy
+- [x] `1961` [Check If String Is a Prefix of Array](./Strings/1961-check-if-string-is-a-prefix-of-array/README.md) — Easy
+- [x] `2301` [Match Substring After Replacement](./Strings/2301-match-substring-after-replacement/README.md) — Hard
 
 ## B04: Binary-Search
 
-- [x] `0033` [Search in Rotated Sorted Array](./Binary-Search/0033-search-in-rotated-sorted-array/README.md) — Medium *(viz planned)*
+- [x] `0033` [Search in Rotated Sorted Array](./Binary-Search/0033-search-in-rotated-sorted-array/README.md) — Medium | [viz](./Binary-Search/0033-search-in-rotated-sorted-array/visualization.html)
 - [x] `0034` [Find First and Last Position of Element in Sorted Array](./Binary-Search/0034-find-first-and-last-position-of-element-in-sorted-array/README.md) — Medium
 - [x] `0035` [Search Insert Position](./Binary-Search/0035-search-insert-position/README.md) — Easy
 - [x] `0153` [Find Minimum in Rotated Sorted Array](./Binary-Search/0153-find-minimum-in-rotated-sorted-array/README.md) — Medium
@@ -77,16 +77,16 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0162` [Find Peak Element](./Binary-Search/0162-find-peak-element/README.md) — Medium
 - [x] `0363` [Max Sum of Rectangle No Larger Than K](./Binary-Search/0363-max-sum-of-rectangle-no-larger-than-k/README.md) — Hard
 - [x] `0378` [Kth Smallest Element in a Sorted Matrix](./Binary-Search/0378-kth-smallest-element-in-a-sorted-matrix/README.md) — Medium
-- [ ] `0704` [Binary Search](./Binary-Search/0704-binary-search/README.md) — Easy *(viz planned)*
-- [ ] `1201` [Ugly Number III](./Binary-Search/1201-ugly-number-iii/README.md) — Medium *(viz planned)*
-- [ ] `1268` [Search Suggestions System](./Binary-Search/1268-search-suggestions-system/README.md) — Medium
+- [x] `0704` [Binary Search](./Binary-Search/0704-binary-search/README.md) — Easy | [viz](./Binary-Search/0704-binary-search/visualization.html)
+- [x] `1201` [Ugly Number III](./Binary-Search/1201-ugly-number-iii/README.md) — Medium | [viz](./Binary-Search/1201-ugly-number-iii/visualization.html)
+- [x] `1268` [Search Suggestions System](./Binary-Search/1268-search-suggestions-system/README.md) — Medium
 
 ## B05: Linked-List, Bit-Manipulation & Other
 
-- [x] `0002` [Add Two Numbers](./Linked-List/0002-add-two-numbers/README.md) — Medium *(viz planned)*
+- [x] `0002` [Add Two Numbers](./Linked-List/0002-add-two-numbers/README.md) — Medium | [viz](./Linked-List/0002-add-two-numbers/visualization.html)
 - [x] `0023` [Merge k Sorted Lists](./Linked-List/0023-merge-k-sorted-lists/README.md) — Hard
-- [x] `0024` [Swap Nodes in Pairs](./Linked-List/0024-swap-nodes-in-pairs/README.md) — Medium *(viz planned)*
-- [x] `0141` [Linked List Cycle](./Linked-List/0141-linked-list-cycle/README.md) — Easy *(viz planned)*
+- [x] `0024` [Swap Nodes in Pairs](./Linked-List/0024-swap-nodes-in-pairs/README.md) — Medium | [viz](./Linked-List/0024-swap-nodes-in-pairs/visualization.html)
+- [x] `0141` [Linked List Cycle](./Linked-List/0141-linked-list-cycle/README.md) — Easy | [viz](./Linked-List/0141-linked-list-cycle/visualization.html)
 - [x] `0148` [Sort List](./Linked-List/0148-sort-list/README.md) — Medium
 - [x] `0328` [Odd Even Linked List](./Linked-List/0328-odd-even-linked-list/README.md) — Medium
 - [x] `0089` [Gray Code](./Bit-Manipulation/0089-gray-code/README.md) — Medium
@@ -94,31 +94,31 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0137` [Single Number II](./Bit-Manipulation/0137-single-number-ii/README.md) — Medium *(viz planned)*
 - [x] `0371` [Sum of Two Integers](./Bit-Manipulation/0371-sum-of-two-integers/README.md) — Medium
 - [x] `0672` [Bulb Switcher II](./Bit-Manipulation/0672-bulb-switcher-ii/README.md) — Medium
-- [ ] `0208` [Implement Trie (Prefix Tree)](./Other/0208-implement-trie-prefix-tree/README.md) — Medium *(viz planned)*
-- [ ] `0211` [Design Add and Search Words Data Structure](./Other/0211-design-add-and-search-words-data-structure/README.md) — Medium
-- [ ] `0648` [Replace Words](./Other/0648-replace-words/README.md) — Medium
+- [x] `0208` [Implement Trie (Prefix Tree)](./Other/0208-implement-trie-prefix-tree/README.md) — Medium *(viz planned)*
+- [x] `0211` [Design Add and Search Words Data Structure](./Other/0211-design-add-and-search-words-data-structure/README.md) — Medium
+- [x] `0648` [Replace Words](./Other/0648-replace-words/README.md) — Medium
 
 ## B06: Stack-and-Queue
 
-- [x] `0020` [Valid Parentheses](./Stack-and-Queue/0020-valid-parentheses/README.md) — Easy *(viz planned)*
-- [x] `0084` [Largest Rectangle in Histogram](./Stack-and-Queue/0084-largest-rectangle-in-histogram/README.md) — Hard *(viz planned)*
+- [x] `0020` [Valid Parentheses](./Stack-and-Queue/0020-valid-parentheses/README.md) — Easy | [viz](./Stack-and-Queue/0020-valid-parentheses/visualization.html)
+- [x] `0084` [Largest Rectangle in Histogram](./Stack-and-Queue/0084-largest-rectangle-in-histogram/README.md) — Hard | [viz](./Stack-and-Queue/0084-largest-rectangle-in-histogram/visualization.html)
 - [x] `0155` [Min Stack](./Stack-and-Queue/0155-min-stack/README.md) — Medium
 - [x] `0496` [Next Greater Element I](./Stack-and-Queue/0496-next-greater-element-i/README.md) — Easy
 - [x] `0503` [Next Greater Element II](./Stack-and-Queue/0503-next-greater-element-ii/README.md) — Medium
-- [x] `0739` [Daily Temperatures](./Stack-and-Queue/0739-daily-temperatures/README.md) — Medium *(viz planned)*
+- [x] `0739` [Daily Temperatures](./Stack-and-Queue/0739-daily-temperatures/README.md) — Medium | [viz](./Stack-and-Queue/0739-daily-temperatures/visualization.html)
 - [x] `0907` [Sum of Subarray Minimums](./Stack-and-Queue/0907-sum-of-subarray-minimums/README.md) — Medium
 - [x] `1614` [Maximum Nesting Depth of the Parentheses](./Stack-and-Queue/1614-maximum-nesting-depth-of-the-parentheses/README.md) — Easy
-- [ ] `2104` [Sum of Subarray Ranges](./Stack-and-Queue/2104-sum-of-subarray-ranges/README.md) — Medium
-- [ ] `3174` [Clear Digits](./Stack-and-Queue/3174-clear-digits/README.md) — Easy
-- [ ] `3561` [Resulting String After Adjacent Removals](./Stack-and-Queue/3561-resulting-string-after-adjacent-removals/README.md) — Medium
+- [x] `2104` [Sum of Subarray Ranges](./Stack-and-Queue/2104-sum-of-subarray-ranges/README.md) — Medium
+- [x] `3174` [Clear Digits](./Stack-and-Queue/3174-clear-digits/README.md) — Easy
+- [x] `3561` [Resulting String After Adjacent Removals](./Stack-and-Queue/3561-resulting-string-after-adjacent-removals/README.md) — Medium
 
 ## B07: Two-Pointers & Sliding-Window
 
-- [ ] `0011` [Container With Most Water](./Two-Pointers/0011-container-with-most-water/README.md) — Medium *(viz planned)*
-- [ ] `0018` [4Sum](./Two-Pointers/0018-4sum/README.md) — Medium
-- [ ] `0026` [Remove Duplicates from Sorted Array](./Two-Pointers/0026-remove-duplicates-from-sorted-array/README.md) — Easy
-- [ ] `0075` [Sort Colors](./Two-Pointers/0075-sort-colors/README.md) — Medium *(viz planned)*
-- [ ] `0088` [Merge Sorted Array](./Two-Pointers/0088-merge-sorted-array/README.md) — Easy
+- [x] `0011` [Container With Most Water](./Two-Pointers/0011-container-with-most-water/README.md) — Medium *(viz planned)*
+- [x] `0018` [4Sum](./Two-Pointers/0018-4sum/README.md) — Medium
+- [x] `0026` [Remove Duplicates from Sorted Array](./Two-Pointers/0026-remove-duplicates-from-sorted-array/README.md) — Easy
+- [x] `0075` [Sort Colors](./Two-Pointers/0075-sort-colors/README.md) — Medium *(viz planned)*
+- [x] `0088` [Merge Sorted Array](./Two-Pointers/0088-merge-sorted-array/README.md) — Easy
 - [ ] `0167` [Two Sum II - Input Array Is Sorted](./Two-Pointers/0167-two-sum-ii-input-array-is-sorted/README.md) — Medium
 - [ ] `0532` [K-diff Pairs in an Array](./Two-Pointers/0532-k-diff-pairs-in-an-array/README.md) — Medium
 - [ ] `3983` [Subsequence After One Replacement](./Two-Pointers/3983-subsequence-after-one-replacement/README.md) — Medium

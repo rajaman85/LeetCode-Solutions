@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>84. Largest Rectangle in Histogram — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #0b1222;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.2);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.22);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; padding: 20px;
+  }
+  .container { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  .badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 10px;
+    border-radius: 999px; background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45);
+  }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .presets span { font-size: 0.82rem; color: var(--muted); }
+  .preset-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem; cursor: pointer;
+  }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+
+  .stage-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+
+  .hist-wrap {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; width: 100%; overflow-x: auto;
+  }
+  svg#hist-svg { width: 100%; height: 270px; display: block; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+  .vars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 520px) { .vars-grid { grid-template-columns: repeat(2, 1fr); } }
+  .var-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .var-name { font-size: 0.7rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .var-val { font-size: 0.98rem; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .var-val.best { color: #86efac; }
+
+  .stack-bin {
+    min-height: 225px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; display: flex; flex-direction: column-reverse;
+    align-items: center; gap: 7px; justify-content: flex-start;
+  }
+  .stack-item {
+    width: 100%; max-width: 210px; padding: 7px 12px; border-radius: 8px;
+    background: var(--indigo-soft); border: 2px solid var(--indigo); color: #e0e7ff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem;
+    display: flex; justify-content: space-between; font-weight: 600;
+  }
+  .stack-item.top { border-color: var(--amber); background: var(--amber-soft); color: #fde68a; }
+  .stack-empty { margin: auto; color: var(--muted); font-style: italic; font-size: 0.86rem; }
+
+  .explain-box {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--indigo);
+    border-radius: 10px; padding: 14px 18px;
+  }
+  .explain-box .step-title { font-weight: 700; color: #c7d2fe; margin-bottom: 4px; font-size: 0.98rem; }
+  .explain-box p { color: #e2e8f0; font-size: 0.93rem; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-ind { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; color: var(--muted); }
+  .hint { font-size: 0.78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>84. Largest Rectangle in Histogram <span class="badge">Hard</span></h1>
+      <div class="subtitle">Monotonic increasing index stack with trailing sentinel zero (curr = 0 at i = n)</div>
+    </div>
+    <div class="presets">
+      <span>Official examples:</span>
+      <button class="preset-btn active" data-arr="2,1,5,6,2,3">[2,1,5,6,2,3]</button>
+      <button class="preset-btn" data-arr="2,4">[2,4]</button>
+    </div>
+  </header>
+
+  <div class="stage-grid">
+    <div class="card">
+      <div class="card-title">Histogram &amp; Active Rectangle</div>
+      <div class="hist-wrap">
+        <svg id="hist-svg" viewBox="0 0 640 270"></svg>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:#475569"></span>Bar</span>
+        <span><span class="dot" style="background:var(--indigo)"></span>In stack</span>
+        <span><span class="dot" style="background:var(--amber)"></span>Current i</span>
+        <span><span class="dot" style="background:var(--red)"></span>Popped bar</span>
+        <span><span class="dot" style="background:var(--green)"></span>Evaluated rectangle</span>
+      </div>
+      <div class="vars-grid">
+        <div class="var-box"><div class="var-name">i / curr</div><div class="var-val" id="v-i">-</div></div>
+        <div class="var-box"><div class="var-name">popped h</div><div class="var-val" id="v-h">-</div></div>
+        <div class="var-box"><div class="var-name">width (span)</div><div class="var-val" id="v-w">-</div></div>
+        <div class="var-box"><div class="var-name">h * width</div><div class="var-val" id="v-area">-</div></div>
+        <div class="var-box"><div class="var-name">max ans</div><div class="var-val best" id="v-ans">0</div></div>
+        <div class="var-box"><div class="var-name">best rect</div><div class="var-val best" id="v-best">-</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Monotonic Stack st (bottom &rarr; top)</div>
+      <div class="stack-bin" id="stack-bin"></div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">
+        Stores bar indices in non-decreasing height order. When <code>heights[st.top()] &gt; curr</code>, pop and finalize its rectangle.
+      </p>
+    </div>
+  </div>
+
+  <div class="explain-box">
+    <div class="step-title" id="exp-title">Ready</div>
+    <p id="exp-text"></p>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btn-reset">&#8634; Reset</button>
+      <button class="ctrl" id="btn-prev">&larr; Prev</button>
+      <button class="ctrl primary" id="btn-play">&#9654; Play</button>
+      <button class="ctrl" id="btn-next">Next &rarr;</button>
+    </div>
+    <div class="step-ind" id="step-ind">Step 1 / 1</div>
+    <div class="hint">Keys: &larr; / &rarr; / Space</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  function buildSteps(heights) {
+    const n = heights.length;
+    const st = [];
+    let ans = 0;
+    let bestRect = null;
+    const steps = [];
+
+    steps.push({
+      i: -1, curr: '-', stack: [], popped: -1, h: '-', width: '-', area: '-',
+      rect: null, ans: 0, bestRect: null,
+      title: `Initialize for heights = [${heights.join(', ')}]`,
+      desc: `Loop i from 0 to n (${n}). Index i = ${n} acts as a virtual sentinel bar of height 0 to flush all remaining bars from st.`
+    });
+
+    for (let i = 0; i <= n; i++) {
+      const curr = (i === n) ? 0 : heights[i];
+      steps.push({
+        i, curr, stack: [...st], popped: -1, h: '-', width: '-', area: '-',
+        rect: null, ans, bestRect,
+        title: i === n ? `i = ${n} (Sentinel): curr = 0` : `i = ${i}: Inspect bar with height curr = ${curr}`,
+        desc: st.length === 0
+          ? `Stack is empty, so no taller bar needs popping. Next we will push index ${i}.`
+          : `Compare stack top heights[${st[st.length - 1]}] = ${heights[st[st.length - 1]]} against curr = ${curr}.`
+      });
+
+      while (st.length > 0 && heights[st[st.length - 1]] > curr) {
+        const popped = st.pop();
+        const h = heights[popped];
+        const leftWall = st.length === 0 ? -1 : st[st.length - 1];
+        const width = st.length === 0 ? i : i - st[st.length - 1] - 1;
+        const area = h * width;
+        const rect = { l: leftWall + 1, r: i - 1, h, area, isNewBest: area > ans };
+        if (area > ans) {
+          ans = area;
+          bestRect = { ...rect };
+        }
+        steps.push({
+          i, curr, stack: [...st], popped, h, width, area, rect, ans, bestRect,
+          title: `Pop idx ${popped} (h=${h}) -> width = ${width}, area = ${area}${rect.isNewBest ? ' (NEW MAX!)' : ''}`,
+          desc: leftWall === -1
+            ? `Stack became empty, so bar ${popped} extends from index 0 to ${i - 1}: width = i = ${width}. Area = ${h} * ${width} = ${area}.`
+            : `New stack top is idx ${leftWall} (height ${heights[leftWall]}), so bar ${popped} spans [${leftWall + 1}..${i - 1}]: width = ${i} - ${leftWall} - 1 = ${width}. Area = ${h} * ${width} = ${area}.`
+        });
+      }
+
+      st.push(i);
+      steps.push({
+        i, curr, stack: [...st], popped: -1, h: '-', width: '-', area: '-',
+        rect: null, ans, bestRect,
+        title: `Push index ${i} (${i === n ? 'sentinel 0' : 'height ' + curr})`,
+        desc: `All bars taller than ${curr} have been processed. Stack stays non-decreasing.`
+      });
+    }
+
+    steps.push({
+      i: n, curr: 0, stack: [...st], popped: -1, h: '-', width: '-', area: '-',
+      rect: bestRect, ans, bestRect,
+      title: `Done! Largest Rectangle Area = ${ans}`,
+      desc: bestRect
+        ? `Best rectangle has height ${bestRect.h} across indices [${bestRect.l}..${bestRect.r}] (width ${bestRect.r - bestRect.l + 1}), giving area ${ans}.`
+        : `All heights were 0, so the largest area is 0.`
+    });
+    return steps;
+  }
+
+  let heights = [2, 1, 5, 6, 2, 3];
+  let steps = buildSteps(heights);
+  let idx = 0;
+  let timer = null;
+
+  const svg = document.getElementById('hist-svg');
+  const stackEl = document.getElementById('stack-bin');
+  const vI = document.getElementById('v-i');
+  const vH = document.getElementById('v-h');
+  const vW = document.getElementById('v-w');
+  const vArea = document.getElementById('v-area');
+  const vAns = document.getElementById('v-ans');
+  const vBest = document.getElementById('v-best');
+  const expTitle = document.getElementById('exp-title');
+  const expText = document.getElementById('exp-text');
+  const stepInd = document.getElementById('step-ind');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnPlay = document.getElementById('btn-play');
+  const btnReset = document.getElementById('btn-reset');
+
+  function el(tag, attrs, parent) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function render() {
+    const stp = steps[idx];
+    const n = heights.length;
+    const totalBars = n + 1; // +1 sentinel
+    const maxH = Math.max(...heights, 1);
+    const padL = 40, padR = 24, padT = 26, padB = 46;
+    const W = 640, H = 270;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const slotW = plotW / totalBars;
+    const barW = Math.min(slotW * 0.78, 72);
+    const barGap = (slotW - barW) / 2;
+
+    svg.innerHTML = '';
+
+    // Baseline
+    el('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#475569', 'stroke-width': 2 }, svg);
+
+    // Bars
+    const inStack = new Set(stp.stack);
+    for (let k = 0; k <= n; k++) {
+      const isSent = k === n;
+      const val = isSent ? 0 : heights[k];
+      const bh = (val / maxH) * plotH;
+      const x = padL + k * slotW + barGap;
+      const y = H - padB - bh;
+
+      let fill = '#475569';
+      let stroke = '#64748b';
+      let dash = '';
+      if (isSent) {
+        fill = 'rgba(148,163,184,0.12)';
+        stroke = '#94a3b8';
+        dash = '4 3';
+      } else if (k === stp.popped) {
+        fill = 'rgba(239,68,68,0.55)';
+        stroke = '#ef4444';
+      } else if (k === stp.i) {
+        fill = 'rgba(245,158,11,0.55)';
+        stroke = '#f59e0b';
+      } else if (inStack.has(k)) {
+        fill = 'rgba(99,102,241,0.5)';
+        stroke = '#818cf8';
+      }
+
+      if (isSent) {
+        el('rect', { x, y: H - padB - 14, width: barW, height: 14, rx: 3, fill, stroke, 'stroke-width': 1.5, 'stroke-dasharray': dash }, svg);
+        const stxt = el('text', { x: x + barW / 2, y: H - padB - 20, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'ui-monospace, monospace' }, svg);
+        stxt.textContent = '0*';
+      } else {
+        el('rect', { x, y, width: barW, height: Math.max(bh, 2), rx: 5, fill, stroke, 'stroke-width': 2 }, svg);
+        const vtxt = el('text', { x: x + barW / 2, y: y - 7, fill: '#f1f5f9', 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace, monospace' }, svg);
+        vtxt.textContent = val;
+      }
+
+      const ix = el('text', { x: x + barW / 2, y: H - padB + 18, fill: k === stp.i ? '#f59e0b' : '#94a3b8', 'font-size': 12, 'font-weight': k === stp.i ? 700 : 400, 'text-anchor': 'middle', 'font-family': 'ui-monospace, monospace' }, svg);
+      ix.textContent = isSent ? `i=${n}` : k;
+
+      if (k === stp.i) {
+        const ptr = el('text', { x: x + barW / 2, y: H - padB + 35, fill: '#f59e0b', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace, monospace' }, svg);
+        ptr.textContent = '▲ curr';
+      }
+    }
+
+    // Active rectangle overlay
+    if (stp.rect) {
+      const r = stp.rect;
+      const rx = padL + r.l * slotW + barGap;
+      const rw = (r.r - r.l) * slotW + barW;
+      const rh = (r.h / maxH) * plotH;
+      const ry = H - padB - rh;
+      el('rect', {
+        x: rx, y: ry, width: rw, height: rh, rx: 4,
+        fill: 'rgba(34,197,94,0.28)', stroke: '#22c55e', 'stroke-width': 2.5, 'stroke-dasharray': '6 3'
+      }, svg);
+      const lbl = el('text', {
+        x: rx + rw / 2, y: ry + rh / 2 + 5, fill: '#dcfce7', 'font-size': 14,
+        'font-weight': 800, 'text-anchor': 'middle', 'font-family': 'ui-monospace, monospace'
+      }, svg);
+      lbl.textContent = `${r.h}×${r.r - r.l + 1}=${r.area}`;
+    }
+
+    // Stack
+    stackEl.innerHTML = '';
+    if (stp.stack.length === 0) {
+      const emp = document.createElement('div');
+      emp.className = 'stack-empty';
+      emp.textContent = '(empty stack)';
+      stackEl.appendChild(emp);
+    } else {
+      stp.stack.forEach((bi, j) => {
+        const item = document.createElement('div');
+        item.className = 'stack-item' + (j === stp.stack.length - 1 ? ' top' : '');
+        const hVal = bi === n ? '0 (sentinel)' : heights[bi];
+        item.innerHTML = `<span>idx ${bi}</span><span>h = ${hVal}</span>`;
+        stackEl.appendChild(item);
+      });
+    }
+
+    vI.textContent = stp.i === -1 ? '-' : `${stp.i} / ${stp.curr}`;
+    vH.textContent = stp.h;
+    vW.textContent = stp.width;
+    vArea.textContent = stp.area;
+    vAns.textContent = stp.ans;
+    vBest.textContent = stp.bestRect ? `[${stp.bestRect.l}..${stp.bestRect.r}] h=${stp.bestRect.h}` : '-';
+
+    expTitle.textContent = stp.title;
+    expText.textContent = stp.desc;
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    btnPlay.innerHTML = '&#9654; Play';
+  }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    btnPlay.innerHTML = '&#10074;&#10074; Pause';
+    render();
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else stopPlay();
+    }, 1150);
+  }
+
+  btnReset.addEventListener('click', () => { stopPlay(); idx = 0; render(); });
+  btnPrev.addEventListener('click', () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  btnNext.addEventListener('click', () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  btnPlay.addEventListener('click', togglePlay);
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopPlay();
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      heights = btn.dataset.arr.split(',').map(Number);
+      steps = buildSteps(heights);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'ArrowRight') { e.preventDefault(); stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); stopPlay(); if (idx > 0) { idx--; render(); } }
+    else if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

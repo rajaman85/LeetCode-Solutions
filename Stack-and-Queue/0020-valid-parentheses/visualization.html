@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>20. Valid Parentheses — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #0b1222;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.22);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.2);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.2);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  .badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 10px;
+    border-radius: 999px; background: var(--green-soft); color: #86efac; border: 1px solid rgba(34,197,94,0.4);
+  }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .presets span { font-size: 0.82rem; color: var(--muted); margin-right: 4px; }
+  .preset-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem; cursor: pointer; transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--indigo); }
+  .preset-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+
+  .stage-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  @media (max-width: 780px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+  }
+  .card-title {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); font-weight: 700; margin-bottom: 14px;
+  }
+
+  .tape {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: center;
+    padding: 24px 12px 14px; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--border);
+    min-height: 112px;
+  }
+  .cell-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+  .ptr {
+    font-size: 0.72rem; font-weight: 700; color: var(--amber); height: 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .cell {
+    width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.35rem; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text);
+    transition: all 0.2s;
+  }
+  .cell.done { opacity: 0.45; }
+  .cell.active { border-color: var(--amber); background: var(--amber-soft); transform: translateY(-4px); box-shadow: 0 0 14px rgba(245,158,11,0.3); }
+  .cell.match { border-color: var(--green); background: var(--green-soft); color: #86efac; }
+  .cell.mismatch { border-color: var(--red); background: var(--red-soft); color: #fca5a5; }
+  .idx { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .stack-area {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    min-height: 220px; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--border);
+    padding: 16px; position: relative;
+  }
+  .stack-bin {
+    width: 120px; min-height: 170px; border-left: 3px solid var(--indigo); border-right: 3px solid var(--indigo);
+    border-bottom: 3px solid var(--indigo); border-radius: 0 0 10px 10px;
+    display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; padding: 8px;
+  }
+  .stack-item {
+    width: 96px; height: 36px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15rem; font-weight: 700;
+    background: var(--indigo-soft); border: 2px solid var(--indigo); color: #e0e7ff;
+    transition: all 0.2s;
+  }
+  .stack-item.top-item { border-color: var(--amber); background: var(--amber-soft); color: #fde68a; }
+  .stack-item.pop-ok { border-color: var(--green); background: var(--green-soft); color: #86efac; }
+  .stack-item.pop-bad { border-color: var(--red); background: var(--red-soft); color: #fca5a5; }
+  .stack-empty { color: var(--muted); font-size: 0.85rem; margin: auto; font-style: italic; }
+  .stack-caption { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+  .status-banner {
+    margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  }
+  .status-banner.ok { border-color: rgba(34,197,94,0.5); background: var(--green-soft); color: #86efac; }
+  .status-banner.bad { border-color: rgba(239,68,68,0.5); background: var(--red-soft); color: #fca5a5; }
+
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+  .var-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+  }
+  .var-name { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .var-val { font-size: 1rem; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+
+  .explain-box {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--indigo);
+    border-radius: 10px; padding: 14px 18px;
+  }
+  .explain-box .step-title { font-weight: 700; color: #c7d2fe; margin-bottom: 4px; font-size: 0.98rem; }
+  .explain-box p { color: #e2e8f0; font-size: 0.93rem; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.ctrl {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+  button.ctrl.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-ind { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; color: var(--muted); }
+  .hint { font-size: 0.78rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); margin-top: 10px; justify-content: center; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>20. Valid Parentheses <span class="badge">Easy</span></h1>
+      <div class="subtitle">Stack LIFO matching — push opening brackets, pop &amp; verify on closing brackets</div>
+    </div>
+    <div class="presets">
+      <span>Official examples:</span>
+      <button class="preset-btn active" data-s="([])">"([])"</button>
+      <button class="preset-btn" data-s="([)]">"([)]"</button>
+      <button class="preset-btn" data-s="()[]{}">"()[]{}"</button>
+      <button class="preset-btn" data-s="(]">"(]"</button>
+    </div>
+  </header>
+
+  <div class="stage-grid">
+    <div class="card">
+      <div class="card-title">Input String Tape</div>
+      <div class="tape" id="tape"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--amber)"></span>Current char</span>
+        <span><span class="dot" style="background:var(--green)"></span>Matched</span>
+        <span><span class="dot" style="background:var(--red)"></span>Mismatch / Empty fail</span>
+      </div>
+
+      <div class="vars-grid">
+        <div class="var-box"><div class="var-name">index i</div><div class="var-val" id="v-i">-</div></div>
+        <div class="var-box"><div class="var-name">current ch</div><div class="var-val" id="v-ch">-</div></div>
+        <div class="var-box"><div class="var-name">popped top</div><div class="var-val" id="v-top">-</div></div>
+        <div class="var-box"><div class="var-name">st.size() / empty?</div><div class="var-val" id="v-size">0 (true)</div></div>
+      </div>
+
+      <div class="status-banner" id="status">Result: in progress...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Stack &lt;char&gt; st (LIFO)</div>
+      <div class="stack-area">
+        <div class="stack-bin" id="stack-bin"></div>
+        <div class="stack-caption">Top of stack is on top &uarr;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="explain-box">
+    <div class="step-title" id="exp-title">Ready</div>
+    <p id="exp-text"></p>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl" id="btn-reset">&#8634; Reset</button>
+      <button class="ctrl" id="btn-prev">&larr; Prev</button>
+      <button class="ctrl primary" id="btn-play">&#9654; Play</button>
+      <button class="ctrl" id="btn-next">Next &rarr;</button>
+    </div>
+    <div class="step-ind" id="step-ind">Step 1 / 1</div>
+    <div class="hint">Keys: &larr; / &rarr; / Space</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const OPEN = new Set(['(', '[', '{']);
+  const MATCH = { ')': '(', ']': '[', '}': '{' };
+
+  function buildSteps(s) {
+    const steps = [];
+    const st = [];
+    steps.push({
+      i: -1, ch: '-', top: '-', stack: [], cellState: {}, topClass: '',
+      title: `Initialize for s = "${s}"`,
+      desc: `Start with an empty stack st. We will scan each character from left to right.`,
+      result: 'running'
+    });
+
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (OPEN.has(ch)) {
+        st.push(ch);
+        steps.push({
+          i, ch, top: '-', stack: [...st], cellState: { [i]: 'active' }, topClass: 'top-item',
+          title: `i = ${i}: Opening bracket '${ch}' -> PUSH`,
+          desc: `'${ch}' is an opening bracket, so push it onto st. It is now the newest unmatched opener waiting to be closed.`,
+          result: 'running'
+        });
+      } else {
+        if (st.length === 0) {
+          steps.push({
+            i, ch, top: 'EMPTY', stack: [], cellState: { [i]: 'mismatch' }, topClass: '',
+            title: `i = ${i}: Closing bracket '${ch}' on EMPTY stack -> FAIL`,
+            desc: `st is empty, so '${ch}' has no matching opening bracket before it. Return false immediately.`,
+            result: 'false'
+          });
+          return steps;
+        }
+        const top = st.pop();
+        if (top !== MATCH[ch]) {
+          steps.push({
+            i, ch, top, stack: [...st], cellState: { [i]: 'mismatch' }, topClass: '',
+            title: `i = ${i}: '${ch}' vs popped '${top}' -> MISMATCH`,
+            desc: `We popped the most recent opener '${top}', but '${ch}' requires '${MATCH[ch]}'. Nesting order or bracket type is invalid, so return false.`,
+            result: 'false'
+          });
+          return steps;
+        }
+        steps.push({
+          i, ch, top, stack: [...st], cellState: { [i]: 'match' }, topClass: '',
+          title: `i = ${i}: '${ch}' matches popped '${top}' -> POP`,
+          desc: `Top of stack was '${top}', which matches closing bracket '${ch}'. Pop it off and keep scanning.`,
+          result: 'running'
+        });
+      }
+    }
+
+    const valid = st.length === 0;
+    steps.push({
+      i: s.length, ch: 'END', top: '-', stack: [...st], cellState: {}, topClass: valid ? '' : 'pop-bad',
+      title: `End of string: st.empty() is ${valid}`,
+      desc: valid
+        ? `Every opening bracket was matched and popped in valid LIFO order. Return true!`
+        : `There are still ${st.length} unmatched opening bracket(s) left on the stack. Return false.`,
+      result: valid ? 'true' : 'false'
+    });
+    return steps;
+  }
+
+  let currentStr = '([])';
+  let steps = buildSteps(currentStr);
+  let idx = 0;
+  let timer = null;
+
+  const tapeEl = document.getElementById('tape');
+  const stackEl = document.getElementById('stack-bin');
+  const vI = document.getElementById('v-i');
+  const vCh = document.getElementById('v-ch');
+  const vTop = document.getElementById('v-top');
+  const vSize = document.getElementById('v-size');
+  const statusEl = document.getElementById('status');
+  const expTitle = document.getElementById('exp-title');
+  const expText = document.getElementById('exp-text');
+  const stepInd = document.getElementById('step-ind');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnPlay = document.getElementById('btn-play');
+  const btnReset = document.getElementById('btn-reset');
+
+  function render() {
+    const stp = steps[idx];
+    tapeEl.innerHTML = '';
+    for (let k = 0; k < currentStr.length; k++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'cell-wrap';
+      const ptr = document.createElement('div');
+      ptr.className = 'ptr';
+      ptr.textContent = k === stp.i ? 'i ▼' : '';
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.textContent = currentStr[k];
+      if (stp.cellState[k]) cell.classList.add(stp.cellState[k]);
+      else if (stp.i > k) cell.classList.add('done');
+      const ix = document.createElement('div');
+      ix.className = 'idx';
+      ix.textContent = k;
+      wrap.append(ptr, cell, ix);
+      tapeEl.appendChild(wrap);
+    }
+
+    stackEl.innerHTML = '';
+    if (stp.stack.length === 0) {
+      const emp = document.createElement('div');
+      emp.className = 'stack-empty';
+      emp.textContent = '(empty)';
+      stackEl.appendChild(emp);
+    } else {
+      stp.stack.forEach((ch, j) => {
+        const el = document.createElement('div');
+        el.className = 'stack-item';
+        if (j === stp.stack.length - 1 && stp.topClass) el.classList.add(stp.topClass);
+        el.textContent = `'${ch}'`;
+        stackEl.appendChild(el);
+      });
+    }
+
+    vI.textContent = stp.i >= 0 && stp.i < currentStr.length ? stp.i : stp.i === currentStr.length ? 'done' : '-';
+    vCh.textContent = stp.ch.length === 1 ? `'${stp.ch}'` : stp.ch;
+    vTop.textContent = stp.top.length === 1 ? `'${stp.top}'` : stp.top;
+    vSize.textContent = `${stp.stack.length} (${stp.stack.length === 0})`;
+
+    statusEl.className = 'status-banner';
+    if (stp.result === 'true') {
+      statusEl.classList.add('ok');
+      statusEl.textContent = 'Output: true (Valid parentheses string)';
+    } else if (stp.result === 'false') {
+      statusEl.classList.add('bad');
+      statusEl.textContent = 'Output: false (Invalid parentheses string)';
+    } else {
+      statusEl.textContent = 'Status: scanning...';
+    }
+
+    expTitle.textContent = stp.title;
+    expText.textContent = stp.desc;
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    btnPlay.innerHTML = '&#9654; Play';
+  }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    btnPlay.innerHTML = '&#10074;&#10074; Pause';
+    render();
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); }
+      else stopPlay();
+    }, 1050);
+  }
+
+  btnReset.addEventListener('click', () => { stopPlay(); idx = 0; render(); });
+  btnPrev.addEventListener('click', () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+  btnNext.addEventListener('click', () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+  btnPlay.addEventListener('click', togglePlay);
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopPlay();
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentStr = btn.dataset.s;
+      steps = buildSteps(currentStr);
+      idx = 0;
+      render();
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'ArrowRight') { e.preventDefault(); stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); stopPlay(); if (idx > 0) { idx--; render(); } }
+    else if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
