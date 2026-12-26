@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>72. Edit Distance — Interactive 1D Rolling DP Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1222;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-glow: rgba(99, 102, 241, 0.35);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.18);
+    --cyan: #06b6d4;
+    --cyan-bg: rgba(6, 182, 212, 0.18);
+    --rose: #f43f5e;
+    --rose-bg: rgba(244, 63, 94, 0.18);
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+  .ex-tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--accent); background: rgba(99, 102, 241, 0.15); }
+  button.ctrl.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-pill {
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: #c7d2fe;
+    min-width: 112px;
+    text-align: center;
+  }
+  .speed-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+  input[type="range"] { accent-color: var(--accent); width: 90px; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 16px;
+  }
+  @media (max-width: 920px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .subcard {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    overflow-x: auto;
+  }
+  .subcard-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .subcard-title code { color: #a5b4fc; }
+  .row-1d {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .slot {
+    min-width: 52px;
+    height: 58px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: #131c31;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+  .slot .lbl { font-size: 0.65rem; color: var(--muted); }
+  .slot .val { font-size: 1.2rem; font-weight: 800; }
+  .slot .badge-op {
+    position: absolute;
+    bottom: -9px;
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #334155;
+    color: #e2e8f0;
+    text-transform: uppercase;
+  }
+  .slot.s-cur { border-color: var(--accent); background: rgba(99,102,241,0.24); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .slot.s-cur .badge-op { background: var(--accent); color: #fff; }
+  .slot.s-left { border-color: var(--cyan); background: var(--cyan-bg); color: #a5f3fc; }
+  .slot.s-left .badge-op { background: var(--cyan); color: #083344; }
+  .slot.s-match { border-color: var(--emerald); background: var(--emerald-bg); color: #a7f3d0; box-shadow: 0 0 0 3px rgba(16,185,129,0.35); }
+  .slot.s-match .badge-op { background: var(--emerald); color: #022c22; }
+  .slot.s-done { border-color: var(--emerald); background: var(--emerald-bg); color: #a7f3d0; }
+
+  .table-2d {
+    border-collapse: separate;
+    border-spacing: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .table-2d th {
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 4px 6px;
+    font-weight: 600;
+  }
+  .table-2d th.active-hdr { color: #fbbf24; font-weight: 800; }
+  .table-2d td {
+    min-width: 38px;
+    height: 36px;
+    text-align: center;
+    border-radius: 7px;
+    border: 2px solid #263248;
+    background: #0d1526;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #475569;
+    transition: all 0.18s ease;
+  }
+  .table-2d td.filled { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+  .table-2d td.cur { border-color: var(--accent); background: rgba(99,102,241,0.28); color: #fff; box-shadow: 0 0 0 2px var(--accent-glow); }
+  .table-2d td.match { border-color: var(--emerald); background: var(--emerald-bg); color: #a7f3d0; }
+  .table-2d td.diag { border-color: var(--rose); background: var(--rose-bg); color: #fecdd3; }
+  .table-2d td.up { border-color: var(--amber); background: var(--amber-bg); color: #fde68a; }
+  .table-2d td.left { border-color: var(--cyan); background: var(--cyan-bg); color: #a5f3fc; }
+  .table-2d td.final { border-color: var(--emerald); background: var(--emerald-bg); color: #6ee7b7; box-shadow: 0 0 10px rgba(16,185,129,0.4); }
+
+  .formula-box {
+    background: var(--panel-2);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88rem;
+    color: #e0e7ff;
+    margin-bottom: 8px;
+  }
+  .explain-text { font-size: 0.91rem; color: #cbd5e1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.76rem; color: var(--muted); }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid transparent; }
+  .swatch.sw-cur { background: rgba(99,102,241,0.35); border-color: var(--accent); }
+  .swatch.sw-diag { background: var(--rose-bg); border-color: var(--rose); }
+  .swatch.sw-up { background: var(--amber-bg); border-color: var(--amber); }
+  .swatch.sw-left { background: var(--cyan-bg); border-color: var(--cyan); }
+  .swatch.sw-match { background: var(--emerald-bg); border-color: var(--emerald); }
+
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { font-size: 0.83rem; text-transform: uppercase; letter-spacing: 0.06em; color: #a5b4fc; margin-bottom: 11px; }
+  .vars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  .var-box .k { font-size: 0.68rem; color: var(--muted); }
+  .var-box .v { font-size: 0.98rem; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+  .var-box.c-rose .v { color: #fda4af; }
+  .var-box.c-amber .v { color: #fcd34d; }
+  .var-box.c-cyan .v { color: #67e8f9; }
+  .var-box.c-green .v { color: #6ee7b7; }
+  .op-chip {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .op-match { background: var(--emerald-bg); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+  .op-edit { background: rgba(99,102,241,0.22); color: #c7d2fe; border: 1px solid rgba(99,102,241,0.45); }
+  .op-init { background: #334155; color: #e2e8f0; }
+  .kbd-hint { font-size: 0.75rem; color: var(--muted); text-align: center; }
+  kbd {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.72rem;
+    color: #cbd5e1;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>72. Edit Distance <span class="badge">Medium</span></h1>
+      <div class="subtitle">Space-Optimized 1D Rolling-Row DP (Levenshtein Distance) &mdash; Actual C++ Algorithm Trace</div>
+    </div>
+    <div class="ex-tabs">
+      <button class="tab-btn active" data-ex="0">Example 1: "horse" &rarr; "ros" (3)</button>
+      <button class="tab-btn" data-ex="1">Example 2: "intention" &rarr; "execution" (5)</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button class="ctrl" id="btnReset" title="Reset (R)">&#8634; Reset</button>
+      <button class="ctrl" id="btnPrev" title="Previous (Left Arrow)">&#9664; Prev</button>
+      <button class="ctrl primary" id="btnPlay" title="Play / Pause (Space)">&#9654; Play</button>
+      <button class="ctrl" id="btnNext" title="Next (Right Arrow)">Next &#9654;</button>
+    </div>
+    <div class="btn-row">
+      <div class="speed-wrap">
+        <span>Speed</span>
+        <input type="range" id="speedSlider" min="200" max="1500" step="50" value="750">
+      </div>
+      <div class="step-pill" id="stepPill">Step 1 / 1</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="stage">
+      <div class="subcard">
+        <div class="subcard-title">
+          <span>Active 1D Rolling Array (what the C++ code stores in memory)</span>
+          <code>vector&lt;int&gt; dp(n + 1)</code>
+        </div>
+        <div class="row-1d" id="row1DMount"></div>
+      </div>
+
+      <div class="subcard">
+        <div class="subcard-title">
+          <span>Full 2D Mental Model (shows how <code>prev</code>, old <code>dp[j]</code>, and <code>dp[j-1]</code> map to neighbors)</span>
+          <code id="pairLabel"></code>
+        </div>
+        <div id="grid2DMount"></div>
+      </div>
+
+      <div>
+        <div id="opBadge"></div>
+        <div class="formula-box" id="formulaBox"></div>
+        <div class="explain-text" id="explainBox"></div>
+      </div>
+
+      <div class="legend">
+        <div class="leg-item"><span class="swatch sw-cur"></span> Active cell dp[j]</div>
+        <div class="leg-item"><span class="swatch sw-diag"></span> prev = dp[i-1][j-1] (Replace)</div>
+        <div class="leg-item"><span class="swatch sw-up"></span> old dp[j] = dp[i-1][j] (Delete)</div>
+        <div class="leg-item"><span class="swatch sw-left"></span> dp[j-1] = dp[i][j-1] (Insert)</div>
+        <div class="leg-item"><span class="swatch sw-match"></span> Match / Final Answer</div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Live Variables</h2>
+        <div class="vars" id="varsMount"></div>
+      </div>
+      <div class="card">
+        <h2>Operation Mapping</h2>
+        <div style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">
+          <div style="color:#6ee7b7;">Match: dp[j] = prev</div>
+          <div style="color:#fda4af;">Replace: prev + 1</div>
+          <div style="color:#fcd34d;">Delete: old dp[j] + 1</div>
+          <div style="color:#67e8f9;">Insert: dp[j-1] + 1</div>
+          <div style="color:#94a3b8; margin-top:6px;">temp = old dp[j] &rarr;<br>becomes prev for j+1</div>
+        </div>
+      </div>
+      <div class="kbd-hint">
+        Shortcuts: <kbd>&larr;</kbd> Prev &nbsp; <kbd>&rarr;</kbd> Next &nbsp; <kbd>Space</kbd> Play/Pause &nbsp; <kbd>R</kbd> Reset
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXAMPLES = [
+  { w1: "horse", w2: "ros" },
+  { w1: "intention", w2: "execution" }
+];
+
+let curEx = 0;
+let steps = [];
+let idx = 0;
+let timer = null;
+
+function clone2D(arr) { return arr.map(r => r.slice()); }
+
+function buildSteps(w1, w2) {
+  const m = w1.length, n = w2.length;
+  const dp = Array(n + 1).fill(0);
+  const full = Array.from({ length: m + 1 }, () => Array(n + 1).fill(null));
+  const list = [];
+
+  for (let j = 0; j <= n; j++) {
+    dp[j] = j;
+    full[0][j] = j;
+  }
+
+  list.push({
+    dp: dp.slice(), full: clone2D(full),
+    i: 0, j: -1, cur: null, diag: null, up: null, left: null,
+    isMatch: false, isFinal: false, opType: "init", opLabel: "Base Row Initialized",
+    vars: { i: 0, "w1[i-1]": "—", j: "0.." + n, "w2[j-1]": "—", prev: "—", temp: "—", "old dp[j]": "—", "dp[j-1]": "—" },
+    formula: `for (j = 0..${n}) dp[j] = j  =>  [${dp.join(", ")}]`,
+    explain: `Base row: converting empty string "" into the first j characters of "${w2}" requires j insertions.`
+  });
+
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    full[i][0] = i;
+
+    list.push({
+      dp: dp.slice(), full: clone2D(full),
+      i, j: 0, cur: [i, 0], diag: null, up: null, left: null,
+      isMatch: false, isFinal: false, opType: "init", opLabel: `Start Row i=${i} ('${w1[i - 1]}')`,
+      vars: { i, "w1[i-1]": `'${w1[i - 1]}'`, j: 0, "w2[j-1]": "—", prev, temp: "—", "old dp[j]": prev, "dp[j-1]": "—" },
+      formula: `prev = dp[0] = ${prev};  dp[0] = i = ${i}`,
+      explain: `Begin row for '${w1[i - 1]}'. Save the old dp[0] (${prev}) into prev (our diagonal for j=1), then set dp[0] = ${i} (deleting ${i} char${i > 1 ? "s" : ""} to form "").`
+    });
+
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      const leftVal = dp[j - 1];
+      const c1 = w1[i - 1], c2 = w2[j - 1];
+      let formula = "", explain = "", opLabel = "", opType = "edit", isMatch = false;
+
+      if (c1 === c2) {
+        dp[j] = prev;
+        full[i][j] = dp[j];
+        isMatch = true;
+        opType = "match";
+        opLabel = "Match (0 Cost)";
+        formula = `'${c1}' == '${c2}'  =>  dp[${j}] = prev = ${prev}`;
+        explain = `Characters match! No edit is needed, so copy the diagonal value prev = ${prev}. Next, prev updates to temp (${temp}).`;
+      } else {
+        const rep = prev, del = temp, ins = leftVal;
+        const mn = Math.min(rep, del, ins);
+        dp[j] = 1 + mn;
+        full[i][j] = dp[j];
+        const winners = [];
+        if (rep === mn) winners.push(`Replace (${rep})`);
+        if (del === mn) winners.push(`Delete (${del})`);
+        if (ins === mn) winners.push(`Insert (${ins})`);
+        opLabel = `Mismatch -> ${winners[0].split(" ")[0]} (+1)`;
+        formula = `dp[${j}] = 1 + min(prev=${rep}, up=${del}, left=${ins}) = ${dp[j]}`;
+        explain = `'${c1}' != '${c2}': take cheapest of Replace=${rep}, Delete=${del}, Insert=${ins} (best: ${winners.join(" / ")}) and add 1 => ${dp[j]}. Then save prev = temp (${temp}).`;
+      }
+
+      list.push({
+        dp: dp.slice(), full: clone2D(full),
+        i, j, cur: [i, j], diag: [i - 1, j - 1], up: [i - 1, j], left: [i, j - 1],
+        isMatch, isFinal: false, opType, opLabel,
+        vars: {
+          i, "w1[i-1]": `'${c1}'`, j, "w2[j-1]": `'${c2}'`,
+          prev: `${prev}→${temp}`, temp, "old dp[j]": temp, "dp[j-1]": leftVal
+        },
+        formula, explain
+      });
+
+      prev = temp;
+    }
+  }
+
+  list.push({
+    dp: dp.slice(), full: clone2D(full),
+    i: m, j: n, cur: [m, n], diag: null, up: null, left: null,
+    isMatch: true, isFinal: true, opType: "match", opLabel: "Complete!",
+    vars: { i: m, "w1[i-1]": "—", j: n, "w2[j-1]": "—", prev: "—", temp: "—", "dp[n]": dp[n], answer: dp[n] },
+    formula: `return dp[${n}] = ${dp[n]}`,
+    explain: `Finished! Minimum edit distance to transform "${w1}" into "${w2}" is ${dp[n]} operation${dp[n] === 1 ? "" : "s"}.`
+  });
+
+  return list;
+}
+
+function same(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
+
+function render1D(s, w2) {
+  const el = document.getElementById("row1DMount");
+  el.innerHTML = s.dp.map((val, j) => {
+    const cls = ["slot"];
+    let tag = "";
+    if (s.isFinal && j === w2.length) { cls.push("s-done"); tag = "ans"; }
+    else if (s.j === j) { cls.push(s.isMatch ? "s-match" : "s-cur"); tag = "dp[j]"; }
+    else if (s.j > 0 && j === s.j - 1) { cls.push("s-left"); tag = "left"; }
+    const charLbl = j === 0 ? '""' : `'${w2[j - 1]}'`;
+    return `<div class="${cls.join(" ")}"><span class="lbl">dp[${j}] ${charLbl}</span><span class="val">${val}</span>${tag ? `<span class="badge-op">${tag}</span>` : ""}</div>`;
+  }).join("");
+}
+
+function render2D(s, w1, w2) {
+  const m = w1.length, n = w2.length;
+  let html = `<table class="table-2d"><tr><th></th><th>""</th>`;
+  for (let j = 1; j <= n; j++) {
+    html += `<th class="${s.j === j ? "active-hdr" : ""}">${w2[j - 1]}</th>`;
+  }
+  html += `</tr>`;
+  for (let i = 0; i <= m; i++) {
+    const rowLbl = i === 0 ? '""' : w1[i - 1];
+    html += `<tr><th class="${s.i === i && i > 0 ? "active-hdr" : ""}">${rowLbl}</th>`;
+    for (let j = 0; j <= n; j++) {
+      const val = s.full[i][j];
+      const cls = [];
+      if (val !== null) cls.push("filled");
+      if (s.isFinal && i === m && j === n) cls.push("final");
+      else if (same(s.cur, [i, j])) cls.push(s.isMatch ? "match" : "cur");
+      else if (same(s.diag, [i, j])) cls.push("diag");
+      else if (same(s.up, [i, j])) cls.push("up");
+      else if (same(s.left, [i, j])) cls.push("left");
+      html += `<td class="${cls.join(" ")}">${val === null ? "·" : val}</td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</table>`;
+  document.getElementById("grid2DMount").innerHTML = html;
+}
+
+function render() {
+  const { w1, w2 } = EXAMPLES[curEx];
+  const s = steps[idx];
+  document.getElementById("pairLabel").textContent = `word1 = "${w1}", word2 = "${w2}"`;
+  render1D(s, w2);
+  render2D(s, w1, w2);
+
+  const badgeCls = s.opType === "match" ? "op-match" : (s.opType === "init" ? "op-init" : "op-edit");
+  document.getElementById("opBadge").innerHTML = `<span class="op-chip ${badgeCls}">${s.opLabel}</span>`;
+  document.getElementById("formulaBox").textContent = s.formula;
+  document.getElementById("explainBox").textContent = s.explain;
+  document.getElementById("stepPill").textContent = `Step ${idx + 1} / ${steps.length}`;
+
+  document.getElementById("varsMount").innerHTML = Object.entries(s.vars).map(([k, v]) => {
+    let cls = "var-box";
+    if (k === "prev") cls += " c-rose";
+    if (k === "old dp[j]" || k === "temp") cls += " c-amber";
+    if (k === "dp[j-1]") cls += " c-cyan";
+    if (k === "answer" || k === "dp[n]") cls += " c-green";
+    return `<div class="${cls}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  }).join("");
+
+  document.getElementById("btnPrev").disabled = idx === 0;
+  document.getElementById("btnNext").disabled = idx === steps.length - 1;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("btnPlay").innerHTML = "&#9654; Play";
+}
+
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === steps.length - 1) idx = 0;
+  document.getElementById("btnPlay").innerHTML = "&#9208; Pause";
+  const speed = Number(document.getElementById("speedSlider").value);
+  render();
+  timer = setInterval(() => {
+    if (idx < steps.length - 1) { idx++; render(); }
+    else stopPlay();
+  }, speed);
+}
+
+function loadEx(n) {
+  stopPlay();
+  curEx = n;
+  document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === n));
+  steps = buildSteps(EXAMPLES[curEx].w1, EXAMPLES[curEx].w2);
+  idx = 0;
+  render();
+}
+
+document.getElementById("btnReset").addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+document.getElementById("btnPlay").addEventListener("click", togglePlay);
+document.getElementById("speedSlider").addEventListener("input", () => { if (timer) { stopPlay(); togglePlay(); } });
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => loadEx(Number(b.dataset.ex))));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+  else if (e.key === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+  else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "r" || e.key === "R") { stopPlay(); idx = 0; render(); }
+});
+
+loadEx(0);
+</script>
+</body>
+</html>

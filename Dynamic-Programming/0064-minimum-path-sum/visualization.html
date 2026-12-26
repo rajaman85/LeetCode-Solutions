@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>64. Minimum Path Sum — Interactive DP Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1222;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-glow: rgba(99, 102, 241, 0.35);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.18);
+    --cyan: #06b6d4;
+    --cyan-bg: rgba(6, 182, 212, 0.18);
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .title-group h1 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+  .ex-tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.ctrl:hover:not(:disabled) { border-color: var(--accent); background: rgba(99, 102, 241, 0.15); }
+  button.ctrl.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.ctrl.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-pill {
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: #c7d2fe;
+    min-width: 110px;
+    text-align: center;
+  }
+  .speed-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+  input[type="range"] { accent-color: var(--accent); width: 90px; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 16px;
+  }
+  @media (max-width: 880px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .boards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    align-items: start;
+  }
+  .board-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .board-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .board-title code { color: #a5b4fc; font-weight: 600; }
+  .matrix-wrap { display: inline-grid; gap: 8px; width: 100%; }
+  .matrix-row { display: grid; gap: 8px; align-items: center; }
+  .idx-hdr {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .cell {
+    aspect-ratio: 1 / 1;
+    min-height: 60px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: #131c31;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.22s ease;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .cell .val { font-size: 1.35rem; font-weight: 800; }
+  .cell .tag {
+    position: absolute;
+    bottom: 4px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.9;
+  }
+  .cell.coord { color: var(--muted); }
+  .cell.unfilled { color: #475569; background: #0d1526; border-style: dashed; }
+  .cell.filled { background: #1e293b; border-color: #475569; color: var(--text); }
+  .cell.active {
+    border-color: var(--accent);
+    background: rgba(99, 102, 241, 0.24);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+    transform: scale(1.04);
+    z-index: 2;
+  }
+  .cell.dep-top {
+    border-color: var(--amber);
+    background: var(--amber-bg);
+    color: #fde68a;
+  }
+  .cell.dep-left {
+    border-color: var(--cyan);
+    background: var(--cyan-bg);
+    color: #a5f3fc;
+  }
+  .cell.winner {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45);
+  }
+  .cell.path {
+    border-color: var(--emerald);
+    background: var(--emerald-bg);
+    color: #a7f3d0;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid transparent; }
+  .swatch.s-act { background: rgba(99,102,241,0.35); border-color: var(--accent); }
+  .swatch.s-top { background: var(--amber-bg); border-color: var(--amber); }
+  .swatch.s-left { background: var(--cyan-bg); border-color: var(--cyan); }
+  .swatch.s-path { background: var(--emerald-bg); border-color: var(--emerald); }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .card h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #a5b4fc;
+    margin-bottom: 12px;
+  }
+  .vars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem;
+  }
+  .var-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .var-box .k { font-size: 0.7rem; color: var(--muted); }
+  .var-box .v { font-size: 1rem; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+  .var-box.highlight-amber .v { color: #fbbf24; }
+  .var-box.highlight-cyan .v { color: #22d3ee; }
+  .var-box.highlight-green .v { color: #34d399; }
+  .formula-box {
+    background: var(--panel-2);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9rem;
+    color: #e0e7ff;
+    margin-bottom: 10px;
+    overflow-x: auto;
+  }
+  .explain-text { font-size: 0.92rem; color: #cbd5e1; }
+  .kbd-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+  kbd {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.72rem;
+    color: #cbd5e1;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-group">
+      <h1>64. Minimum Path Sum <span class="badge">Medium</span></h1>
+      <div class="subtitle">2D Bottom-Up Dynamic Programming &mdash; Move only Right or Down</div>
+    </div>
+    <div class="ex-tabs">
+      <button class="tab-btn active" data-ex="0">Example 1 (3&times;3 &rarr; 7)</button>
+      <button class="tab-btn" data-ex="1">Example 2 (2&times;3 &rarr; 12)</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button class="ctrl" id="btnReset" title="Reset (R)">&#8634; Reset</button>
+      <button class="ctrl" id="btnPrev" title="Previous (Left Arrow)">&#9664; Prev</button>
+      <button class="ctrl primary" id="btnPlay" title="Play / Pause (Space)">&#9654; Play</button>
+      <button class="ctrl" id="btnNext" title="Next (Right Arrow)">Next &#9654;</button>
+    </div>
+    <div class="btn-row">
+      <div class="speed-wrap">
+        <span>Speed</span>
+        <input type="range" id="speedSlider" min="350" max="1800" step="50" value="950">
+      </div>
+      <div class="step-pill" id="stepPill">Step 1 / 1</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="stage">
+      <div class="boards">
+        <div class="board-card">
+          <div class="board-title"><span>Input Cost Grid</span><code>grid[i][j]</code></div>
+          <div id="gridMount"></div>
+        </div>
+        <div class="board-card">
+          <div class="board-title"><span>DP Minimum Sum Table</span><code>dp[i][j]</code></div>
+          <div id="dpMount"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="formula-box" id="formulaBox"></div>
+        <div class="explain-text" id="explainBox"></div>
+      </div>
+
+      <div class="legend">
+        <div class="leg-item"><span class="swatch s-act"></span> Current cell (i, j)</div>
+        <div class="leg-item"><span class="swatch s-top"></span> Top neighbor dp[i-1][j]</div>
+        <div class="leg-item"><span class="swatch s-left"></span> Left neighbor dp[i][j-1]</div>
+        <div class="leg-item"><span class="swatch s-path"></span> Optimal path (final step)</div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Live Variables</h2>
+        <div class="vars" id="varsMount"></div>
+      </div>
+      <div class="card">
+        <h2>Recurrence</h2>
+        <div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: #cbd5e1; line-height: 1.75;">
+          <div>dp[0][0] = grid[0][0]</div>
+          <div>dp[i][0] = dp[i-1][0] + grid[i][0]</div>
+          <div>dp[0][j] = dp[0][j-1] + grid[0][j]</div>
+          <div style="color:#a5b4fc; margin-top:4px;">dp[i][j] = grid[i][j] +<br>&nbsp;&nbsp;min(dp[i-1][j], dp[i][j-1])</div>
+        </div>
+      </div>
+      <div class="kbd-hint">
+        Shortcuts: <kbd>&larr;</kbd> Prev &nbsp; <kbd>&rarr;</kbd> Next &nbsp; <kbd>Space</kbd> Play/Pause &nbsp; <kbd>R</kbd> Reset
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXAMPLES = [
+  {
+    name: "Example 1",
+    grid: [
+      [1, 3, 1],
+      [1, 5, 1],
+      [4, 2, 1]
+    ]
+  },
+  {
+    name: "Example 2",
+    grid: [
+      [1, 2, 3],
+      [4, 5, 6]
+    ]
+  }
+];
+
+let currentEx = 0;
+let steps = [];
+let idx = 0;
+let timer = null;
+
+function clone2D(arr) {
+  return arr.map(r => r.slice());
+}
+
+function buildSteps(grid) {
+  const m = grid.length, n = grid[0].length;
+  const dp = Array.from({ length: m }, () => Array(n).fill(null));
+  const list = [];
+
+  list.push({
+    dp: clone2D(dp),
+    cur: null, top: null, left: null, winner: null, path: null,
+    vars: { i: "-", j: "-", "grid[i][j]": "-", top: "-", left: "-", "dp[i][j]": "-" },
+    formula: "vector<vector<int>> dp(m, vector<int>(n, 0));",
+    explain: `Initialize a ${m}×${n} DP table. We fill the origin, first column, first row, and then every interior cell using only already-computed top and left neighbors.`
+  });
+
+  // Base case (0,0)
+  dp[0][0] = grid[0][0];
+  list.push({
+    dp: clone2D(dp),
+    cur: [0, 0], top: null, left: null, winner: null, path: null,
+    vars: { i: 0, j: 0, "grid[i][j]": grid[0][0], top: "—", left: "—", "dp[i][j]": dp[0][0] },
+    formula: `dp[0][0] = grid[0][0] = ${dp[0][0]}`,
+    explain: `Base case: starting at (0, 0), the minimum cost to stand on the origin is simply grid[0][0] = ${grid[0][0]}.`
+  });
+
+  // First column (matches C++ loop order)
+  for (let i = 1; i < m; i++) {
+    const topVal = dp[i - 1][0];
+    dp[i][0] = topVal + grid[i][0];
+    list.push({
+      dp: clone2D(dp),
+      cur: [i, 0], top: [i - 1, 0], left: null, winner: [i - 1, 0], path: null,
+      vars: { i, j: 0, "grid[i][j]": grid[i][0], top: topVal, left: "—", "dp[i][j]": dp[i][0] },
+      formula: `dp[${i}][0] = dp[${i - 1}][0] + grid[${i}][0] = ${topVal} + ${grid[i][0]} = ${dp[i][0]}`,
+      explain: `First column: there is no cell to the left, so we can only move down from (${i - 1}, 0).`
+    });
+  }
+
+  // First row (matches C++ loop order)
+  for (let j = 1; j < n; j++) {
+    const leftVal = dp[0][j - 1];
+    dp[0][j] = leftVal + grid[0][j];
+    list.push({
+      dp: clone2D(dp),
+      cur: [0, j], top: null, left: [0, j - 1], winner: [0, j - 1], path: null,
+      vars: { i: 0, j, "grid[i][j]": grid[0][j], top: "—", left: leftVal, "dp[i][j]": dp[0][j] },
+      formula: `dp[0][${j}] = dp[0][${j - 1}] + grid[0][${j}] = ${leftVal} + ${grid[0][j]} = ${dp[0][j]}`,
+      explain: `First row: there is no cell above, so we can only move right from (0, ${j - 1}).`
+    });
+  }
+
+  // Interior cells
+  for (let i = 1; i < m; i++) {
+    for (let j = 1; j < n; j++) {
+      const topVal = dp[i - 1][j];
+      const leftVal = dp[i][j - 1];
+      const chosenVal = Math.min(topVal, leftVal);
+      const winner = topVal <= leftVal ? [i - 1, j] : [i, j - 1];
+      const fromText = topVal <= leftVal ? "top (move down)" : "left (move right)";
+      dp[i][j] = grid[i][j] + chosenVal;
+      list.push({
+        dp: clone2D(dp),
+        cur: [i, j], top: [i - 1, j], left: [i, j - 1], winner, path: null,
+        vars: { i, j, "grid[i][j]": grid[i][j], top: topVal, left: leftVal, "dp[i][j]": dp[i][j] },
+        formula: `dp[${i}][${j}] = ${grid[i][j]} + min(${topVal}, ${leftVal}) = ${grid[i][j]} + ${chosenVal} = ${dp[i][j]}`,
+        explain: `Compare top neighbor (${topVal}) vs left neighbor (${leftVal}). Cheaper route is from ${fromText}, giving total cost ${dp[i][j]}.`
+      });
+    }
+  }
+
+  // Backtrack one optimal path
+  const path = [];
+  let r = m - 1, c = n - 1;
+  while (true) {
+    path.push([r, c]);
+    if (r === 0 && c === 0) break;
+    if (r === 0) c--;
+    else if (c === 0) r--;
+    else if (dp[r - 1][c] <= dp[r][c - 1]) r--;
+    else c--;
+  }
+  path.reverse();
+  const pathVals = path.map(([pi, pj]) => grid[pi][pj]).join(" → ");
+
+  list.push({
+    dp: clone2D(dp),
+    cur: null, top: null, left: null, winner: null, path,
+    vars: { i: m - 1, j: n - 1, "grid[i][j]": grid[m - 1][n - 1], top: "—", left: "—", "dp[m-1][n-1]": dp[m - 1][n - 1] },
+    formula: `return dp[${m - 1}][${n - 1}] = ${dp[m - 1][n - 1]}`,
+    explain: `Done! Minimum path sum is ${dp[m - 1][n - 1]}. Backtracking the smaller neighbor at each step reveals an optimal path: ${pathVals} = ${dp[m - 1][n - 1]}.`
+  });
+
+  return list;
+}
+
+function sameCoord(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
+function inPath(path, r, c) { return path && path.some(([pr, pc]) => pr === r && pc === c); }
+
+function renderMatrix(mount, matrix, gridRef, state, isDP) {
+  const m = matrix.length, n = matrix[0].length;
+  const cols = `26px repeat(${n}, minmax(58px, 1fr))`;
+  let html = `<div class="matrix-wrap">`;
+  html += `<div class="matrix-row" style="grid-template-columns:${cols}"><div class="idx-hdr"></div>`;
+  for (let j = 0; j < n; j++) html += `<div class="idx-hdr">j=${j}</div>`;
+  html += `</div>`;
+
+  for (let i = 0; i < m; i++) {
+    html += `<div class="matrix-row" style="grid-template-columns:${cols}"><div class="idx-hdr">i=${i}</div>`;
+    for (let j = 0; j < n; j++) {
+      const val = matrix[i][j];
+      const classes = ["cell"];
+      let tag = "";
+
+      if (inPath(state.path, i, j)) {
+        classes.push("path");
+        if (i === 0 && j === 0) tag = "start";
+        else if (i === m - 1 && j === n - 1) tag = "end";
+        else tag = "path";
+      } else if (isDP) {
+        if (val === null) classes.push("unfilled");
+        else classes.push("filled");
+
+        if (sameCoord(state.cur, [i, j])) { classes.push("active"); tag = "cur"; }
+        else if (sameCoord(state.top, [i, j])) {
+          classes.push("dep-top");
+          tag = sameCoord(state.winner, [i, j]) ? "min ↑" : "top";
+          if (sameCoord(state.winner, [i, j])) classes.push("winner");
+        } else if (sameCoord(state.left, [i, j])) {
+          classes.push("dep-left");
+          tag = sameCoord(state.winner, [i, j]) ? "min ←" : "left";
+          if (sameCoord(state.winner, [i, j])) classes.push("winner");
+        }
+      } else {
+        classes.push("filled");
+        if (sameCoord(state.cur, [i, j])) { classes.push("active"); tag = "cost"; }
+      }
+
+      html += `<div class="${classes.join(" ")}"><span class="val">${val === null ? "·" : val}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+  mount.innerHTML = html;
+}
+
+function render() {
+  const s = steps[idx];
+  const grid = EXAMPLES[currentEx].grid;
+  renderMatrix(document.getElementById("gridMount"), grid, grid, s, false);
+  renderMatrix(document.getElementById("dpMount"), s.dp, grid, s, true);
+
+  document.getElementById("formulaBox").textContent = s.formula;
+  document.getElementById("explainBox").textContent = s.explain;
+  document.getElementById("stepPill").textContent = `Step ${idx + 1} / ${steps.length}`;
+
+  const varsHtml = Object.entries(s.vars).map(([k, v]) => {
+    let cls = "var-box";
+    if (k === "top") cls += " highlight-amber";
+    if (k === "left") cls += " highlight-cyan";
+    if (k === "dp[i][j]" || k === "dp[m-1][n-1]") cls += " highlight-green";
+    return `<div class="${cls}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  }).join("");
+  document.getElementById("varsMount").innerHTML = varsHtml;
+
+  document.getElementById("btnPrev").disabled = idx === 0;
+  document.getElementById("btnNext").disabled = idx === steps.length - 1;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("btnPlay").innerHTML = "&#9654; Play";
+}
+
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (idx === steps.length - 1) idx = 0;
+  document.getElementById("btnPlay").innerHTML = "&#9208; Pause";
+  const speed = () => Number(document.getElementById("speedSlider").value);
+  const tick = () => {
+    if (idx < steps.length - 1) {
+      idx++;
+      render();
+    } else {
+      stopPlay();
+    }
+  };
+  render();
+  timer = setInterval(tick, speed());
+}
+
+function loadExample(exIdx) {
+  stopPlay();
+  currentEx = exIdx;
+  document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === exIdx));
+  steps = buildSteps(EXAMPLES[currentEx].grid);
+  idx = 0;
+  render();
+}
+
+document.getElementById("btnReset").addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); if (idx > 0) { idx--; render(); } });
+document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } });
+document.getElementById("btnPlay").addEventListener("click", togglePlay);
+document.getElementById("speedSlider").addEventListener("input", () => {
+  if (timer) { stopPlay(); togglePlay(); }
+});
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => loadExample(Number(btn.dataset.ex)));
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } }
+  else if (e.key === "ArrowLeft") { stopPlay(); if (idx > 0) { idx--; render(); } }
+  else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "r" || e.key === "R") { stopPlay(); idx = 0; render(); }
+});
+
+loadExample(0);
+</script>
+</body>
+</html>

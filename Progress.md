@@ -19,10 +19,10 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B13 | Graphs (Part 1) | 10/10 | 4/4 | Completed |
 | B14 | Graphs (Part 2) & DP (Part 1) | 12/12 | 3/3 | Completed |
 | B15 | Dynamic-Programming (Part 2) | 11/11 | 2/2 | Completed |
-| B16 | Dynamic-Programming (Part 3) | 11/11 | 0/4 | Completed |
+| B16 | Dynamic-Programming (Part 3) | 11/11 | 4/4 | Completed |
 | B17 | Dynamic-Programming (Part 4) | 8/11 | 1/1 | In Progress (8/11) |
 
-**Overall:** `196 / 199` documented (`45` interactive visualizations, `197` Mermaid diagrams).
+**Overall:** `196 / 199` documented (`49` interactive visualizations, `197` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -248,14 +248,14 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 
 ## B16: Dynamic-Programming (Part 3)
 
-- [x] `0198` [House Robber](./Dynamic-Programming/0198-house-robber/README.md) — Medium *(viz planned)*
+- [x] `0198` [House Robber](./Dynamic-Programming/0198-house-robber/README.md) — Medium | [viz](./Dynamic-Programming/0198-house-robber/visualization.html)
 - [x] `0213` [House Robber II](./Dynamic-Programming/0213-house-robber-ii/README.md) — Medium
-- [x] `0300` [Longest Increasing Subsequence](./Dynamic-Programming/0300-longest-increasing-subsequence/README.md) — Medium *(viz planned)*
+- [x] `0300` [Longest Increasing Subsequence](./Dynamic-Programming/0300-longest-increasing-subsequence/README.md) — Medium | [viz](./Dynamic-Programming/0300-longest-increasing-subsequence/visualization.html)
 - [x] `0312` [Burst Balloons](./Dynamic-Programming/0312-burst-balloons/README.md) — Hard
-- [x] `0322` [Coin Change](./Dynamic-Programming/0322-coin-change/README.md) — Medium *(viz planned)*
+- [x] `0322` [Coin Change](./Dynamic-Programming/0322-coin-change/README.md) — Medium | [viz](./Dynamic-Programming/0322-coin-change/visualization.html)
 - [x] `0329` [Longest Increasing Path in a Matrix](./Dynamic-Programming/0329-longest-increasing-path-in-a-matrix/README.md) — Hard
 - [x] `0376` [Wiggle Subsequence](./Dynamic-Programming/0376-wiggle-subsequence/README.md) — Medium
-- [x] `0416` [Partition Equal Subset Sum](./Dynamic-Programming/0416-partition-equal-subset-sum/README.md) — Medium *(viz planned)*
+- [x] `0416` [Partition Equal Subset Sum](./Dynamic-Programming/0416-partition-equal-subset-sum/README.md) — Medium | [viz](./Dynamic-Programming/0416-partition-equal-subset-sum/visualization.html)
 - [x] `0472` [Concatenated Words](./Dynamic-Programming/0472-concatenated-words/README.md) — Hard
 - [x] `0474` [Ones and Zeroes](./Dynamic-Programming/0474-ones-and-zeroes/README.md) — Medium
 - [x] `0494` [Target Sum](./Dynamic-Programming/0494-target-sum/README.md) — Medium
