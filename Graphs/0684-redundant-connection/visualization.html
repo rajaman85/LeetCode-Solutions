@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>684. Redundant Connection — Union-Find (DSU) Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8;
+    --indigo: #6366f1; --cyan: #22d3ee; --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.35rem; font-weight: 700; color: #f8fafc; }
+  .subtitle { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+  .badge {
+    font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+    background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.4); font-weight: 600;
+  }
+  .layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+  @media (max-width: 840px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card-title {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin-bottom: 10px; font-weight: 600;
+  }
+  svg { width: 100%; height: 300px; display: block; background: var(--panel-2); border-radius: 10px; border: 1px solid var(--border); }
+  .edges-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .edge-pill {
+    font-family: ui-monospace, monospace; font-size: 0.82rem; font-weight: 700;
+    padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+  }
+  .edge-pill.ok { background: rgba(16,185,129,0.18); border-color: var(--emerald); color: #a7f3d0; }
+  .edge-pill.bad { background: rgba(244,63,94,0.22); border-color: var(--rose); color: #fecdd3; }
+  .edge-pill.cur { box-shadow: 0 0 0 2px #f8fafc; }
+  .dsu-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-family: ui-monospace, monospace; font-size: 0.88rem; }
+  .dsu-table th, .dsu-table td {
+    border: 1px solid var(--border); padding: 7px 6px; text-align: center;
+  }
+  .dsu-table th { background: var(--panel-2); color: var(--muted); font-size: 0.76rem; }
+  .dsu-table td.changed { background: rgba(34,211,238,0.18); color: #cffafe; font-weight: 700; }
+  .dsu-table td.root { color: #fde68a; font-weight: 700; }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .var-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .var-val { font-size: 1.08rem; font-weight: 700; color: #f8fafc; margin-top: 2px; font-family: ui-monospace, monospace; }
+  .explain {
+    background: #131c31; border-left: 4px solid var(--indigo);
+    border-radius: 6px; padding: 12px 14px; font-size: 0.91rem; line-height: 1.5; min-height: 82px;
+  }
+  .controls {
+    margin-top: 18px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .btn-row { display: flex; gap: 8px; }
+  button {
+    background: #334155; color: #f8fafc; border: 1px solid #475569;
+    padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #475569; }
+  button.primary { background: var(--indigo); border-color: #818cf8; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+  .step-indicator { font-size: 0.86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .bar { flex: 1; height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--rose)); width: 0%; transition: width 0.2s ease; }
+  .hint { font-size: 0.76rem; color: #64748b; margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>684. Redundant Connection — Disjoint Set Union (Union-Find)</h1>
+      <div class="subtitle">Official Example 2: <code>edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]</code></div>
+    </div>
+    <span class="badge">Medium • O(n·α(n)) Time • DSU</span>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <div class="card-title">Graph Construction (First Cycle Edge = Answer)</div>
+      <svg id="svg" viewBox="0 0 540 300"></svg>
+      <div id="edgesList" class="edges-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DSU State (Path Compression + Union by Size)</div>
+      <div class="vars-grid">
+        <div class="var-box">
+          <div class="var-label">Current Edge</div>
+          <div class="var-val" id="varEdge" style="color:var(--cyan)">—</div>
+        </div>
+        <div class="var-box">
+          <div class="var-label">find(u) vs find(v)</div>
+          <div class="var-val" id="varRoots">—</div>
+        </div>
+      </div>
+      <table class="dsu-table" id="dsuTable"></table>
+      <div id="explain" class="explain"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button id="btnReset">↺ Reset</button>
+      <button id="btnPrev">← Prev</button>
+      <button id="btnPlay" class="primary">▶ Play</button>
+      <button id="btnNext">Next →</button>
+    </div>
+    <div class="progress-wrap">
+      <span id="stepInd" class="step-indicator">Step 1 / 1</span>
+      <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+    </div>
+  </div>
+  <div class="hint">Keyboard shortcuts: <b>←</b> Prev • <b>→</b> Next • <b>Space</b> Play / Pause</div>
+</div>
+
+<script>
+(() => {
+  const n = 5;
+  const edges = [[1,2],[2,3],[3,4],[1,4],[1,5]];
+  const pos = {
+    1: [190, 95],
+    2: [350, 80],
+    3: [400, 215],
+    4: [220, 230],
+    5: [90, 145]
+  };
+  const compColors = ["#6366f1","#22d3ee","#10b981","#f59e0b","#ec4899","#a855f7"];
+
+  const parent = Array.from({length: n + 1}, (_, i) => i);
+  const sz = Array(n + 1).fill(1);
+  const status = edges.map(() => "pending");
+  const steps = [];
+
+  function find(x) {
+    if (parent[x] !== x) parent[x] = find(parent[x]);
+    return parent[x];
+  }
+  const snap = (edgeIdx, ru, rv, changed, msg) => {
+    const roots = {};
+    for (let i = 1; i <= n; i++) {
+      let r = i;
+      while (parent[r] !== r) r = parent[r];
+      roots[i] = r;
+    }
+    steps.push({
+      parent: parent.slice(), sz: sz.slice(), status: status.slice(),
+      edgeIdx, ru, rv, changed, roots, msg
+    });
+  };
+
+  snap(-1, null, null, [],
+    "Initialize 5 disjoint singleton sets: parent[i] = i and sz[i] = 1 for nodes 1..5. We scan edges left to right.");
+
+  for (let i = 0; i < edges.length; i++) {
+    const [u, v] = edges[i];
+    const ru = find(u), rv = find(v);
+    if (ru === rv) {
+      status[i] = "bad";
+      snap(i, ru, rv, [],
+        `Edge [${u}, ${v}]: find(${u}) = ${ru} and find(${v}) = ${rv} are EQUAL! Both vertices are already connected, so [${u}, ${v}] closes the cycle. Return [${u}, ${v}]!`);
+      break;
+    } else {
+      let a = ru, b = rv;
+      if (sz[a] < sz[b]) [a, b] = [b, a];
+      parent[b] = a;
+      sz[a] += sz[b];
+      status[i] = "ok";
+      snap(i, ru, rv, [a, b],
+        `Edge [${u}, ${v}]: find(${u}) = ${ru}, find(${v}) = ${rv} (different components). Union by size attaches root ${b} under root ${a}: parent[${b}] = ${a}, sz[${a}] = ${sz[a]}.`);
+    }
+  }
+
+  const svg = document.getElementById("svg");
+  const edgesList = document.getElementById("edgesList");
+  const dsuTable = document.getElementById("dsuTable");
+  const varEdge = document.getElementById("varEdge");
+  const varRoots = document.getElementById("varRoots");
+  const explainEl = document.getElementById("explain");
+  const stepInd = document.getElementById("stepInd");
+  const barFill = document.getElementById("barFill");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnPlay = document.getElementById("btnPlay");
+  const btnReset = document.getElementById("btnReset");
+
+  let idx = 0, timer = null;
+
+  function render() {
+    const s = steps[idx];
+    let html = "";
+    edges.forEach(([u, v], i) => {
+      const [x1, y1] = pos[u], [x2, y2] = pos[v];
+      const st = s.status[i];
+      let stroke = "#334155", dash = "5 5", w = 2;
+      if (st === "ok") { stroke = "#10b981"; dash = ""; w = 3.5; }
+      if (st === "bad") { stroke = "#f43f5e"; dash = "7 5"; w = 4.5; }
+      html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      html += `<rect x="${mx-20}" y="${my-10}" width="40" height="20" rx="5" fill="#0b1220" stroke="${st === 'bad' ? '#f43f5e' : '#334155'}"/>`;
+      html += `<text x="${mx}" y="${my+4}" text-anchor="middle" fill="${st === 'bad' ? '#fecdd3' : (st === 'ok' ? '#a7f3d0' : '#94a3b8')}" font-size="11" font-weight="700">[${u},${v}]</text>`;
+    });
+
+    for (let u = 1; u <= n; u++) {
+      const [x, y] = pos[u];
+      const r = s.roots[u];
+      const c = compColors[(r - 1) % compColors.length];
+      const isEnd = s.edgeIdx >= 0 && (edges[s.edgeIdx][0] === u || edges[s.edgeIdx][1] === u);
+      const isRoot = s.parent[u] === u;
+      html += `<g>
+        <circle cx="${x}" cy="${y}" r="26" fill="${c}33" stroke="${isEnd ? '#f8fafc' : c}" stroke-width="${isEnd ? 4 : 2.5}"/>
+        <text x="${x}" y="${y+5}" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">${u}</text>
+        ${isRoot ? `<text x="${x}" y="${y-32}" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">ROOT</text>` : ""}
+      </g>`;
+    }
+    svg.innerHTML = html;
+
+    edgesList.innerHTML = edges.map(([u, v], i) => {
+      const st = s.status[i];
+      const cls = `edge-pill ${st === "ok" ? "ok" : st === "bad" ? "bad" : ""} ${s.edgeIdx === i ? "cur" : ""}`;
+      return `<span class="${cls}">[${u},${v}]</span>`;
+    }).join("");
+
+    let th = `<tr><th>node</th>${[1,2,3,4,5].map(i=>`<th>${i}</th>`).join("")}</tr>`;
+    let trP = `<tr><th>parent[]</th>${[1,2,3,4,5].map(i=>`<td class="${s.changed.includes(i) ? 'changed' : (s.parent[i]===i ? 'root' : '')}">${s.parent[i]}</td>`).join("")}</tr>`;
+    let trS = `<tr><th>sz[]</th>${[1,2,3,4,5].map(i=>`<td class="${s.changed.includes(i) ? 'changed' : ''}">${s.sz[i]}</td>`).join("")}</tr>`;
+    dsuTable.innerHTML = th + trP + trS;
+
+    if (s.edgeIdx >= 0) {
+      const [u, v] = edges[s.edgeIdx];
+      varEdge.textContent = `[${u}, ${v}]`;
+      varRoots.textContent = `${s.ru} vs ${s.rv}`;
+      varRoots.style.color = s.ru === s.rv ? "var(--rose)" : "var(--emerald)";
+    } else {
+      varEdge.textContent = "—";
+      varRoots.textContent = "—";
+      varRoots.style.color = "#f8fafc";
+    }
+    explainEl.textContent = s.msg;
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    barFill.style.width = `${((idx + 1) / steps.length) * 100}%`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } btnPlay.textContent = "▶ Play"; }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    btnPlay.textContent = "⏸ Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); } else stopPlay();
+    }, 1300);
+  }
+
+  btnReset.onclick = () => { stopPlay(); idx = 0; render(); };
+  btnPrev.onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+  btnNext.onclick = () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } };
+  btnPlay.onclick = togglePlay;
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowLeft") { e.preventDefault(); btnPrev.click(); }
+    else if (e.code === "ArrowRight") { e.preventDefault(); btnNext.click(); }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

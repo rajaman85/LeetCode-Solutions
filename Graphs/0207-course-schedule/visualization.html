@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>207. Course Schedule — Kahn's Topological Sort Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8;
+    --indigo: #6366f1; --cyan: #22d3ee; --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.35rem; font-weight: 700; color: #f8fafc; }
+  .subtitle { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: var(--indigo); color: #fff; border-color: #818cf8; }
+  .layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+  @media (max-width: 840px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card-title {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin-bottom: 10px; font-weight: 600;
+  }
+  svg { width: 100%; height: 300px; display: block; background: var(--panel-2); border-radius: 10px; border: 1px solid var(--border); }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .var-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .var-val { font-size: 1.15rem; font-weight: 700; color: #f8fafc; margin-top: 2px; font-family: ui-monospace, monospace; }
+  .row-chips {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; min-height: 48px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px;
+  }
+  .chip {
+    padding: 5px 11px; border-radius: 7px; font-weight: 700; font-size: 0.86rem;
+    font-family: ui-monospace, monospace; background: rgba(99,102,241,0.22);
+    border: 1px solid rgba(99,102,241,0.55); color: #e0e7ff;
+  }
+  .chip.done { background: rgba(16,185,129,0.22); border-color: var(--emerald); color: #d1fae5; }
+  .chip.empty { background: transparent; border: none; color: #64748b; font-style: italic; font-weight: 500; }
+  .indeg-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .indeg-cell {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px;
+    text-align: center; font-family: ui-monospace, monospace;
+  }
+  .indeg-cell.zero { border-color: var(--cyan); background: rgba(34,211,238,0.12); }
+  .indeg-cell.done { border-color: var(--emerald); opacity: 0.72; }
+  .indeg-cell .lbl { font-size: 0.72rem; color: var(--muted); }
+  .indeg-cell .val { font-size: 1.05rem; font-weight: 700; color: #f8fafc; }
+  .explain {
+    margin-top: 10px; background: #131c31; border-left: 4px solid var(--indigo);
+    border-radius: 6px; padding: 12px 14px; font-size: 0.91rem; line-height: 1.5; min-height: 76px;
+  }
+  .controls {
+    margin-top: 18px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .btn-row { display: flex; gap: 8px; }
+  button.ctrl {
+    background: #334155; color: #f8fafc; border: 1px solid #475569;
+    padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button.ctrl:hover:not(:disabled) { background: #475569; }
+  button.ctrl.primary { background: var(--indigo); border-color: #818cf8; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+  .step-indicator { font-size: 0.86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .bar { flex: 1; height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--emerald)); width: 0%; transition: width 0.2s ease; }
+  .hint { font-size: 0.76rem; color: #64748b; margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>207. Course Schedule — Kahn's Algorithm (BFS Topological Sort)</h1>
+      <div class="subtitle">Edge <code>b → a</code> means course <b>b</b> must be completed before course <b>a</b></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tabDag">4-Course DAG (true)</button>
+      <button class="tab" id="tabCycle">Official Ex 2: Cycle (false)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <div class="card-title">Directed Prerequisite Graph</div>
+      <svg id="svg" viewBox="0 0 560 300"></svg>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Live State</div>
+      <div class="vars-grid">
+        <div class="var-box">
+          <div class="var-label">Processed (count / n)</div>
+          <div class="var-val" id="varCount" style="color:var(--emerald)">0 / 4</div>
+        </div>
+        <div class="var-box">
+          <div class="var-label">Result</div>
+          <div class="var-val" id="varResult" style="color:var(--cyan)">running</div>
+        </div>
+      </div>
+      <div class="card-title" style="margin-bottom:6px">indegree[]</div>
+      <div id="indegRow" class="indeg-row"></div>
+      <div class="card-title" style="margin-bottom:6px">Queue q (front → back)</div>
+      <div id="queueBox" class="row-chips"></div>
+      <div class="card-title" style="margin-bottom:6px">Processed Order</div>
+      <div id="doneBox" class="row-chips"></div>
+      <div id="explain" class="explain"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button class="ctrl" id="btnReset">↺ Reset</button>
+      <button class="ctrl" id="btnPrev">← Prev</button>
+      <button class="ctrl primary" id="btnPlay">▶ Play</button>
+      <button class="ctrl" id="btnNext">Next →</button>
+    </div>
+    <div class="progress-wrap">
+      <span id="stepInd" class="step-indicator">Step 1 / 1</span>
+      <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+    </div>
+  </div>
+  <div class="hint">Keyboard shortcuts: <b>←</b> Prev • <b>→</b> Next • <b>Space</b> Play / Pause</div>
+</div>
+
+<script>
+(() => {
+  const cases = {
+    dag: {
+      n: 4,
+      prereqs: [[1,0],[2,0],[3,1],[3,2]],
+      pos: { 0:[105,150], 1:[280,75], 2:[280,225], 3:[455,150] }
+    },
+    cycle: {
+      n: 2,
+      prereqs: [[1,0],[0,1]],
+      pos: { 0:[175,150], 1:[385,150] }
+    }
+  };
+
+  function buildSteps(cfg) {
+    const { n, prereqs } = cfg;
+    const adj = Array.from({length: n}, () => []);
+    const indeg = Array(n).fill(0);
+    for (const [a, b] of prereqs) { adj[b].push(a); indeg[a]++; }
+    const q = [];
+    const done = [];
+    const steps = [];
+    let count = 0;
+
+    const snap = (activeNode, activeEdge, result, msg) => steps.push({
+      indeg: indeg.slice(), q: q.slice(), done: done.slice(),
+      count, activeNode, activeEdge, result, msg
+    });
+
+    snap(null, null, "running",
+      `Built directed graph (prereq → course) and computed indegree[] for ${n} courses.`);
+
+    for (let i = 0; i < n; i++) {
+      if (indeg[i] === 0) q.push(i);
+    }
+    snap(null, null, "running",
+      q.length
+        ? `Seed queue with all courses having indegree == 0: [${q.join(", ")}].`
+        : `No course has indegree == 0! Every course is waiting on a prerequisite, so the queue starts empty.`);
+
+    while (q.length > 0) {
+      const node = q.shift();
+      count++;
+      done.push(node);
+      snap(node, null, "running",
+        `Pop course ${node} from q and mark it complete (count = ${count}). Now decrement indegree of its dependents: [${adj[node].join(", ") || "none"}].`);
+      for (const next of adj[node]) {
+        indeg[next]--;
+        const pushed = indeg[next] === 0;
+        if (pushed) q.push(next);
+        snap(node, [node, next], "running",
+          pushed
+            ? `Edge ${node} → ${next}: indegree[${next}] dropped to 0! Push ${next} into q.`
+            : `Edge ${node} → ${next}: indegree[${next}] decremented to ${indeg[next]} (still waiting).`);
+      }
+    }
+
+    const ok = count === n;
+    snap(null, null, ok ? "true" : "false",
+      ok
+        ? `Queue empty. count (${count}) == numCourses (${n}) → no cycle exists! Return true.`
+        : `Queue empty. count (${count}) != numCourses (${n}) → cycle detected! Courses cannot all be completed. Return false.`);
+    return steps;
+  }
+
+  let mode = "dag";
+  let steps = buildSteps(cases[mode]);
+  let idx = 0, timer = null;
+
+  const svg = document.getElementById("svg");
+  const varCount = document.getElementById("varCount");
+  const varResult = document.getElementById("varResult");
+  const indegRow = document.getElementById("indegRow");
+  const queueBox = document.getElementById("queueBox");
+  const doneBox = document.getElementById("doneBox");
+  const explainEl = document.getElementById("explain");
+  const stepInd = document.getElementById("stepInd");
+  const barFill = document.getElementById("barFill");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnPlay = document.getElementById("btnPlay");
+  const btnReset = document.getElementById("btnReset");
+  const tabDag = document.getElementById("tabDag");
+  const tabCycle = document.getElementById("tabCycle");
+
+  function renderGraph(cfg, s) {
+    const r = 30;
+    let html = `<defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+      </marker>
+      <marker id="arrAct" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee"/>
+      </marker>
+      <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e"/>
+      </marker>
+    </defs>`;
+
+    for (const [a, b] of cfg.prereqs) {
+      const [x1, y1] = cfg.pos[b];
+      const [x2, y2] = cfg.pos[a];
+      const isAct = s.activeEdge && s.activeEdge[0] === b && s.activeEdge[1] === a;
+      const isCycleFail = s.result === "false";
+      if (mode === "cycle") {
+        const ctrlY = b === 0 ? 70 : 230;
+        const sx = b === 0 ? x1 + 18 : x1 - 18;
+        const ex = b === 0 ? x2 - 18 : x2 + 18;
+        const sy = b === 0 ? y1 - 24 : y1 + 24;
+        const ey = b === 0 ? y2 - 24 : y2 + 24;
+        html += `<path d="M ${sx} ${sy} Q 280 ${ctrlY} ${ex} ${ey}" fill="none" stroke="${isCycleFail ? "#f43f5e" : "#64748b"}" stroke-width="3" marker-end="url(#${isCycleFail ? "arrRed" : "arr"})"/>`;
+      } else {
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+        const sx = x1 + (dx / len) * (r + 2), sy = y1 + (dy / len) * (r + 2);
+        const ex = x2 - (dx / len) * (r + 5), ey = y2 - (dy / len) * (r + 5);
+        const doneEdge = s.done.includes(b) && !isAct;
+        html += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${isAct ? "#22d3ee" : (doneEdge ? "#10b981" : "#64748b")}" stroke-width="${isAct ? 4 : 2.5}" marker-end="url(#${isAct ? "arrAct" : "arr"})" opacity="${doneEdge ? 0.45 : 1}"/>`;
+      }
+    }
+
+    for (let i = 0; i < cfg.n; i++) {
+      const [x, y] = cfg.pos[i];
+      const isDone = s.done.includes(i);
+      const isAct = s.activeNode === i;
+      const inQ = s.q.includes(i);
+      const blocked = s.result === "false" && !isDone;
+      let fill = "#1e293b", stroke = "#475569";
+      if (blocked) { fill = "#4c0519"; stroke = "#f43f5e"; }
+      else if (isAct) { fill = "#312e81"; stroke = "#f43f5e"; }
+      else if (isDone) { fill = "#064e3b"; stroke = "#10b981"; }
+      else if (inQ) { fill = "#164e63"; stroke = "#22d3ee"; }
+      html += `<g>
+        <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 4 : 2.5}"/>
+        <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700">${i}</text>
+        <text x="${x}" y="${y + r + 18}" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="600">in: ${s.indeg[i]}</text>
+      </g>`;
+    }
+    svg.innerHTML = html;
+  }
+
+  function render() {
+    const cfg = cases[mode];
+    const s = steps[idx];
+    renderGraph(cfg, s);
+    varCount.textContent = `${s.count} / ${cfg.n}`;
+    varResult.textContent = s.result;
+    varResult.style.color = s.result === "true" ? "var(--emerald)" : s.result === "false" ? "var(--rose)" : "var(--cyan)";
+
+    indegRow.innerHTML = s.indeg.map((v, i) => {
+      const cls = s.done.includes(i) ? "indeg-cell done" : (v === 0 ? "indeg-cell zero" : "indeg-cell");
+      return `<div class="${cls}"><div class="lbl">c${i}</div><div class="val">${v}</div></div>`;
+    }).join("");
+
+    queueBox.innerHTML = s.q.length
+      ? s.q.map(v => `<span class="chip">${v}</span>`).join("")
+      : `<span class="chip empty">(empty)</span>`;
+    doneBox.innerHTML = s.done.length
+      ? s.done.map(v => `<span class="chip done">${v}</span>`).join("")
+      : `<span class="chip empty">(none yet)</span>`;
+    explainEl.textContent = s.msg;
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    barFill.style.width = `${((idx + 1) / steps.length) * 100}%`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } btnPlay.textContent = "▶ Play"; }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    btnPlay.textContent = "⏸ Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); } else stopPlay();
+    }, 950);
+  }
+  function switchMode(m) {
+    stopPlay(); mode = m; steps = buildSteps(cases[m]); idx = 0;
+    tabDag.classList.toggle("active", m === "dag");
+    tabCycle.classList.toggle("active", m === "cycle");
+    render();
+  }
+
+  tabDag.onclick = () => switchMode("dag");
+  tabCycle.onclick = () => switchMode("cycle");
+  btnReset.onclick = () => { stopPlay(); idx = 0; render(); };
+  btnPrev.onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+  btnNext.onclick = () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } };
+  btnPlay.onclick = togglePlay;
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowLeft") { e.preventDefault(); btnPrev.click(); }
+    else if (e.code === "ArrowRight") { e.preventDefault(); btnNext.click(); }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

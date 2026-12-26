@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>743. Network Delay Time — Dijkstra's Algorithm Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8;
+    --indigo: #6366f1; --cyan: #22d3ee; --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.35rem; font-weight: 700; color: #f8fafc; }
+  .subtitle { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+  .badge {
+    font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+    background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.4); font-weight: 600;
+  }
+  .layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  @media (max-width: 840px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card-title {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin-bottom: 10px; font-weight: 600;
+  }
+  svg { width: 100%; height: 300px; display: block; background: var(--panel-2); border-radius: 10px; border: 1px solid var(--border); }
+  .vars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .var-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .var-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .var-val { font-size: 1.08rem; font-weight: 700; color: #f8fafc; margin-top: 2px; font-family: ui-monospace, monospace; }
+  .dist-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-family: ui-monospace, monospace; font-size: 0.88rem; }
+  .dist-table th, .dist-table td { border: 1px solid var(--border); padding: 7px; text-align: center; }
+  .dist-table th { background: var(--panel-2); color: var(--muted); font-size: 0.76rem; }
+  .dist-table td.relaxed { background: rgba(34,211,238,0.2); color: #cffafe; font-weight: 700; }
+  .dist-table td.settled { background: rgba(16,185,129,0.16); color: #a7f3d0; font-weight: 700; }
+  .pq-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; min-height: 48px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px;
+  }
+  .chip {
+    padding: 5px 10px; border-radius: 7px; font-weight: 700; font-size: 0.84rem;
+    font-family: ui-monospace, monospace; background: rgba(245,158,11,0.18);
+    border: 1px solid var(--amber); color: #fde68a;
+  }
+  .chip.empty { background: transparent; border: none; color: #64748b; font-style: italic; font-weight: 500; }
+  .explain {
+    background: #131c31; border-left: 4px solid var(--indigo);
+    border-radius: 6px; padding: 12px 14px; font-size: 0.91rem; line-height: 1.5; min-height: 78px;
+  }
+  .controls {
+    margin-top: 18px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .btn-row { display: flex; gap: 8px; }
+  button {
+    background: #334155; color: #f8fafc; border: 1px solid #475569;
+    padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #475569; }
+  button.primary { background: var(--indigo); border-color: #818cf8; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+  .step-indicator { font-size: 0.86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .bar { flex: 1; height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--amber), var(--emerald)); width: 0%; transition: width 0.2s ease; }
+  .hint { font-size: 0.76rem; color: #64748b; margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>743. Network Delay Time — Dijkstra's Shortest Path</h1>
+      <div class="subtitle">Official Example 1: <code>times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2</code></div>
+    </div>
+    <span class="badge">Medium • O((V+E) log V) • Min-Heap</span>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <div class="card-title">Directed Weighted Signal Network</div>
+      <svg id="svg" viewBox="0 0 560 300"></svg>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dijkstra State</div>
+      <div class="vars-grid">
+        <div class="var-box">
+          <div class="var-label">Popped (dist, node)</div>
+          <div class="var-val" id="varPop" style="color:var(--amber)">—</div>
+        </div>
+        <div class="var-box">
+          <div class="var-label">Max Arrival (ans)</div>
+          <div class="var-val" id="varAns" style="color:var(--emerald)">—</div>
+        </div>
+      </div>
+      <div class="card-title" style="margin-bottom:6px">dist[1..4]</div>
+      <table class="dist-table" id="distTable"></table>
+      <div class="card-title" style="margin-bottom:6px">Min-Heap pq (sorted smallest first)</div>
+      <div id="pqBox" class="pq-box"></div>
+      <div id="explain" class="explain"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button id="btnReset">↺ Reset</button>
+      <button id="btnPrev">← Prev</button>
+      <button id="btnPlay" class="primary">▶ Play</button>
+      <button id="btnNext">Next →</button>
+    </div>
+    <div class="progress-wrap">
+      <span id="stepInd" class="step-indicator">Step 1 / 1</span>
+      <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+    </div>
+  </div>
+  <div class="hint">Keyboard shortcuts: <b>←</b> Prev • <b>→</b> Next • <b>Space</b> Play / Pause</div>
+</div>
+
+<script>
+(() => {
+  const n = 4, k = 2;
+  const times = [[2,1,1],[2,3,1],[3,4,1]];
+  const pos = { 1:[105,150], 2:[250,150], 3:[365,80], 4:[475,180] };
+  const adj = Array.from({length: n + 1}, () => []);
+  for (const [u, v, w] of times) adj[u].push([v, w]);
+
+  const INF = Infinity;
+  const dist = Array(n + 1).fill(INF);
+  const settled = new Set();
+  const pq = [];
+  const steps = [];
+
+  const sortedPq = () => pq.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const snap = (popped, activeEdge, relaxed, ans, msg) => steps.push({
+    dist: dist.slice(), settled: new Set(settled), pq: sortedPq(),
+    popped, activeEdge, relaxed, ans, msg
+  });
+
+  dist[k] = 0;
+  pq.push([0, k]);
+  snap(null, null, k, "—",
+    `Initialize dist[1..4] = ∞, set source dist[${k}] = 0, and push (0, ${k}) into the min-heap priority queue.`);
+
+  while (pq.length > 0) {
+    pq.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const [d, node] = pq.shift();
+    if (d > dist[node]) continue;
+    settled.add(node);
+    snap([d, node], null, null, "—",
+      `Pop (${d}, ${node}) from min-heap. Since d == dist[${node}], node ${node} is settled with shortest time ${d}. Check outgoing edges: ${adj[node].length ? adj[node].map(e=>`${node}→${e[0]}(w=${e[1]})`).join(", ") : "none"}.`);
+
+    for (const [next, w] of adj[node]) {
+      if (d + w < dist[next]) {
+        const old = dist[next] === INF ? "∞" : dist[next];
+        dist[next] = d + w;
+        pq.push([dist[next], next]);
+        snap([d, node], [node, next], next, "—",
+          `Relax edge ${node} → ${next} (weight ${w}): ${d} + ${w} = ${dist[next]} < ${old}. Update dist[${next}] = ${dist[next]} and push (${dist[next]}, ${next}) to pq.`);
+      }
+    }
+  }
+
+  let ans = 0;
+  for (let i = 1; i <= n; i++) ans = Math.max(ans, dist[i]);
+  snap(null, null, null, ans,
+    `Min-heap is empty! All nodes 1..4 received the signal (no ∞ remains). Answer = max(dist[1..4]) = max(1, 0, 1, 2) = ${ans}.`);
+
+  const svg = document.getElementById("svg");
+  const distTable = document.getElementById("distTable");
+  const pqBox = document.getElementById("pqBox");
+  const varPop = document.getElementById("varPop");
+  const varAns = document.getElementById("varAns");
+  const explainEl = document.getElementById("explain");
+  const stepInd = document.getElementById("stepInd");
+  const barFill = document.getElementById("barFill");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnPlay = document.getElementById("btnPlay");
+  const btnReset = document.getElementById("btnReset");
+
+  let idx = 0, timer = null;
+
+  function render() {
+    const s = steps[idx];
+    const r = 28;
+    let html = `<defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+      </marker>
+      <marker id="arrCy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee"/>
+      </marker>
+      <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+      </marker>
+    </defs>`;
+
+    for (const [u, v, w] of times) {
+      const [x1, y1] = pos[u], [x2, y2] = pos[v];
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      const sx = x1 + (dx / len) * (r + 2), sy = y1 + (dy / len) * (r + 2);
+      const ex = x2 - (dx / len) * (r + 5), ey = y2 - (dy / len) * (r + 5);
+      const isAct = s.activeEdge && s.activeEdge[0] === u && s.activeEdge[1] === v;
+      const done = s.settled.has(u) && s.settled.has(v);
+      const stroke = isAct ? "#22d3ee" : (done ? "#10b981" : "#64748b");
+      const mId = isAct ? "arrCy" : (done ? "arrEm" : "arr");
+      html += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${stroke}" stroke-width="${isAct ? 4.5 : 3}" marker-end="url(#${mId})"/>`;
+      const mx = (sx + ex) / 2, my = (sy + ey) / 2 - 10;
+      html += `<rect x="${mx-18}" y="${my-9}" width="36" height="18" rx="4" fill="#0b1220" stroke="${stroke}"/>`;
+      html += `<text x="${mx}" y="${my+4}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">w=${w}</text>`;
+    }
+
+    for (let u = 1; u <= n; u++) {
+      const [x, y] = pos[u];
+      const isPop = s.popped && s.popped[1] === u;
+      const isSet = s.settled.has(u);
+      const isRel = s.relaxed === u;
+      let fill = "#1e293b", stroke = "#475569";
+      if (isPop) { fill = "#78350f"; stroke = "#f59e0b"; }
+      else if (isRel) { fill = "#164e63"; stroke = "#22d3ee"; }
+      else if (isSet) { fill = "#064e3b"; stroke = "#10b981"; }
+      const dTxt = s.dist[u] === INF ? "∞" : s.dist[u];
+      html += `<g>
+        <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isPop || isRel ? 4 : 2.5}"/>
+        <text x="${x}" y="${y+5}" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">${u}</text>
+        <text x="${x}" y="${y+r+18}" text-anchor="middle" fill="${s.dist[u] === INF ? '#64748b' : '#a7f3d0'}" font-size="11.5" font-weight="700">d=${dTxt}</text>
+        ${u === k ? `<text x="${x}" y="${y-r-8}" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">START k</text>` : ""}
+      </g>`;
+    }
+    svg.innerHTML = html;
+
+    varPop.textContent = s.popped ? `(${s.popped[0]}, ${s.popped[1]})` : "—";
+    varAns.textContent = s.ans;
+    let th = `<tr><th>node</th>${[1,2,3,4].map(i=>`<th>${i}</th>`).join("")}</tr>`;
+    let td = `<tr><th>dist[]</th>${[1,2,3,4].map(i => {
+      const cls = s.relaxed === i ? "relaxed" : (s.settled.has(i) ? "settled" : "");
+      return `<td class="${cls}">${s.dist[i] === INF ? "∞" : s.dist[i]}</td>`;
+    }).join("")}</tr>`;
+    distTable.innerHTML = th + td;
+
+    pqBox.innerHTML = s.pq.length
+      ? s.pq.map(([d, node]) => `<span class="chip">(${d}, ${node})</span>`).join("")
+      : `<span class="chip empty">(empty)</span>`;
+    explainEl.textContent = s.msg;
+    stepInd.textContent = `Step ${idx + 1} / ${steps.length}`;
+    barFill.style.width = `${((idx + 1) / steps.length) * 100}%`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+  }
+
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } btnPlay.textContent = "▶ Play"; }
+  function togglePlay() {
+    if (timer) { stopPlay(); return; }
+    if (idx === steps.length - 1) idx = 0;
+    btnPlay.textContent = "⏸ Pause";
+    timer = setInterval(() => {
+      if (idx < steps.length - 1) { idx++; render(); } else stopPlay();
+    }, 1150);
+  }
+
+  btnReset.onclick = () => { stopPlay(); idx = 0; render(); };
+  btnPrev.onclick = () => { stopPlay(); if (idx > 0) { idx--; render(); } };
+  btnNext.onclick = () => { stopPlay(); if (idx < steps.length - 1) { idx++; render(); } };
+  btnPlay.onclick = togglePlay;
+  document.addEventListener("keydown", e => {
+    if (e.code === "ArrowLeft") { e.preventDefault(); btnPrev.click(); }
+    else if (e.code === "ArrowRight") { e.preventDefault(); btnNext.click(); }
+    else if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

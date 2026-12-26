@@ -16,13 +16,13 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B10 | Math (Part 2) & Trees (Part 1) | 14/14 | 1/1 | Completed |
 | B11 | Trees (Part 2) | 10/10 | 4/4 | Completed |
 | B12 | Backtracking | 12/12 | 3/3 | Completed |
-| B13 | Graphs (Part 1) | 10/10 | 0/4 | Completed |
-| B14 | Graphs (Part 2) & DP (Part 1) | 6/12 | 0/3 | In Progress (6/12) |
-| B15 | Dynamic-Programming (Part 2) | 8/11 | 0/2 | In Progress (8/11) |
-| B16 | Dynamic-Programming (Part 3) | 4/11 | 0/4 | In Progress (4/11) |
-| B17 | Dynamic-Programming (Part 4) | 4/11 | 0/1 | In Progress (4/11) |
+| B13 | Graphs (Part 1) | 10/10 | 4/4 | Completed |
+| B14 | Graphs (Part 2) & DP (Part 1) | 12/12 | 3/3 | Completed |
+| B15 | Dynamic-Programming (Part 2) | 11/11 | 2/2 | Completed |
+| B16 | Dynamic-Programming (Part 3) | 11/11 | 0/4 | Completed |
+| B17 | Dynamic-Programming (Part 4) | 4/11 | 1/1 | In Progress (4/11) |
 
-**Overall:** `176 / 199` documented (`35` interactive visualizations, `177` Mermaid diagrams).
+**Overall:** `192 / 199` documented (`45` interactive visualizations, `193` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -209,42 +209,42 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0126` [Word Ladder II](./Graphs/0126-word-ladder-ii/README.md) — Hard
 - [x] `0127` [Word Ladder](./Graphs/0127-word-ladder/README.md) — Hard
 - [x] `0133` [Clone Graph](./Graphs/0133-clone-graph/README.md) — Medium
-- [x] `0200` [Number of Islands](./Graphs/0200-number-of-islands/README.md) — Medium *(viz planned)*
-- [x] `0207` [Course Schedule](./Graphs/0207-course-schedule/README.md) — Medium *(viz planned)*
+- [x] `0200` [Number of Islands](./Graphs/0200-number-of-islands/README.md) — Medium | [viz](./Graphs/0200-number-of-islands/visualization.html)
+- [x] `0207` [Course Schedule](./Graphs/0207-course-schedule/README.md) — Medium | [viz](./Graphs/0207-course-schedule/visualization.html)
 - [x] `0210` [Course Schedule II](./Graphs/0210-course-schedule-ii/README.md) — Medium
-- [x] `0684` [Redundant Connection](./Graphs/0684-redundant-connection/README.md) — Medium *(viz planned)*
+- [x] `0684` [Redundant Connection](./Graphs/0684-redundant-connection/README.md) — Medium | [viz](./Graphs/0684-redundant-connection/visualization.html)
 - [x] `0695` [Max Area of Island](./Graphs/0695-max-area-of-island/README.md) — Medium
 - [x] `0733` [Flood Fill](./Graphs/0733-flood-fill/README.md) — Easy
-- [x] `0743` [Network Delay Time](./Graphs/0743-network-delay-time/README.md) — Medium *(viz planned)*
+- [x] `0743` [Network Delay Time](./Graphs/0743-network-delay-time/README.md) — Medium | [viz](./Graphs/0743-network-delay-time/visualization.html)
 
 ## B14: Graphs (Part 2) & DP (Part 1)
 
 - [x] `0787` [Cheapest Flights Within K Stops](./Graphs/0787-cheapest-flights-within-k-stops/README.md) — Medium
 - [x] `0802` [Find Eventual Safe States](./Graphs/0802-find-eventual-safe-states/README.md) — Medium
-- [x] `0994` [Rotting Oranges](./Graphs/0994-rotting-oranges/README.md) — Medium *(viz planned)*
+- [x] `0994` [Rotting Oranges](./Graphs/0994-rotting-oranges/README.md) — Medium | [viz](./Graphs/0994-rotting-oranges/visualization.html)
 - [x] `1202` [Smallest String With Swaps](./Graphs/1202-smallest-string-with-swaps/README.md) — Medium
 - [x] `1203` [Sort Items by Groups Respecting Dependencies](./Graphs/1203-sort-items-by-groups-respecting-dependencies/README.md) — Hard
 - [x] `1584` [Min Cost to Connect All Points](./Graphs/1584-min-cost-to-connect-all-points/README.md) — Medium
-- [ ] `1631` [Path With Minimum Effort](./Graphs/1631-path-with-minimum-effort/README.md) — Medium
-- [ ] `1971` [Find if Path Exists in Graph](./Graphs/1971-find-if-path-exists-in-graph/README.md) — Easy
-- [ ] `2097` [Valid Arrangement of Pairs](./Graphs/2097-valid-arrangement-of-pairs/README.md) — Hard
-- [ ] `0010` [Regular Expression Matching](./Dynamic-Programming/0010-regular-expression-matching/README.md) — Hard
-- [ ] `0053` [Maximum Subarray](./Dynamic-Programming/0053-maximum-subarray/README.md) — Medium *(viz planned)*
-- [ ] `0062` [Unique Paths](./Dynamic-Programming/0062-unique-paths/README.md) — Medium *(viz planned)*
+- [x] `1631` [Path With Minimum Effort](./Graphs/1631-path-with-minimum-effort/README.md) — Medium
+- [x] `1971` [Find if Path Exists in Graph](./Graphs/1971-find-if-path-exists-in-graph/README.md) — Easy
+- [x] `2097` [Valid Arrangement of Pairs](./Graphs/2097-valid-arrangement-of-pairs/README.md) — Hard
+- [x] `0010` [Regular Expression Matching](./Dynamic-Programming/0010-regular-expression-matching/README.md) — Hard
+- [x] `0053` [Maximum Subarray](./Dynamic-Programming/0053-maximum-subarray/README.md) — Medium | [viz](./Dynamic-Programming/0053-maximum-subarray/visualization.html)
+- [x] `0062` [Unique Paths](./Dynamic-Programming/0062-unique-paths/README.md) — Medium | [viz](./Dynamic-Programming/0062-unique-paths/visualization.html)
 
 ## B15: Dynamic-Programming (Part 2)
 
-- [x] `0064` [Minimum Path Sum](./Dynamic-Programming/0064-minimum-path-sum/README.md) — Medium *(viz planned)*
+- [x] `0064` [Minimum Path Sum](./Dynamic-Programming/0064-minimum-path-sum/README.md) — Medium | [viz](./Dynamic-Programming/0064-minimum-path-sum/visualization.html)
 - [x] `0070` [Climbing Stairs](./Dynamic-Programming/0070-climbing-stairs/README.md) — Easy
-- [x] `0072` [Edit Distance](./Dynamic-Programming/0072-edit-distance/README.md) — Medium *(viz planned)*
+- [x] `0072` [Edit Distance](./Dynamic-Programming/0072-edit-distance/README.md) — Medium | [viz](./Dynamic-Programming/0072-edit-distance/visualization.html)
 - [x] `0096` [Unique Binary Search Trees](./Dynamic-Programming/0096-unique-binary-search-trees/README.md) — Medium
 - [x] `0097` [Interleaving String](./Dynamic-Programming/0097-interleaving-string/README.md) — Medium
 - [x] `0115` [Distinct Subsequences](./Dynamic-Programming/0115-distinct-subsequences/README.md) — Hard
 - [x] `0123` [Best Time to Buy and Sell Stock III](./Dynamic-Programming/0123-best-time-to-buy-and-sell-stock-iii/README.md) — Hard
 - [x] `0132` [Palindrome Partitioning II](./Dynamic-Programming/0132-palindrome-partitioning-ii/README.md) — Hard
-- [ ] `0139` [Word Break](./Dynamic-Programming/0139-word-break/README.md) — Medium
-- [ ] `0140` [Word Break II](./Dynamic-Programming/0140-word-break-ii/README.md) — Hard
-- [ ] `0174` [Dungeon Game](./Dynamic-Programming/0174-dungeon-game/README.md) — Hard
+- [x] `0139` [Word Break](./Dynamic-Programming/0139-word-break/README.md) — Medium
+- [x] `0140` [Word Break II](./Dynamic-Programming/0140-word-break-ii/README.md) — Hard
+- [x] `0174` [Dungeon Game](./Dynamic-Programming/0174-dungeon-game/README.md) — Hard
 
 ## B16: Dynamic-Programming (Part 3)
 
@@ -252,20 +252,20 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0213` [House Robber II](./Dynamic-Programming/0213-house-robber-ii/README.md) — Medium
 - [x] `0300` [Longest Increasing Subsequence](./Dynamic-Programming/0300-longest-increasing-subsequence/README.md) — Medium *(viz planned)*
 - [x] `0312` [Burst Balloons](./Dynamic-Programming/0312-burst-balloons/README.md) — Hard
-- [ ] `0322` [Coin Change](./Dynamic-Programming/0322-coin-change/README.md) — Medium *(viz planned)*
-- [ ] `0329` [Longest Increasing Path in a Matrix](./Dynamic-Programming/0329-longest-increasing-path-in-a-matrix/README.md) — Hard
-- [ ] `0376` [Wiggle Subsequence](./Dynamic-Programming/0376-wiggle-subsequence/README.md) — Medium
-- [ ] `0416` [Partition Equal Subset Sum](./Dynamic-Programming/0416-partition-equal-subset-sum/README.md) — Medium *(viz planned)*
-- [ ] `0472` [Concatenated Words](./Dynamic-Programming/0472-concatenated-words/README.md) — Hard
-- [ ] `0474` [Ones and Zeroes](./Dynamic-Programming/0474-ones-and-zeroes/README.md) — Medium
-- [ ] `0494` [Target Sum](./Dynamic-Programming/0494-target-sum/README.md) — Medium
+- [x] `0322` [Coin Change](./Dynamic-Programming/0322-coin-change/README.md) — Medium *(viz planned)*
+- [x] `0329` [Longest Increasing Path in a Matrix](./Dynamic-Programming/0329-longest-increasing-path-in-a-matrix/README.md) — Hard
+- [x] `0376` [Wiggle Subsequence](./Dynamic-Programming/0376-wiggle-subsequence/README.md) — Medium
+- [x] `0416` [Partition Equal Subset Sum](./Dynamic-Programming/0416-partition-equal-subset-sum/README.md) — Medium *(viz planned)*
+- [x] `0472` [Concatenated Words](./Dynamic-Programming/0472-concatenated-words/README.md) — Hard
+- [x] `0474` [Ones and Zeroes](./Dynamic-Programming/0474-ones-and-zeroes/README.md) — Medium
+- [x] `0494` [Target Sum](./Dynamic-Programming/0494-target-sum/README.md) — Medium
 
 ## B17: Dynamic-Programming (Part 4)
 
 - [x] `0516` [Longest Palindromic Subsequence](./Dynamic-Programming/0516-longest-palindromic-subsequence/README.md) — Medium
 - [x] `0518` [Coin Change II](./Dynamic-Programming/0518-coin-change-ii/README.md) — Medium
 - [x] `0546` [Remove Boxes](./Dynamic-Programming/0546-remove-boxes/README.md) — Hard
-- [x] `1143` [Longest Common Subsequence](./Dynamic-Programming/1143-longest-common-subsequence/README.md) — Medium *(viz planned)*
+- [x] `1143` [Longest Common Subsequence](./Dynamic-Programming/1143-longest-common-subsequence/README.md) — Medium | [viz](./Dynamic-Programming/1143-longest-common-subsequence/visualization.html)
 - [ ] `1723` [Find Minimum Time to Finish All Jobs](./Dynamic-Programming/1723-find-minimum-time-to-finish-all-jobs/README.md) — Hard
 - [ ] `1879` [Minimum XOR Sum of Two Arrays](./Dynamic-Programming/1879-minimum-xor-sum-of-two-arrays/README.md) — Hard
 - [ ] `2060` [Check if an Original String Exists Given Two Encoded Strings](./Dynamic-Programming/2060-check-if-an-original-string-exists-given-two-encoded-strings/README.md) — Hard
