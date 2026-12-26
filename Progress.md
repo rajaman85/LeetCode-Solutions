@@ -13,16 +13,16 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B07 | Two-Pointers & Sliding-Window | 14/14 | 5/5 | Completed |
 | B08 | Greedy | 10/10 | 3/3 | Completed |
 | B09 | Heap-and-Priority-Queue & Math (Part 1) | 14/14 | 1/1 | Completed |
-| B10 | Math (Part 2) & Trees (Part 1) | 14/14 | 0/1 | Completed |
-| B11 | Trees (Part 2) | 10/10 | 0/4 | Completed |
-| B12 | Backtracking | 8/12 | 0/3 | In Progress (8/12) |
+| B10 | Math (Part 2) & Trees (Part 1) | 14/14 | 1/1 | Completed |
+| B11 | Trees (Part 2) | 10/10 | 4/4 | Completed |
+| B12 | Backtracking | 12/12 | 0/3 | Completed |
 | B13 | Graphs (Part 1) | 0/10 | 0/4 | Pending |
 | B14 | Graphs (Part 2) & DP (Part 1) | 0/12 | 0/3 | Pending |
 | B15 | Dynamic-Programming (Part 2) | 0/11 | 0/2 | Pending |
 | B16 | Dynamic-Programming (Part 3) | 0/11 | 0/4 | Pending |
 | B17 | Dynamic-Programming (Part 4) | 0/11 | 0/1 | Pending |
 
-**Overall:** `140 / 199` documented (`27` interactive visualizations, `140` Mermaid diagrams).
+**Overall:** `144 / 199` documented (`32` interactive visualizations, `145` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -170,7 +170,7 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `3432` [Count Partitions with Even Sum Difference](./Math/3432-count-partitions-with-even-sum-difference/README.md) — Easy
 - [x] `3622` [Check Divisibility by Digit Sum and Product](./Math/3622-check-divisibility-by-digit-sum-and-product/README.md) — Easy
 - [x] `0094` [Binary Tree Inorder Traversal](./Trees/0094-binary-tree-inorder-traversal/README.md) — Easy
-- [x] `0098` [Validate Binary Search Tree](./Trees/0098-validate-binary-search-tree/README.md) — Medium *(viz planned)*
+- [x] `0098` [Validate Binary Search Tree](./Trees/0098-validate-binary-search-tree/README.md) — Medium | [viz](./Trees/0098-validate-binary-search-tree/visualization.html)
 - [x] `0099` [Recover Binary Search Tree](./Trees/0099-recover-binary-search-tree/README.md) — Medium
 - [x] `0100` [Same Tree](./Trees/0100-same-tree/README.md) — Easy
 - [x] `0104` [Maximum Depth of Binary Tree](./Trees/0104-maximum-depth-of-binary-tree/README.md) — Easy
@@ -178,13 +178,13 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 
 ## B11: Trees (Part 2)
 
-- [x] `0124` [Binary Tree Maximum Path Sum](./Trees/0124-binary-tree-maximum-path-sum/README.md) — Hard *(viz planned)*
+- [x] `0124` [Binary Tree Maximum Path Sum](./Trees/0124-binary-tree-maximum-path-sum/README.md) — Hard | [viz](./Trees/0124-binary-tree-maximum-path-sum/visualization.html)
 - [x] `0144` [Binary Tree Preorder Traversal](./Trees/0144-binary-tree-preorder-traversal/README.md) — Easy
 - [x] `0145` [Binary Tree Postorder Traversal](./Trees/0145-binary-tree-postorder-traversal/README.md) — Easy
-- [x] `0226` [Invert Binary Tree](./Trees/0226-invert-binary-tree/README.md) — Easy *(viz planned)*
+- [x] `0226` [Invert Binary Tree](./Trees/0226-invert-binary-tree/README.md) — Easy | [viz](./Trees/0226-invert-binary-tree/visualization.html)
 - [x] `0230` [Kth Smallest Element in a BST](./Trees/0230-kth-smallest-element-in-a-bst/README.md) — Medium
-- [x] `0450` [Delete Node in a BST](./Trees/0450-delete-node-in-a-bst/README.md) — Medium *(viz planned)*
-- [x] `0543` [Diameter of Binary Tree](./Trees/0543-diameter-of-binary-tree/README.md) — Easy *(viz planned)*
+- [x] `0450` [Delete Node in a BST](./Trees/0450-delete-node-in-a-bst/README.md) — Medium | [viz](./Trees/0450-delete-node-in-a-bst/visualization.html)
+- [x] `0543` [Diameter of Binary Tree](./Trees/0543-diameter-of-binary-tree/README.md) — Easy | [viz](./Trees/0543-diameter-of-binary-tree/visualization.html)
 - [x] `0700` [Search in a Binary Search Tree](./Trees/0700-search-in-a-binary-search-tree/README.md) — Easy
 - [x] `0701` [Insert into a Binary Search Tree](./Trees/0701-insert-into-a-binary-search-tree/README.md) — Medium
 - [x] `1382` [Balance a Binary Search Tree](./Trees/1382-balance-a-binary-search-tree/README.md) — Medium
@@ -199,10 +199,10 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `0051` [N-Queens](./Backtracking/0051-n-queens/README.md) — Hard *(viz planned)*
 - [x] `0052` [N-Queens II](./Backtracking/0052-n-queens-ii/README.md) — Hard
 - [x] `0078` [Subsets](./Backtracking/0078-subsets/README.md) — Medium *(viz planned)*
-- [ ] `0212` [Word Search II](./Backtracking/0212-word-search-ii/README.md) — Hard
-- [ ] `0473` [Matchsticks to Square](./Backtracking/0473-matchsticks-to-square/README.md) — Medium
-- [ ] `0698` [Partition to K Equal Sum Subsets](./Backtracking/0698-partition-to-k-equal-sum-subsets/README.md) — Medium
-- [ ] `1947` [Maximum Compatibility Score Sum](./Backtracking/1947-maximum-compatibility-score-sum/README.md) — Medium
+- [x] `0212` [Word Search II](./Backtracking/0212-word-search-ii/README.md) — Hard
+- [x] `0473` [Matchsticks to Square](./Backtracking/0473-matchsticks-to-square/README.md) — Medium
+- [x] `0698` [Partition to K Equal Sum Subsets](./Backtracking/0698-partition-to-k-equal-sum-subsets/README.md) — Medium
+- [x] `1947` [Maximum Compatibility Score Sum](./Backtracking/1947-maximum-compatibility-score-sum/README.md) — Medium
 
 ## B13: Graphs (Part 1)
 

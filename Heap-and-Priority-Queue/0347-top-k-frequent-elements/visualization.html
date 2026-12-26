@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>347. Top K Frequent Elements — Interactive Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-2: #162032;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-soft: rgba(99, 102, 241, 0.18);
+    --cyan: #22d3ee;
+    --cyan-soft: rgba(34, 211, 238, 0.15);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.18);
+    --radius: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 48%);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+
+  .title-group h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .badge-med { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251,191,36,0.35); }
+  .badge-topic { background: var(--accent-soft); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.35); }
+
+  .subtitle {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .preset-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    background: var(--bg-card-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover { color: var(--text); border-color: var(--accent); }
+  .preset-btn.active {
+    background: var(--accent-soft);
+    color: #c7d2fe;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .phase-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .phase-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+  }
+  .phase-pill .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); flex-shrink: 0;
+  }
+  .phase-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .phase-pill.active .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .phase-pill.done { border-color: rgba(52,211,153,0.45); color: var(--emerald); }
+  .phase-pill.done .dot { background: var(--emerald); }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .stage-grid { grid-template-columns: 1fr; }
+    .phase-bar { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-title {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-title code {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--cyan);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* Input Array */
+  .array-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+    min-height: 76px;
+  }
+  .arr-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.2s ease;
+  }
+  .arr-ptr {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--cyan);
+    height: 15px;
+  }
+  .arr-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    transition: all 0.2s ease;
+  }
+  .arr-idx {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+  .arr-cell.visited .arr-box {
+    border-color: rgba(148, 163, 184, 0.45);
+    color: var(--text-muted);
+  }
+  .arr-cell.active { transform: translateY(-4px); }
+  .arr-cell.active .arr-box {
+    border-color: var(--cyan);
+    background: var(--cyan-soft);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+  }
+
+  /* Frequency Map */
+  .freq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 120px;
+  }
+  .freq-row {
+    display: grid;
+    grid-template-columns: 70px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--bg-card-2);
+    border: 1.5px solid transparent;
+    transition: all 0.2s ease;
+  }
+  .freq-row.highlight {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+  }
+  .freq-row.in-heap {
+    border-color: rgba(99, 102, 241, 0.5);
+  }
+  .freq-row.evicted {
+    border-color: rgba(251, 113, 133, 0.45);
+    opacity: 0.75;
+  }
+  .freq-key {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .freq-bar-track {
+    height: 14px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.75);
+    overflow: hidden;
+  }
+  .freq-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: width 0.28s ease;
+  }
+  .freq-row.highlight .freq-bar-fill {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  }
+  .freq-row.evicted .freq-bar-fill {
+    background: linear-gradient(90deg, #e11d48, #fb7185);
+  }
+  .freq-val {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: right;
+    color: var(--text);
+  }
+
+  /* Min-Heap SVG Stage */
+  .heap-svg-wrap {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 208px;
+    justify-content: center;
+  }
+  .heap-svg {
+    width: 100%;
+    height: 190px;
+    max-width: 440px;
+  }
+  .heap-empty {
+    color: var(--text-muted);
+    font-size: 0.86rem;
+    font-style: italic;
+  }
+  .evict-banner {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--rose-soft);
+    color: var(--rose);
+    border: 1px solid rgba(251, 113, 133, 0.45);
+    display: none;
+  }
+  .evict-banner.show { display: inline-block; }
+
+  /* Output ans */
+  .ans-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 50px;
+    align-items: center;
+  }
+  .ans-box {
+    min-width: 52px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--emerald-soft);
+    border: 1.5px solid var(--emerald);
+    color: #ecfdf5;
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 14px rgba(52, 211, 153, 0.2);
+  }
+  .ans-placeholder {
+    color: var(--text-muted);
+    font-size: 0.86rem;
+    font-style: italic;
+  }
+
+  /* Bottom Info Grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .info-grid { grid-template-columns: 1fr; } }
+
+  .explain-box {
+    background: var(--bg-card-2);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+  .explain-code {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--cyan);
+    background: rgba(15, 23, 42, 0.7);
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .vars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .var-item {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .var-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .var-value {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  /* Controls */
+  .controls {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ctrl-btn {
+    background: var(--bg-card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: var(--font);
+  }
+  .ctrl-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ctrl-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .ctrl-btn.primary:hover:not(:disabled) { background: #4f46e5; }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .progress-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-card-2);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: width 0.2s ease;
+  }
+
+  .speed-select {
+    background: var(--bg-card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    font-family: var(--font);
+    cursor: pointer;
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-group">
+      <h1>
+        347. Top K Frequent Elements
+        <span class="badge badge-med">Medium</span>
+        <span class="badge badge-topic">Min-Heap · Size k</span>
+      </h1>
+      <div class="subtitle">Frequency map + min-heap capped at size k — O(n log k) time, O(n) space</div>
+    </div>
+    <div class="preset-group" id="presetGroup">
+      <button class="preset-btn active" data-preset="0">Ex 1: [1,1,1,2,2,3], k=2</button>
+      <button class="preset-btn" data-preset="1">Ex 2: [1], k=1</button>
+      <button class="preset-btn" data-preset="2">Ex 3: [1,2,1,2,1,2,3,1,3,2], k=2</button>
+    </div>
+  </header>
+
+  <div class="phase-bar">
+    <div class="phase-pill" id="phase1"><span class="dot"></span>1. Count Frequencies (freq)</div>
+    <div class="phase-pill" id="phase2"><span class="dot"></span>2. Min-Heap Filter (size &le; k)</div>
+    <div class="phase-pill" id="phase3"><span class="dot"></span>3. Extract Top K (ans)</div>
+  </div>
+
+  <div class="stage-grid">
+    <!-- Left Column: Input Array & Frequency Map -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card">
+        <div class="card-title">
+          <span>Input Array</span>
+          <code id="arrayMeta">nums = [1, 1, 1, 2, 2, 3], k = 2</code>
+        </div>
+        <div class="array-row" id="arrayRow"></div>
+      </div>
+
+      <div class="card" style="flex:1;">
+        <div class="card-title">
+          <span>Frequency Map</span>
+          <code>unordered_map&lt;int, int&gt; freq</code>
+        </div>
+        <div class="freq-list" id="freqList"></div>
+      </div>
+    </div>
+
+    <!-- Right Column: Min-Heap Tree & Output Vector -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card" style="flex:1;">
+        <div class="card-title">
+          <span>Min-Heap (Ordered by frequency)</span>
+          <code>priority_queue&lt;(freq, val)&gt; min-heap</code>
+        </div>
+        <div class="heap-svg-wrap">
+          <svg class="heap-svg" id="heapSvg" viewBox="0 0 420 190"></svg>
+          <div class="heap-empty" id="heapEmpty">Heap is empty</div>
+          <div class="evict-banner" id="evictBanner"></div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted); display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+          <span><strong style="color:#c7d2fe;">Top Node</strong> = smallest freq (evicted first)</span>
+          <span><strong style="color:var(--rose);">Rose</strong> = exceeds size k (popped)</span>
+          <span><strong style="color:var(--emerald);">Emerald</strong> = popped to ans</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Result Vector</span>
+          <code>vector&lt;int&gt; ans</code>
+        </div>
+        <div class="ans-row" id="ansRow"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="card">
+      <div class="card-title"><span>Step Explanation</span><code id="stepTag">Init</code></div>
+      <div class="explain-box" id="explainBox"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Live Variables</span><code>state</code></div>
+      <div class="vars-grid" id="varsGrid"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="ctrl-btn" id="btnReset" title="Reset (R)">&#8634; Reset</button>
+      <button class="ctrl-btn" id="btnPrev" title="Previous (Left Arrow)">&#9664; Prev</button>
+      <button class="ctrl-btn primary" id="btnPlay" title="Play / Pause (Space)">&#9654; Play</button>
+      <button class="ctrl-btn" id="btnNext" title="Next (Right Arrow)">Next &#9654;</button>
+      <select class="speed-select" id="speedSelect" title="Playback Speed">
+        <option value="1400">Slow (1.4s)</option>
+        <option value="900" selected>Normal (0.9s)</option>
+        <option value="450">Fast (0.45s)</option>
+      </select>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="stepCounter">Step 1 / 1</span>
+        <span id="percentText">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+
+  <div class="hint">
+    Keyboard shortcuts: <kbd>&larr;</kbd> Prev &middot; <kbd>&rarr;</kbd> Next &middot; <kbd>Space</kbd> Play / Pause &middot; <kbd>R</kbd> Reset
+  </div>
+</div>
+
+<script>
+(function() {
+  const PRESETS = [
+    { nums: [1, 1, 1, 2, 2, 3], k: 2, label: "Example 1" },
+    { nums: [1], k: 1, label: "Example 2" },
+    { nums: [1, 2, 1, 2, 1, 2, 3, 1, 3, 2], k: 2, label: "Example 3" }
+  ];
+
+  // True binary min-heap matching C++ priority_queue<pair<int,int>, vector<...>, greater<...>>
+  function pairLess(a, b) {
+    if (a.count !== b.count) return a.count < b.count;
+    return a.val < b.val;
+  }
+
+  function heapPush(arr, item) {
+    const h = arr.map(x => ({ ...x }));
+    h.push({ ...item });
+    let i = h.length - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (pairLess(h[i], h[p])) {
+        const tmp = h[i]; h[i] = h[p]; h[p] = tmp;
+        i = p;
+      } else break;
+    }
+    return h;
+  }
+
+  function heapPop(arr) {
+    const h = arr.map(x => ({ ...x }));
+    if (h.length === 0) return { heap: h, popped: null };
+    const popped = h[0];
+    const last = h.pop();
+    if (h.length > 0) {
+      h[0] = last;
+      let i = 0;
+      while (true) {
+        let smallest = i;
+        const l = 2 * i + 1;
+        const r = 2 * i + 2;
+        if (l < h.length && pairLess(h[l], h[smallest])) smallest = l;
+        if (r < h.length && pairLess(h[r], h[smallest])) smallest = r;
+        if (smallest !== i) {
+          const tmp = h[i]; h[i] = h[smallest]; h[smallest] = tmp;
+          i = smallest;
+        } else break;
+      }
+    }
+    return { heap: h, popped };
+  }
+
+  function cloneFreq(obj) {
+    const out = {};
+    for (const key of Object.keys(obj)) out[key] = obj[key];
+    return out;
+  }
+
+  function buildSteps(preset) {
+    const { nums, k, label } = preset;
+    const steps = [];
+    const freq = {};
+    const keyOrder = [];
+    let heap = [];
+    const ans = [];
+    const evictedSet = new Set();
+
+    const makeSnap = (opts) => ({
+      phase: opts.phase,
+      tag: opts.tag,
+      activeIdx: opts.activeIdx ?? -1,
+      visitedUpTo: opts.visitedUpTo ?? -1,
+      freq: cloneFreq(freq),
+      keyOrder: [...keyOrder],
+      highlightKey: opts.highlightKey ?? null,
+      heap: heap.map(x => ({ ...x })),
+      highlightHeapVal: opts.highlightHeapVal ?? null,
+      heapStatus: opts.heapStatus ?? "normal", // "normal" | "evict-warn" | "extract"
+      evictMsg: opts.evictMsg ?? "",
+      evictedKeys: new Set(evictedSet),
+      inHeapKeys: new Set(heap.map(x => String(x.val))),
+      ans: [...ans],
+      text: opts.text,
+      code: opts.code,
+      vars: {
+        i: opts.varI ?? "—",
+        x: opts.varX ?? "—",
+        k: String(k),
+        "pq.size()": String(heap.length),
+        "pq.top()": heap.length ? `{${heap[0].count}, ${heap[0].val}}` : "empty",
+        ans: `[${ans.join(", ")}]`
+      }
+    });
+
+    // Intro step
+    steps.push(makeSnap({
+      phase: 1,
+      tag: "Init",
+      text: `Loaded ${label}: nums = [${nums.join(", ")}], k = ${k}. We will (1) count frequencies in a hash map, (2) filter through a min-heap capped at size k = ${k}, and (3) extract the surviving k values.`,
+      code: "unordered_map<int, int> freq;"
+    }));
+
+    // Phase 1: Build frequency map
+    for (let i = 0; i < nums.length; i++) {
+      const x = nums[i];
+      const sk = String(x);
+      if (!(sk in freq)) {
+        freq[sk] = 0;
+        keyOrder.push(sk);
+      }
+      freq[sk]++;
+      steps.push(makeSnap({
+        phase: 1,
+        tag: `Phase 1 · i=${i}`,
+        activeIdx: i,
+        visitedUpTo: i,
+        highlightKey: sk,
+        varI: String(i),
+        varX: String(x),
+        text: `Read nums[${i}] = ${x} and increment its count in freq. Now freq[${x}] = ${freq[sk]}.`,
+        code: `freq[${x}]++;  // -> ${freq[sk]}`
+      }));
+    }
+
+    // Phase 2: Push each entry into min-heap capped at size k
+    for (const sk of keyOrder) {
+      const val = Number(sk);
+      const count = freq[sk];
+      heap = heapPush(heap, { count, val });
+
+      const over = heap.length > k;
+      steps.push(makeSnap({
+        phase: 2,
+        tag: `Phase 2 · Push {${count}, ${val}}`,
+        visitedUpTo: nums.length - 1,
+        highlightKey: sk,
+        highlightHeapVal: val,
+        heapStatus: over ? "evict-warn" : "normal",
+        evictMsg: over ? `pq.size() = ${heap.length} > k (${k})! Root {${heap[0].count}, ${heap[0].val}} will be evicted next.` : "",
+        varX: `(${val}, cnt=${count})`,
+        text: over
+          ? `Push {${count}, ${val}} into the min-heap. Because pq.size() is now ${heap.length} > k (${k}), the smallest frequency pair {${heap[0].count}, ${heap[0].val}} rises to the root and must be evicted.`
+          : `Push {${count}, ${val}} into the min-heap. Current size ${heap.length} <= k (${k}), so no eviction is needed yet.`,
+        code: `pq.push({${count}, ${val}});  // size = ${heap.length}`
+      }));
+
+      if (over) {
+        const res = heapPop(heap);
+        heap = res.heap;
+        evictedSet.add(String(res.popped.val));
+        steps.push(makeSnap({
+          phase: 2,
+          tag: `Phase 2 · Evict {${res.popped.count}, ${res.popped.val}}`,
+          visitedUpTo: nums.length - 1,
+          highlightKey: String(res.popped.val),
+          evictMsg: `Evicted {${res.popped.count}, ${res.popped.val}} — lowest frequency so far!`,
+          varX: `evicted ${res.popped.val}`,
+          text: `Pop pq.top() = {${res.popped.count}, ${res.popped.val}}. Value ${res.popped.val} cannot be among the top ${k} most frequent elements because ${heap.length} other elements have strictly higher or equal frequencies.`,
+          code: `if (pq.size() > k) pq.pop();  // popped {${res.popped.count}, ${res.popped.val}}`
+        }));
+      }
+    }
+
+    // Phase 3: Extract top k elements
+    while (heap.length > 0) {
+      const top = heap[0];
+      steps.push(makeSnap({
+        phase: 3,
+        tag: `Phase 3 · Extract ${top.val}`,
+        visitedUpTo: nums.length - 1,
+        highlightHeapVal: top.val,
+        heapStatus: "extract",
+        varX: `top = {${top.count}, ${top.val}}`,
+        text: `Peek pq.top() = {${top.count}, ${top.val}} and append .second (${top.val}) to ans, then pop it from the heap.`,
+        code: `ans.push_back(${top.val}); pq.pop();`
+      }));
+      const res = heapPop(heap);
+      heap = res.heap;
+      ans.push(res.popped.val);
+    }
+
+    steps.push(makeSnap({
+      phase: 3,
+      tag: "Done",
+      visitedUpTo: nums.length - 1,
+      text: `Heap is empty! Final answer returned: [${ans.join(", ")}]. (LeetCode accepts any order of the top ${k} frequent elements.)`,
+      code: `return ans;  // [${ans.join(", ")}]`
+    }));
+
+    return steps;
+  }
+
+  // DOM refs
+  const arrayMeta = document.getElementById("arrayMeta");
+  const arrayRow = document.getElementById("arrayRow");
+  const freqList = document.getElementById("freqList");
+  const heapSvg = document.getElementById("heapSvg");
+  const heapEmpty = document.getElementById("heapEmpty");
+  const evictBanner = document.getElementById("evictBanner");
+  const ansRow = document.getElementById("ansRow");
+  const explainBox = document.getElementById("explainBox");
+  const stepTag = document.getElementById("stepTag");
+  const varsGrid = document.getElementById("varsGrid");
+  const stepCounter = document.getElementById("stepCounter");
+  const percentText = document.getElementById("percentText");
+  const progressFill = document.getElementById("progressFill");
+  const btnReset = document.getElementById("btnReset");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnPlay = document.getElementById("btnPlay");
+  const btnNext = document.getElementById("btnNext");
+  const speedSelect = document.getElementById("speedSelect");
+  const presetGroup = document.getElementById("presetGroup");
+
+  let currentPresetIdx = 0;
+  let steps = buildSteps(PRESETS[0]);
+  let stepIdx = 0;
+  let timer = null;
+
+  function stopPlay() {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+      btnPlay.innerHTML = "&#9654; Play";
+    }
+  }
+
+  function startPlay() {
+    if (stepIdx >= steps.length - 1) stepIdx = 0;
+    render();
+    btnPlay.innerHTML = "&#10074;&#10074; Pause";
+    const delay = Number(speedSelect.value);
+    timer = setInterval(() => {
+      if (stepIdx < steps.length - 1) {
+        stepIdx++;
+        render();
+      } else {
+        stopPlay();
+      }
+    }, delay);
+  }
+
+  function renderHeapSvg(step) {
+    const h = step.heap;
+    if (h.length === 0) {
+      heapSvg.style.display = "none";
+      heapEmpty.style.display = "block";
+      return;
+    }
+    heapSvg.style.display = "block";
+    heapEmpty.style.display = "none";
+
+    const W = 420;
+    const coords = h.map((_, idx) => {
+      const depth = Math.floor(Math.log2(idx + 1));
+      const levelStart = Math.pow(2, depth) - 1;
+      const totalInLevel = Math.pow(2, depth);
+      const pos = idx - levelStart;
+      return {
+        x: W * (pos + 0.5) / totalInLevel,
+        y: 44 + depth * 82
+      };
+    });
+
+    let svg = "";
+    // Edges first
+    for (let i = 1; i < h.length; i++) {
+      const p = Math.floor((i - 1) / 2);
+      svg += `<line x1="${coords[p].x}" y1="${coords[p].y}" x2="${coords[i].x}" y2="${coords[i].y}" stroke="#475569" stroke-width="2.5" />`;
+    }
+
+    // Nodes
+    for (let i = 0; i < h.length; i++) {
+      const node = h[i];
+      const { x, y } = coords[i];
+      let fill = "#1e293b";
+      let stroke = "#6366f1";
+      let badge = "";
+
+      if (i === 0 && step.heapStatus === "evict-warn") {
+        fill = "rgba(251, 113, 133, 0.25)";
+        stroke = "#fb7185";
+        badge = "EVICT";
+      } else if (i === 0 && step.heapStatus === "extract") {
+        fill = "rgba(52, 211, 153, 0.25)";
+        stroke = "#34d399";
+        badge = "POP";
+      } else if (step.highlightHeapVal === node.val) {
+        fill = "rgba(251, 191, 36, 0.24)";
+        stroke = "#fbbf24";
+      } else if (i === 0) {
+        fill = "rgba(99, 102, 241, 0.24)";
+        stroke = "#818cf8";
+        badge = "TOP";
+      }
+
+      svg += `
+        <g>
+          <circle cx="${x}" cy="${y}" r="28" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+          <text x="${x}" y="${y - 4}" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="13" font-weight="700">{${node.count}, ${node.val}}</text>
+          <text x="${x}" y="${y + 13}" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="9.5">f=${node.count} v=${node.val}</text>
+          ${badge ? `<rect x="${x - 21}" y="${y - 42}" width="42" height="15" rx="7" fill="${stroke}" />
+          <text x="${x}" y="${y - 31.5}" text-anchor="middle" fill="#0f172a" font-family="ui-monospace, monospace" font-size="9" font-weight="800">${badge}</text>` : ""}
+        </g>
+      `;
+    }
+
+    heapSvg.innerHTML = svg;
+  }
+
+  function render() {
+    const preset = PRESETS[currentPresetIdx];
+    const step = steps[stepIdx];
+
+    arrayMeta.textContent = `nums = [${preset.nums.join(", ")}], k = ${preset.k}`;
+
+    // Phase bar
+    for (let p = 1; p <= 3; p++) {
+      const el = document.getElementById(`phase${p}`);
+      el.classList.remove("active", "done");
+      if (p < step.phase || (step.tag === "Done")) el.classList.add("done");
+      else if (p === step.phase) el.classList.add("active");
+    }
+
+    // Input array
+    arrayRow.innerHTML = preset.nums.map((v, i) => {
+      const cls = ["arr-cell"];
+      if (i === step.activeIdx) cls.push("active");
+      else if (i <= step.visitedUpTo) cls.push("visited");
+      return `
+        <div class="${cls.join(" ")}">
+          <div class="arr-ptr">${i === step.activeIdx ? "i ▼" : ""}</div>
+          <div class="arr-box">${v}</div>
+          <div class="arr-idx">[${i}]</div>
+        </div>
+      `;
+    }).join("");
+
+    // Frequency map
+    const maxFreq = Math.max(1, ...Object.values(step.freq), 1);
+    if (step.keyOrder.length === 0) {
+      freqList.innerHTML = `<div class="heap-empty" style="padding:18px 0;">Map is empty — start stepping to count occurrences.</div>`;
+    } else {
+      freqList.innerHTML = step.keyOrder.map(k => {
+        const count = step.freq[k];
+        const pct = (count / maxFreq) * 100;
+        const cls = ["freq-row"];
+        if (step.highlightKey === k) cls.push("highlight");
+        else if (step.evictedKeys.has(k)) cls.push("evicted");
+        else if (step.inHeapKeys.has(k)) cls.push("in-heap");
+        const tag = step.evictedKeys.has(k)
+          ? `<span style="font-size:0.65rem;color:var(--rose);">OUT</span>`
+          : (step.inHeapKeys.has(k) ? `<span style="font-size:0.65rem;color:#a5b4fc;">IN</span>` : "");
+        return `
+          <div class="${cls.join(" ")}">
+            <div class="freq-key">${k} ${tag}</div>
+            <div class="freq-bar-track"><div class="freq-bar-fill" style="width:${pct}%"></div></div>
+            <div class="freq-val">×${count}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Heap SVG
+    renderHeapSvg(step);
+    if (step.evictMsg) {
+      evictBanner.textContent = step.evictMsg;
+      evictBanner.classList.add("show");
+    } else {
+      evictBanner.classList.remove("show");
+    }
+
+    // Output ans
+    if (step.ans.length === 0) {
+      ansRow.innerHTML = `<div class="ans-placeholder">Empty until Phase 3 extraction…</div>`;
+    } else {
+      ansRow.innerHTML = step.ans.map(v => `<div class="ans-box">${v}</div>`).join("");
+    }
+
+    // Explanation & code
+    stepTag.textContent = step.tag;
+    explainBox.innerHTML = `${step.text}<br><span class="explain-code">${step.code}</span>`;
+
+    // Live variables
+    varsGrid.innerHTML = Object.entries(step.vars).map(([k, v]) => `
+      <div class="var-item">
+        <span class="var-label">${k}</span>
+        <span class="var-value">${v}</span>
+      </div>
+    `).join("");
+
+    // Progress & buttons
+    const total = steps.length;
+    const pct = total > 1 ? Math.round((stepIdx / (total - 1)) * 100) : 100;
+    stepCounter.textContent = `Step ${stepIdx + 1} / ${total}`;
+    percentText.textContent = `${pct}%`;
+    progressFill.style.width = `${pct}%`;
+    btnPrev.disabled = stepIdx === 0;
+    btnNext.disabled = stepIdx === total - 1;
+  }
+
+  // Event bindings
+  btnReset.addEventListener("click", () => { stopPlay(); stepIdx = 0; render(); });
+  btnPrev.addEventListener("click", () => { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } });
+  btnNext.addEventListener("click", () => { stopPlay(); if (stepIdx < steps.length - 1) { stepIdx++; render(); } });
+  btnPlay.addEventListener("click", () => { if (timer !== null) stopPlay(); else startPlay(); });
+  speedSelect.addEventListener("change", () => { if (timer !== null) { stopPlay(); startPlay(); } });
+
+  presetGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest(".preset-btn");
+    if (!btn) return;
+    stopPlay();
+    currentPresetIdx = Number(btn.dataset.preset);
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    steps = buildSteps(PRESETS[currentPresetIdx]);
+    stepIdx = 0;
+    render();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (e.code === "ArrowRight") { e.preventDefault(); stopPlay(); if (stepIdx < steps.length - 1) { stepIdx++; render(); } }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } }
+    else if (e.code === "Space") { e.preventDefault(); if (timer !== null) stopPlay(); else startPlay(); }
+    else if (e.key === "r" || e.key === "R") { stopPlay(); stepIdx = 0; render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
