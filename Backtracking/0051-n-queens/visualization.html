@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>51. N-Queens — Interactive Backtracking Visualization</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #0b1220;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --cyan: #22d3ee;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #172036 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 1.45rem; font-weight: 700; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
+  .badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(244, 63, 94, 0.14);
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+  .controls-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  button {
+    background: #273449;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.08s;
+  }
+  button:hover:not(:disabled) { background: #334155; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .step-pill {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--cyan);
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin-left: auto;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 440px) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 840px) { .layout { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.4);
+  }
+  .panel-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    aspect-ratio: 1 / 1;
+    border: 3px solid #818cf8;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sq {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: clamp(2rem, 4.5vw, 2.8rem);
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .sq.light { background: #293548; }
+  .sq.dark { background: #162032; }
+  .sq .coord {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 0.68rem;
+    color: rgba(203, 213, 225, 0.55);
+    font-weight: 600;
+  }
+  .sq.attacked {
+    background: rgba(244, 63, 94, 0.2);
+  }
+  .sq.try-conflict {
+    background: rgba(244, 63, 94, 0.45);
+    box-shadow: inset 0 0 0 3px var(--rose);
+  }
+  .sq.try-place {
+    background: rgba(16, 185, 129, 0.4);
+    box-shadow: inset 0 0 0 3px var(--green);
+  }
+  .sq.try-undo {
+    background: rgba(245, 158, 11, 0.35);
+    box-shadow: inset 0 0 0 3px var(--amber);
+  }
+  .sq.sol-flash {
+    box-shadow: inset 0 0 0 3px var(--cyan);
+  }
+  .queen { color: #fde68a; text-shadow: 0 2px 10px rgba(245, 158, 11, 0.55); line-height: 1; }
+  .mark-x { color: #fda4af; font-size: 2rem; font-weight: 800; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; }
+  .panel-stack { display: flex; flex-direction: column; gap: 16px; }
+  .array-row { margin-bottom: 12px; }
+  .array-row:last-child { margin-bottom: 0; }
+  .array-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    min-width: 44px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    background: var(--surface2);
+    border: 1px solid #2b3a50;
+    color: #94a3b8;
+  }
+  .chip .idx { font-size: 0.68rem; color: #64748b; display: block; }
+  .chip.on {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: var(--rose);
+    color: #ffe4e6;
+    font-weight: 700;
+  }
+  .chip.probe {
+    box-shadow: 0 0 0 2px var(--cyan);
+  }
+  .explain-box {
+    background: var(--surface2);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    min-height: 76px;
+  }
+  .explain-box.place { border-left-color: var(--green); }
+  .explain-box.conflict { border-left-color: var(--rose); }
+  .explain-box.undo { border-left-color: var(--amber); }
+  .explain-box.sol { border-left-color: var(--cyan); }
+  .sols-wrap { display: flex; flex-wrap: wrap; gap: 12px; }
+  .mini-board {
+    display: grid;
+    grid-template-columns: repeat(4, 24px);
+    grid-template-rows: repeat(4, 24px);
+    border: 2px solid var(--green);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .mini-sq {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+  .mini-sq.l { background: #263348; }
+  .mini-sq.d { background: #141d2e; }
+  .hints {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: center;
+    margin-top: 14px;
+  }
+  kbd {
+    background: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>51. N-Queens (n = 4)</h1>
+      <div class="subtitle">Official Example 1 — row-by-row backtracking with O(1) column &amp; diagonal arrays</div>
+    </div>
+    <div class="badge">Hard &bull; Backtracking</div>
+  </header>
+
+  <div class="controls-bar">
+    <button id="btnReset">Reset</button>
+    <button id="btnPrev">&larr; Prev</button>
+    <button id="btnPlay" class="primary">Play</button>
+    <button id="btnNext">Next &rarr;</button>
+    <div class="step-pill" id="stepLabel">Step 0 / 0</div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="panel-title">4 &times; 4 Chessboard</div>
+      <div class="board" id="board"></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:rgba(16,185,129,0.5);"></i>Placed Q</span>
+        <span><i class="swatch" style="background:rgba(244,63,94,0.5);"></i>Conflict</span>
+        <span><i class="swatch" style="background:rgba(245,158,11,0.5);"></i>Backtrack / Remove</span>
+        <span><i class="swatch" style="background:rgba(244,63,94,0.22);"></i>Attacked square</span>
+      </div>
+    </div>
+
+    <div class="panel-stack">
+      <div class="card">
+        <div class="panel-title">O(1) Conflict Lookup Arrays</div>
+        <div class="array-row">
+          <div class="array-label"><span><code>col[c]</code></span><span>size n = 4</span></div>
+          <div class="chips" id="arrCol"></div>
+        </div>
+        <div class="array-row">
+          <div class="array-label"><span><code>diag1[d1]</code> (<code>\</code> diagonal)</span><span><code>d1 = row - c + 3</code></span></div>
+          <div class="chips" id="arrD1"></div>
+        </div>
+        <div class="array-row">
+          <div class="array-label"><span><code>diag2[d2]</code> (<code>/</code> diagonal)</span><span><code>d2 = row + c</code></span></div>
+          <div class="chips" id="arrD2"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-title">Step Explanation</div>
+        <div class="explain-box" id="explainBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="panel-title">Solutions Found (<span id="solCount">0</span> / 2)</div>
+        <div class="sols-wrap" id="solsWrap"><span style="color:var(--muted);font-size:0.86rem;">None yet — step forward to discover both valid 4-queen boards!</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hints">
+    Keyboard shortcuts: <kbd>&larr;</kbd> Prev &bull; <kbd>&rarr;</kbd> Next &bull; <kbd>Space</kbd> Play / Pause
+  </div>
+</div>
+
+<script>
+(function() {
+  const N = 4;
+  const states = [];
+  const col = Array(N).fill(0);
+  const d1 = Array(2 * N - 1).fill(0);
+  const d2 = Array(2 * N - 1).fill(0);
+  const board = Array.from({ length: N }, () => Array(N).fill("."));
+  const sols = [];
+
+  function snap(type, r, c, msg) {
+    states.push({
+      type, r, c, msg,
+      d1Idx: r >= 0 && c >= 0 ? r - c + N - 1 : -1,
+      d2Idx: r >= 0 && c >= 0 ? r + c : -1,
+      col: col.slice(),
+      d1: d1.slice(),
+      d2: d2.slice(),
+      board: board.map(row => row.slice()),
+      sols: sols.map(s => s.slice())
+    });
+  }
+
+  snap("init", -1, -1, "Ready on empty 4&times;4 board. We place exactly 1 queen per row from row 0 down to row 3, checking <code>col[c]</code>, <code>diag1[row-c+3]</code>, and <code>diag2[row+c]</code> in O(1).");
+
+  function solve(row) {
+    if (row === N) {
+      sols.push(board.map(r => r.join("")));
+      snap("sol", -1, -1, `<strong>Solution #${sols.length} found!</strong> All 4 rows have non-attacking queens: <code>[${sols[sols.length-1].map(s => '"' + s + '"').join(", ")}]</code>.`);
+      return;
+    }
+    for (let c = 0; c < N; c++) {
+      const id1 = row - c + N - 1;
+      const id2 = row + c;
+      const reasons = [];
+      if (col[c]) reasons.push(`col[${c}]`);
+      if (d1[id1]) reasons.push(`diag1[${id1}]`);
+      if (d2[id2]) reasons.push(`diag2[${id2}]`);
+      if (reasons.length) {
+        snap("conflict", row, c, `<strong>Conflict at (${row}, ${c}):</strong> blocked by <code>${reasons.join(", ")}</code>. Skipping immediately in O(1).`);
+        continue;
+      }
+      board[row][c] = "Q";
+      col[c] = d1[id1] = d2[id2] = 1;
+      snap("place", row, c, `<strong>Place Q at (${row}, ${c}):</strong> mark <code>col[${c}]=1</code>, <code>diag1[${id1}]=1</code>, <code>diag2[${id2}]=1</code>. Recurse to row ${row + 1}.`);
+      solve(row + 1);
+      board[row][c] = ".";
+      col[c] = d1[id1] = d2[id2] = 0;
+      snap("undo", row, c, `<strong>Backtrack from (${row}, ${c}):</strong> remove Q and reset <code>col[${c}]</code>, <code>diag1[${id1}]</code>, <code>diag2[${id2}]</code> back to <code>0</code>.`);
+    }
+  }
+  solve(0);
+
+  let idx = 0;
+  let timer = null;
+
+  const boardEl = document.getElementById("board");
+  const sqs = [];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const div = document.createElement("div");
+      div.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+      boardEl.appendChild(div);
+      sqs.push(div);
+    }
+  }
+
+  function renderChips(id, arr, probe) {
+    const el = document.getElementById(id);
+    el.innerHTML = "";
+    arr.forEach((v, i) => {
+      const d = document.createElement("div");
+      d.className = "chip" + (v ? " on" : "") + (i === probe ? " probe" : "");
+      d.innerHTML = `<span class="idx">${i}</span>${v}`;
+      el.appendChild(d);
+    });
+  }
+
+  function render() {
+    const s = states[idx];
+    document.getElementById("stepLabel").textContent = `Step ${idx} / ${states.length - 1}`;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const el = sqs[r * N + c];
+        el.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+        const isQ = s.board[r][c] === "Q";
+        const attacked = !isQ && (s.col[c] || s.d1[r - c + N - 1] || s.d2[r + c]);
+        if (attacked && s.type !== "sol") el.classList.add("attacked");
+        if (s.type === "sol" && isQ) el.classList.add("sol-flash");
+        if (r === s.r && c === s.c) {
+          if (s.type === "place") el.classList.add("try-place");
+          else if (s.type === "conflict") el.classList.add("try-conflict");
+          else if (s.type === "undo") el.classList.add("try-undo");
+        }
+        let inner = `<span class="coord">${r},${c}</span>`;
+        if (isQ) inner += `<span class="queen">&#9819;</span>`;
+        else if (r === s.r && c === s.c && s.type === "conflict") inner += `<span class="mark-x">&times;</span>`;
+        el.innerHTML = inner;
+      }
+    }
+
+    renderChips("arrCol", s.col, s.c);
+    renderChips("arrD1", s.d1, s.d1Idx);
+    renderChips("arrD2", s.d2, s.d2Idx);
+
+    const ex = document.getElementById("explainBox");
+    ex.className = "explain-box" + (s.type !== "init" ? " " + s.type : "");
+    ex.innerHTML = s.msg;
+
+    document.getElementById("solCount").textContent = s.sols.length;
+    const sw = document.getElementById("solsWrap");
+    if (s.sols.length === 0) {
+      sw.innerHTML = `<span style="color:var(--muted);font-size:0.86rem;">None yet — step forward to discover both valid 4-queen boards!</span>`;
+    } else {
+      sw.innerHTML = "";
+      s.sols.forEach((sol, si) => {
+        const wrap = document.createElement("div");
+        wrap.style.textAlign = "center";
+        const mb = document.createElement("div");
+        mb.className = "mini-board";
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const msq = document.createElement("div");
+            msq.className = "mini-sq " + ((r + c) % 2 === 0 ? "l" : "d");
+            msq.innerHTML = sol[r][c] === "Q" ? `<span style="color:#fde68a;">&#9819;</span>` : "";
+            mb.appendChild(msq);
+          }
+        }
+        const cap = document.createElement("div");
+        cap.style.cssText = "font-size:0.74rem;color:var(--muted);margin-top:4px;";
+        cap.textContent = `Solution #${si + 1}`;
+        wrap.appendChild(mb);
+        wrap.appendChild(cap);
+        sw.appendChild(wrap);
+      });
+    }
+
+    document.getElementById("btnPrev").disabled = idx === 0;
+    document.getElementById("btnNext").disabled = idx === states.length - 1;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("btnPlay").textContent = "Play";
+  }
+
+  function startPlay() {
+    if (idx >= states.length - 1) idx = 0;
+    document.getElementById("btnPlay").textContent = "Pause";
+    timer = setInterval(() => {
+      if (idx >= states.length - 1) { stopPlay(); return; }
+      idx++;
+      render();
+    }, 450);
+  }
+
+  document.getElementById("btnReset").addEventListener("click", () => { stopPlay(); idx = 0; render(); });
+  document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); if (idx > 0) idx--; render(); });
+  document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); if (idx < states.length - 1) idx++; render(); });
+  document.getElementById("btnPlay").addEventListener("click", () => { timer ? stopPlay() : startPlay(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowRight") { e.preventDefault(); stopPlay(); if (idx < states.length - 1) idx++; render(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); stopPlay(); if (idx > 0) idx--; render(); }
+    else if (e.code === "Space") { e.preventDefault(); timer ? stopPlay() : startPlay(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
