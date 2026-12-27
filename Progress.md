@@ -1,6 +1,6 @@
 # Documentation Progress
 
-Tracks documentation completion across all **199** C++ LeetCode solutions in this repository.
+Tracks documentation completion across all **206** LeetCode solutions (`204` C++, `2` Python3) in this repository.
 
 | Batch | Scope | Problems Documented | Interactive Viz | Status |
 | :--- | :--- | :---: | :---: | :--- |
@@ -21,8 +21,9 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 | B15 | Dynamic-Programming (Part 2) | 11/11 | 2/2 | Completed |
 | B16 | Dynamic-Programming (Part 3) | 11/11 | 4/4 | Completed |
 | B17 | Dynamic-Programming (Part 4) | 11/11 | 1/1 | Completed |
+| B18 | Incremental Sync (5 C++, 2 Python3) | 7/7 | 0/0 | Completed |
 
-**Overall:** `199 / 199` documented (`49` interactive visualizations, `200` Mermaid diagrams).
+**Overall:** `206 / 206` documented (`49` interactive HTML visualizations, `3` animated GIFs, `207` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -273,3 +274,13 @@ Tracks documentation completion across all **199** C++ LeetCode solutions in thi
 - [x] `2262` [Total Appeal of A String](./Dynamic-Programming/2262-total-appeal-of-a-string/README.md) — Hard
 - [x] `3500` [Minimum Cost to Divide Array Into Subarrays](./Dynamic-Programming/3500-minimum-cost-to-divide-array-into-subarrays/README.md) — Hard
 - [x] `3738` [Longest Non-Decreasing Subarray After Replacing at Most One Element](./Dynamic-Programming/3738-longest-non-decreasing-subarray-after-replacing-at-most-one-element/README.md) — Medium
+
+## B18: Incremental Sync (5 C++, 2 Python3)
+
+- [x] `1357` [Apply Discount Every n Orders](./Other/1357-apply-discount-every-n-orders/README.md) — Medium (C++)
+- [x] `2076` [Process Restricted Friend Requests](./Graphs/2076-process-restricted-friend-requests/README.md) — Hard (C++)
+- [x] `3894` [Traffic Signal Color](./Math/3894-traffic-signal-color/README.md) — Easy (C++)
+- [x] `4153` [Maximum Reachable Level](./Math/4153-maximum-reachable-level/README.md) — Easy (C++)
+- [x] `4154` [Permutation Difference Between Two Strings II](./Strings/4154-permutation-difference-between-two-strings-ii/README.md) — Medium (Python3)
+- [x] `4155` [Number of Subarrays With Bitwise AND Equal to GCD I](./Bit-Manipulation/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i/README.md) — Medium (Python3)
+- [x] `4156` [Number of Subarrays With Bitwise AND Equal to GCD II](./Bit-Manipulation/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii/README.md) — Hard (C++)

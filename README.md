@@ -1,6 +1,6 @@
-# LeetCode Solutions & DSA Learning Guide (C++)
+# LeetCode Solutions & DSA Learning Guide (C++ & Python3)
 
-A beginner-friendly Data Structures and Algorithms learning resource built around **199 accepted C++ LeetCode solutions** (`201` total solved on LeetCode, including `2` Java/Bash-only problems). Every problem folder includes a structured walkthrough, verified dry runs, Mermaid visual diagrams, the original accepted C++ solution, complexity analysis, and key takeaways — plus **49 self-contained interactive HTML visualizations** for flagship algorithms.
+A beginner-friendly Data Structures and Algorithms learning resource built around **206 accepted LeetCode solutions** (`208` total solved on LeetCode: `204` C++, `2` Python3, plus `2` Java/Bash-only problems). Every problem folder includes a structured 10-section walkthrough, verified dry runs, Mermaid visual diagrams, the original accepted solution, complexity analysis, and key takeaways — plus **49 self-contained interactive HTML visualizations** and **3 animated GIFs**.
 
 ## Links
 
@@ -15,25 +15,27 @@ A beginner-friendly Data Structures and Algorithms learning resource built aroun
 
 | Difficulty | Problems Solved |
 | :--- | :---: |
-| Easy | 45 |
-| Medium | 113 |
-| Hard | 43 |
-| **Total** | **201** |
+| Easy | 47 |
+| Medium | 116 |
+| Hard | 45 |
+| **Total** | **208** |
 
-- **Languages on Profile:** C++ (199), Java (2), Bash (1) *(1 problem solved in multiple languages)*
+- **Languages on Profile:** C++ (204), Python3 (2), Java (2), Bash (1) *(1 problem solved in multiple languages)*
 
-### Documented C++ Learning Resource
+### Documented Solutions in This Repository
 
 | Difficulty | Documented Problems |
 | :--- | :---: |
-| Easy | 44 |
-| Medium | 112 |
-| Hard | 43 |
-| **Total** | **199** |
+| Easy | 46 |
+| Medium | 115 |
+| Hard | 45 |
+| **Total** | **206** |
 
-- **Mermaid Diagrams:** 200
+- **Languages Exported:** C++ (`204`), Python3 (`2`)
+- **Mermaid Diagrams:** 207
 - **Interactive HTML Visualizations:** 49 *(zero external dependencies — download and open in any browser)*
-- **Non-C++ Only Problems on Profile:** [192. Word Frequency](https://leetcode.com/problems/word-frequency/) (Medium, Bash) and [231. Power of Two](https://leetcode.com/problems/power-of-two/) (Easy, Java)
+- **Animated GIF Visualizations:** 3
+- **Non-C++/Python3 Only Problems on Profile:** [192. Word Frequency](https://leetcode.com/problems/word-frequency/) (Medium, Bash) and [231. Power of Two](https://leetcode.com/problems/power-of-two/) (Easy, Java)
 
 ## How to Navigate This Repository
 
@@ -45,9 +47,10 @@ LeetCode-Solutions/
 ├── Progress.md                                # Batch-by-batch completion checklist
 └── <Topic>/
     └── 0001-two-sum/
-        ├── 0001-two-sum.cpp                   # Original accepted C++ submission (preserved verbatim)
+        ├── 0001-two-sum.cpp                   # Original accepted submission (preserved verbatim)
         ├── README.md                          # Complete 10-section beginner-friendly guide
-        └── visualization.html                 # Interactive stepper (selected flagship problems)
+        ├── visualization.html                 # Interactive stepper (selected flagship problems)
+        └── visual.gif                         # Animated GIF walkthrough (selected problems)
 ```
 
 Each problem `README.md` follows a consistent **10-section teaching format**:
@@ -57,8 +60,8 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 4. **D. Brute Force Approach** — straightforward baseline and why optimization matters
 5. **E. Optimized Approach** — intuition, observations, and how the submitted algorithm works
 6. **F. Step-by-Step Dry Run** — verified variable, pointer, stack, queue, or DP state tables
-7. **G. Visual Explanation** — Mermaid diagrams (plus link to `visualization.html` when available)
-8. **H. C++ Solution** — original accepted C++ code with key line-by-line explanations
+7. **G. Visual Explanation** — Mermaid diagrams (plus links to `visualization.html` / `visual.gif` when available)
+8. **H. Solution** — original accepted C++ or Python3 code with key line-by-line explanations
 9. **I. Complexity Analysis** — time and space complexity and *why* they occur
 10. **J. Key Learnings** — core concepts, common mistakes, reuse cues, and similar problems
 
@@ -69,22 +72,22 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | Topic | Easy | Medium | Hard | Documented | Interactive Viz |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | [Arrays](#arrays) | 6 | 9 | 5 | 20 | 5 |
-| [Strings](#strings) | 7 | 5 | 2 | 14 | 2 |
+| [Strings](#strings) | 7 | 6 | 2 | 15 | 2 |
 | [Binary-Search](#binary-search) | 2 | 7 | 2 | 11 | 3 |
 | [Linked-List](#linked-list) | 1 | 4 | 1 | 6 | 3 |
 | [Stack-and-Queue](#stack-and-queue) | 4 | 6 | 1 | 11 | 3 |
 | [Trees](#trees) | 9 | 6 | 1 | 16 | 5 |
-| [Graphs](#graphs) | 2 | 13 | 4 | 19 | 5 |
+| [Graphs](#graphs) | 2 | 13 | 5 | 20 | 5 |
 | [Dynamic-Programming](#dynamic-programming) | 1 | 19 | 16 | 36 | 9 |
 | [Greedy](#greedy) | 2 | 6 | 2 | 10 | 3 |
 | [Backtracking](#backtracking) | 0 | 8 | 4 | 12 | 3 |
 | [Sliding-Window](#sliding-window) | 0 | 3 | 3 | 6 | 3 |
 | [Two-Pointers](#two-pointers) | 2 | 6 | 0 | 8 | 2 |
 | [Heap-and-Priority-Queue](#heap-and-priority-queue) | 2 | 4 | 0 | 6 | 1 |
-| [Bit-Manipulation](#bit-manipulation) | 1 | 4 | 0 | 5 | 1 |
-| [Math](#math) | 5 | 9 | 2 | 16 | 0 |
-| [Other](#other) | 0 | 3 | 0 | 3 | 1 |
-| **Total** | **44** | **112** | **43** | **199** | **49** |
+| [Bit-Manipulation](#bit-manipulation) | 1 | 5 | 1 | 7 | 1 |
+| [Math](#math) | 7 | 9 | 2 | 18 | 0 |
+| [Other](#other) | 0 | 4 | 0 | 4 | 1 |
+| **Total** | **46** | **115** | **45** | **206** | **49** |
 
 ## Master Problem Index
 
@@ -131,6 +134,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 1844 | Replace All Digits with Characters | Easy | [Guide](./Strings/1844-replace-all-digits-with-characters/README.md) | Mermaid | [C++](./Strings/1844-replace-all-digits-with-characters/1844-replace-all-digits-with-characters.cpp) |
 | 1961 | Check If String Is a Prefix of Array | Easy | [Guide](./Strings/1961-check-if-string-is-a-prefix-of-array/README.md) | Mermaid | [C++](./Strings/1961-check-if-string-is-a-prefix-of-array/1961-check-if-string-is-a-prefix-of-array.cpp) |
 | 2301 | Match Substring After Replacement | Hard | [Guide](./Strings/2301-match-substring-after-replacement/README.md) | Mermaid | [C++](./Strings/2301-match-substring-after-replacement/2301-match-substring-after-replacement.cpp) |
+| 4154 | Permutation Difference Between Two Strings II | Medium | [Guide](./Strings/4154-permutation-difference-between-two-strings-ii/README.md) | Mermaid | [Python3](./Strings/4154-permutation-difference-between-two-strings-ii/4154-permutation-difference-between-two-strings-ii.py) |
 
 ### Binary-Search
 
@@ -168,7 +172,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 155 | Min Stack | Medium | [Guide](./Stack-and-Queue/0155-min-stack/README.md) | Mermaid | [C++](./Stack-and-Queue/0155-min-stack/0155-min-stack.cpp) |
 | 496 | Next Greater Element I | Easy | [Guide](./Stack-and-Queue/0496-next-greater-element-i/README.md) | Mermaid | [C++](./Stack-and-Queue/0496-next-greater-element-i/0496-next-greater-element-i.cpp) |
 | 503 | Next Greater Element II | Medium | [Guide](./Stack-and-Queue/0503-next-greater-element-ii/README.md) | Mermaid | [C++](./Stack-and-Queue/0503-next-greater-element-ii/0503-next-greater-element-ii.cpp) |
-| 739 | Daily Temperatures | Medium | [Guide](./Stack-and-Queue/0739-daily-temperatures/README.md) | [Interactive](./Stack-and-Queue/0739-daily-temperatures/visualization.html) | [C++](./Stack-and-Queue/0739-daily-temperatures/0739-daily-temperatures.cpp) |
+| 739 | Daily Temperatures | Medium | [Guide](./Stack-and-Queue/0739-daily-temperatures/README.md) | [Interactive](./Stack-and-Queue/0739-daily-temperatures/visualization.html) · [GIF](./Stack-and-Queue/0739-daily-temperatures/visual.gif) | [C++](./Stack-and-Queue/0739-daily-temperatures/0739-daily-temperatures.cpp) |
 | 907 | Sum of Subarray Minimums | Medium | [Guide](./Stack-and-Queue/0907-sum-of-subarray-minimums/README.md) | Mermaid | [C++](./Stack-and-Queue/0907-sum-of-subarray-minimums/0907-sum-of-subarray-minimums.cpp) |
 | 1614 | Maximum Nesting Depth of the Parentheses | Easy | [Guide](./Stack-and-Queue/1614-maximum-nesting-depth-of-the-parentheses/README.md) | Mermaid | [C++](./Stack-and-Queue/1614-maximum-nesting-depth-of-the-parentheses/1614-maximum-nesting-depth-of-the-parentheses.cpp) |
 | 2104 | Sum of Subarray Ranges | Medium | [Guide](./Stack-and-Queue/2104-sum-of-subarray-ranges/README.md) | Mermaid | [C++](./Stack-and-Queue/2104-sum-of-subarray-ranges/2104-sum-of-subarray-ranges.cpp) |
@@ -212,12 +216,13 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 743 | Network Delay Time | Medium | [Guide](./Graphs/0743-network-delay-time/README.md) | [Interactive](./Graphs/0743-network-delay-time/visualization.html) | [C++](./Graphs/0743-network-delay-time/0743-network-delay-time.cpp) |
 | 787 | Cheapest Flights Within K Stops | Medium | [Guide](./Graphs/0787-cheapest-flights-within-k-stops/README.md) | Mermaid | [C++](./Graphs/0787-cheapest-flights-within-k-stops/0787-cheapest-flights-within-k-stops.cpp) |
 | 802 | Find Eventual Safe States | Medium | [Guide](./Graphs/0802-find-eventual-safe-states/README.md) | Mermaid | [C++](./Graphs/0802-find-eventual-safe-states/0802-find-eventual-safe-states.cpp) |
-| 994 | Rotting Oranges | Medium | [Guide](./Graphs/0994-rotting-oranges/README.md) | [Interactive](./Graphs/0994-rotting-oranges/visualization.html) | [C++](./Graphs/0994-rotting-oranges/0994-rotting-oranges.cpp) |
+| 994 | Rotting Oranges | Medium | [Guide](./Graphs/0994-rotting-oranges/README.md) | [Interactive](./Graphs/0994-rotting-oranges/visualization.html) · [GIF](./Graphs/0994-rotting-oranges/visual.gif) | [C++](./Graphs/0994-rotting-oranges/0994-rotting-oranges.cpp) |
 | 1202 | Smallest String With Swaps | Medium | [Guide](./Graphs/1202-smallest-string-with-swaps/README.md) | Mermaid | [C++](./Graphs/1202-smallest-string-with-swaps/1202-smallest-string-with-swaps.cpp) |
 | 1203 | Sort Items by Groups Respecting Dependencies | Hard | [Guide](./Graphs/1203-sort-items-by-groups-respecting-dependencies/README.md) | Mermaid | [C++](./Graphs/1203-sort-items-by-groups-respecting-dependencies/1203-sort-items-by-groups-respecting-dependencies.cpp) |
 | 1584 | Min Cost to Connect All Points | Medium | [Guide](./Graphs/1584-min-cost-to-connect-all-points/README.md) | Mermaid | [C++](./Graphs/1584-min-cost-to-connect-all-points/1584-min-cost-to-connect-all-points.cpp) |
 | 1631 | Path With Minimum Effort | Medium | [Guide](./Graphs/1631-path-with-minimum-effort/README.md) | Mermaid | [C++](./Graphs/1631-path-with-minimum-effort/1631-path-with-minimum-effort.cpp) |
 | 1971 | Find if Path Exists in Graph | Easy | [Guide](./Graphs/1971-find-if-path-exists-in-graph/README.md) | Mermaid | [C++](./Graphs/1971-find-if-path-exists-in-graph/1971-find-if-path-exists-in-graph.cpp) |
+| 2076 | Process Restricted Friend Requests | Hard | [Guide](./Graphs/2076-process-restricted-friend-requests/README.md) | Mermaid | [C++](./Graphs/2076-process-restricted-friend-requests/2076-process-restricted-friend-requests.cpp) |
 | 2097 | Valid Arrangement of Pairs | Hard | [Guide](./Graphs/2097-valid-arrangement-of-pairs/README.md) | Mermaid | [C++](./Graphs/2097-valid-arrangement-of-pairs/2097-valid-arrangement-of-pairs.cpp) |
 
 ### Dynamic-Programming
@@ -240,7 +245,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 174 | Dungeon Game | Hard | [Guide](./Dynamic-Programming/0174-dungeon-game/README.md) | Mermaid | [C++](./Dynamic-Programming/0174-dungeon-game/0174-dungeon-game.cpp) |
 | 198 | House Robber | Medium | [Guide](./Dynamic-Programming/0198-house-robber/README.md) | [Interactive](./Dynamic-Programming/0198-house-robber/visualization.html) | [C++](./Dynamic-Programming/0198-house-robber/0198-house-robber.cpp) |
 | 213 | House Robber II | Medium | [Guide](./Dynamic-Programming/0213-house-robber-ii/README.md) | Mermaid | [C++](./Dynamic-Programming/0213-house-robber-ii/0213-house-robber-ii.cpp) |
-| 300 | Longest Increasing Subsequence | Medium | [Guide](./Dynamic-Programming/0300-longest-increasing-subsequence/README.md) | [Interactive](./Dynamic-Programming/0300-longest-increasing-subsequence/visualization.html) | [C++](./Dynamic-Programming/0300-longest-increasing-subsequence/0300-longest-increasing-subsequence.cpp) |
+| 300 | Longest Increasing Subsequence | Medium | [Guide](./Dynamic-Programming/0300-longest-increasing-subsequence/README.md) | [Interactive](./Dynamic-Programming/0300-longest-increasing-subsequence/visualization.html) · [GIF](./Dynamic-Programming/0300-longest-increasing-subsequence/visual.gif) | [C++](./Dynamic-Programming/0300-longest-increasing-subsequence/0300-longest-increasing-subsequence.cpp) |
 | 312 | Burst Balloons | Hard | [Guide](./Dynamic-Programming/0312-burst-balloons/README.md) | Mermaid | [C++](./Dynamic-Programming/0312-burst-balloons/0312-burst-balloons.cpp) |
 | 322 | Coin Change | Medium | [Guide](./Dynamic-Programming/0322-coin-change/README.md) | [Interactive](./Dynamic-Programming/0322-coin-change/visualization.html) | [C++](./Dynamic-Programming/0322-coin-change/0322-coin-change.cpp) |
 | 329 | Longest Increasing Path in a Matrix | Hard | [Guide](./Dynamic-Programming/0329-longest-increasing-path-in-a-matrix/README.md) | Mermaid | [C++](./Dynamic-Programming/0329-longest-increasing-path-in-a-matrix/0329-longest-increasing-path-in-a-matrix.cpp) |
@@ -337,6 +342,8 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 137 | Single Number II | Medium | [Guide](./Bit-Manipulation/0137-single-number-ii/README.md) | [Interactive](./Bit-Manipulation/0137-single-number-ii/visualization.html) | [C++](./Bit-Manipulation/0137-single-number-ii/0137-single-number-ii.cpp) |
 | 371 | Sum of Two Integers | Medium | [Guide](./Bit-Manipulation/0371-sum-of-two-integers/README.md) | Mermaid | [C++](./Bit-Manipulation/0371-sum-of-two-integers/0371-sum-of-two-integers.cpp) |
 | 672 | Bulb Switcher II | Medium | [Guide](./Bit-Manipulation/0672-bulb-switcher-ii/README.md) | Mermaid | [C++](./Bit-Manipulation/0672-bulb-switcher-ii/0672-bulb-switcher-ii.cpp) |
+| 4155 | Number of Subarrays With Bitwise AND Equal to GCD I | Medium | [Guide](./Bit-Manipulation/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i/README.md) | Mermaid | [Python3](./Bit-Manipulation/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i.py) |
+| 4156 | Number of Subarrays With Bitwise AND Equal to GCD II | Hard | [Guide](./Bit-Manipulation/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii/README.md) | Mermaid | [C++](./Bit-Manipulation/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii.cpp) |
 
 ### Math
 
@@ -358,6 +365,8 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 3227 | Vowels Game in a String | Medium | [Guide](./Math/3227-vowels-game-in-a-string/README.md) | Mermaid | [C++](./Math/3227-vowels-game-in-a-string/3227-vowels-game-in-a-string.cpp) |
 | 3432 | Count Partitions with Even Sum Difference | Easy | [Guide](./Math/3432-count-partitions-with-even-sum-difference/README.md) | Mermaid | [C++](./Math/3432-count-partitions-with-even-sum-difference/3432-count-partitions-with-even-sum-difference.cpp) |
 | 3622 | Check Divisibility by Digit Sum and Product | Easy | [Guide](./Math/3622-check-divisibility-by-digit-sum-and-product/README.md) | Mermaid | [C++](./Math/3622-check-divisibility-by-digit-sum-and-product/3622-check-divisibility-by-digit-sum-and-product.cpp) |
+| 3894 | Traffic Signal Color | Easy | [Guide](./Math/3894-traffic-signal-color/README.md) | Mermaid | [C++](./Math/3894-traffic-signal-color/3894-traffic-signal-color.cpp) |
+| 4153 | Maximum Reachable Level | Easy | [Guide](./Math/4153-maximum-reachable-level/README.md) | Mermaid | [C++](./Math/4153-maximum-reachable-level/4153-maximum-reachable-level.cpp) |
 
 ### Other
 
@@ -366,18 +375,19 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 208 | Implement Trie (Prefix Tree) | Medium | [Guide](./Other/0208-implement-trie-prefix-tree/README.md) | [Interactive](./Other/0208-implement-trie-prefix-tree/visualization.html) | [C++](./Other/0208-implement-trie-prefix-tree/0208-implement-trie-prefix-tree.cpp) |
 | 211 | Design Add and Search Words Data Structure | Medium | [Guide](./Other/0211-design-add-and-search-words-data-structure/README.md) | Mermaid | [C++](./Other/0211-design-add-and-search-words-data-structure/0211-design-add-and-search-words-data-structure.cpp) |
 | 648 | Replace Words | Medium | [Guide](./Other/0648-replace-words/README.md) | Mermaid | [C++](./Other/0648-replace-words/0648-replace-words.cpp) |
+| 1357 | Apply Discount Every n Orders | Medium | [Guide](./Other/1357-apply-discount-every-n-orders/README.md) | Mermaid | [C++](./Other/1357-apply-discount-every-n-orders/1357-apply-discount-every-n-orders.cpp) |
 ## Learning Resources
 
 - **Practice Platform:** [LeetCode](https://leetcode.com/)
 - **Visual Algorithm Reference:** [VisuAlgo](https://visualgo.net/)
 - **C++ Reference:** [cppreference.com](https://en.cppreference.com/)
 - **DSA Patterns & Notes:** [CP-Algorithms](https://cp-algorithms.com/) and [NeetCode Roadmap](https://neetcode.io/roadmap)
-- **Progress Tracking:** See [Progress.md](./Progress.md) for the complete 17-batch checklist.
+- **Progress Tracking:** See [Progress.md](./Progress.md) for the complete batch checklist.
 
 ## Suggested Study Order for Beginners
 
 1. **Foundations:** [Arrays](#arrays), [Strings](#strings), [Two-Pointers](#two-pointers), and [Sliding-Window](#sliding-window)
 2. **Core Linear Structures:** [Binary-Search](#binary-search), [Linked-List](#linked-list), and [Stack-and-Queue](#stack-and-queue)
-3. **Trees & Heaps:** [Trees](#trees), [Heap-and-Priority-Queue](#heap-and-priority-queue), and [Other](#other) (Tries)
+3. **Trees & Heaps:** [Trees](#trees), [Heap-and-Priority-Queue](#heap-and-priority-queue), and [Other](#other) (Tries & Design)
 4. **Search & Decisions:** [Backtracking](#backtracking) and [Greedy](#greedy)
 5. **Advanced Patterns:** [Graphs](#graphs), [Dynamic-Programming](#dynamic-programming), [Bit-Manipulation](#bit-manipulation), and [Math](#math)
