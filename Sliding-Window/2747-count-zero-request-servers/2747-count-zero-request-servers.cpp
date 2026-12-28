@@ -1,0 +1,60 @@
+/*
+ * Problem: 2747. Count Zero Request Servers
+ * Difficulty: Medium
+ * Primary Topic: Sliding Window
+ * Language: C++
+ * Approach: Sort logs and queries offline, slide [t - x, t] window counting active distinct servers
+ * Time Complexity: O(L log L + q log q)
+ * Space Complexity: O(n + q)
+ * Link: https://leetcode.com/problems/count-zero-request-servers/
+ */
+
+class Solution {
+public:
+    vector<int> countServers(int n, vector<vector<int>>& logs, int x, vector<int>& queries) {
+        sort(logs.begin(), logs.end(), [](auto& a, auto& b) {
+            return a[1] < b[1];
+        });
+
+        int m = queries.size();
+        vector<pair<int, int>> q;
+
+        for (int i = 0; i < m; i++) {
+            q.push_back({queries[i], i});
+        }
+
+        sort(q.begin(), q.end());
+
+        vector<int> freq(n + 1, 0);
+        vector<int> ans(m);
+
+        int left = 0, right = 0, active = 0;
+
+        for (auto [time, index] : q) {
+            int start = time - x;
+
+            while (right < logs.size() && logs[right][1] <= time) {
+                int id = logs[right][0];
+
+                if (freq[id] == 0) active++;
+
+                freq[id]++;
+                right++;
+            }
+
+            while (left < right && logs[left][1] < start) {
+                int id = logs[left][0];
+
+                freq[id]--;
+
+                if (freq[id] == 0) active--;
+
+                left++;
+            }
+
+            ans[index] = n - active;
+        }
+
+        return ans;
+    }
+};

@@ -1,6 +1,6 @@
 # Documentation Progress
 
-Tracks documentation completion across all **206** LeetCode solutions (`204` C++, `2` Python3) in this repository.
+Tracks documentation completion across all **222** LeetCode solutions (`217` C++, `3` Rust, `2` Python3) in this repository.
 
 | Batch | Scope | Problems Documented | Interactive Viz | Status |
 | :--- | :--- | :---: | :---: | :--- |
@@ -22,8 +22,9 @@ Tracks documentation completion across all **206** LeetCode solutions (`204` C++
 | B16 | Dynamic-Programming (Part 3) | 11/11 | 4/4 | Completed |
 | B17 | Dynamic-Programming (Part 4) | 11/11 | 1/1 | Completed |
 | B18 | Incremental Sync (5 C++, 2 Python3) | 7/7 | 0/0 | Completed |
+| B19 | Incremental Sync (13 C++, 3 Rust) | 16/16 | 0/0 | Completed |
 
-**Overall:** `206 / 206` documented (`49` interactive HTML visualizations, `3` animated GIFs, `207` Mermaid diagrams).
+**Overall:** `222 / 222` documented (`49` interactive HTML visualizations, `11` animated GIFs, `223` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -284,3 +285,22 @@ Tracks documentation completion across all **206** LeetCode solutions (`204` C++
 - [x] `4154` [Permutation Difference Between Two Strings II](./Strings/4154-permutation-difference-between-two-strings-ii/README.md) — Medium (Python3)
 - [x] `4155` [Number of Subarrays With Bitwise AND Equal to GCD I](./Bit-Manipulation/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i/README.md) — Medium (Python3)
 - [x] `4156` [Number of Subarrays With Bitwise AND Equal to GCD II](./Bit-Manipulation/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii/README.md) — Hard (C++)
+
+## B19: Incremental Sync (13 C++, 3 Rust)
+
+- [x] `0009` [Palindrome Number](./Math/0009-palindrome-number/README.md) — Easy (Rust)
+- [x] `1096` [Brace Expansion II](./Backtracking/1096-brace-expansion-ii/README.md) — Hard (C++)
+- [x] `1267` [Count Servers that Communicate](./Arrays/1267-count-servers-that-communicate/README.md) — Medium (C++)
+- [x] `1606` [Find Servers That Handled Most Number of Requests](./Heap-and-Priority-Queue/1606-find-servers-that-handled-most-number-of-requests/README.md) — Hard (C++)
+- [x] `1882` [Process Tasks Using Servers](./Heap-and-Priority-Queue/1882-process-tasks-using-servers/README.md) — Medium (C++)
+- [x] `2747` [Count Zero Request Servers](./Sliding-Window/2747-count-zero-request-servers/README.md) — Medium (C++)
+- [x] `3310` [Remove Methods From Project](./Graphs/3310-remove-methods-from-project/README.md) — Medium (C++)
+- [x] `3345` [Smallest Divisible Digit Product I](./Math/3345-smallest-divisible-digit-product-i/README.md) — Easy (Rust)
+- [x] `3420` [Count Non-Decreasing Subarrays After K Operations](./Sliding-Window/3420-count-non-decreasing-subarrays-after-k-operations/README.md) — Hard (C++)
+- [x] `3524` [Find X Value of Array I](./Dynamic-Programming/3524-find-x-value-of-array-i/README.md) — Medium (C++)
+- [x] `3525` [Find X Value of Array II](./Arrays/3525-find-x-value-of-array-ii/README.md) — Hard (C++)
+- [x] `3665` [Twisted Mirror Path Count](./Dynamic-Programming/3665-twisted-mirror-path-count/README.md) — Medium (C++)
+- [x] `3693` [Climbing Stairs II](./Dynamic-Programming/3693-climbing-stairs-ii/README.md) — Medium (C++)
+- [x] `3731` [Find Missing Elements](./Arrays/3731-find-missing-elements/README.md) — Easy (Rust)
+- [x] `3964` [Minimum Lights to Illuminate a Road](./Arrays/3964-minimum-lights-to-illuminate-a-road/README.md) — Medium (C++)
+- [x] `3970` [Shortest Path With At Most K Consecutive Identical Characters](./Graphs/3970-shortest-path-with-at-most-k-consecutive-identical-characters/README.md) — Medium (C++)
