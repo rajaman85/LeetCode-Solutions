@@ -1,6 +1,6 @@
 # Documentation Progress
 
-Tracks documentation completion across all **222** LeetCode solutions (`217` C++, `3` Rust, `2` Python3) in this repository.
+Tracks documentation completion across all **240** LeetCode solutions (`232` C++, `5` Rust, `3` Python3) in this repository.
 
 | Batch | Scope | Problems Documented | Interactive Viz | Status |
 | :--- | :--- | :---: | :---: | :--- |
@@ -23,8 +23,9 @@ Tracks documentation completion across all **222** LeetCode solutions (`217` C++
 | B17 | Dynamic-Programming (Part 4) | 11/11 | 1/1 | Completed |
 | B18 | Incremental Sync (5 C++, 2 Python3) | 7/7 | 0/0 | Completed |
 | B19 | Incremental Sync (13 C++, 3 Rust) | 16/16 | 0/0 | Completed |
+| B20 | Incremental Sync (15 C++, 2 Rust, 1 Python3) | 18/18 | 0/0 | Completed |
 
-**Overall:** `222 / 222` documented (`49` interactive HTML visualizations, `11` animated GIFs, `223` Mermaid diagrams).
+**Overall:** `240 / 240` documented (`49` interactive HTML visualizations, `13` animated GIFs, `241` Mermaid diagrams).
 
 ## B01: Arrays (Part 1)
 
@@ -304,3 +305,24 @@ Tracks documentation completion across all **222** LeetCode solutions (`217` C++
 - [x] `3731` [Find Missing Elements](./Arrays/3731-find-missing-elements/README.md) — Easy (Rust)
 - [x] `3964` [Minimum Lights to Illuminate a Road](./Arrays/3964-minimum-lights-to-illuminate-a-road/README.md) — Medium (C++)
 - [x] `3970` [Shortest Path With At Most K Consecutive Identical Characters](./Graphs/3970-shortest-path-with-at-most-k-consecutive-identical-characters/README.md) — Medium (C++)
+
+## B20: Incremental Sync (15 C++, 2 Rust, 1 Python3)
+
+- [x] `0289` [Game of Life](./Arrays/0289-game-of-life/README.md) — Medium (C++)
+- [x] `0290` [Word Pattern](./Strings/0290-word-pattern/README.md) — Easy (Rust)
+- [x] `2029` [Stone Game IX](./Math/2029-stone-game-ix/README.md) — Medium (C++)
+- [x] `2053` [Kth Distinct String in an Array](./Arrays/2053-kth-distinct-string-in-an-array/README.md) — Easy (Python3)
+- [x] `2058` [Find the Minimum and Maximum Number of Nodes Between Critical Points](./Linked-List/2058-find-the-minimum-and-maximum-number-of-nodes-between-critical-points/README.md) — Medium (C++)
+- [x] `2091` [Removing Minimum and Maximum From Array](./Greedy/2091-removing-minimum-and-maximum-from-array/README.md) — Medium (C++)
+- [x] `2904` [Shortest and Lexicographically Smallest Beautiful String](./Sliding-Window/2904-shortest-and-lexicographically-smallest-beautiful-string/README.md) — Medium (C++)
+- [x] `2948` [Make Lexicographically Smallest Array by Swapping Elements](./Arrays/2948-make-lexicographically-smallest-array-by-swapping-elements/README.md) — Medium (C++)
+- [x] `3090` [Maximum Length Substring With Two Occurrences](./Sliding-Window/3090-maximum-length-substring-with-two-occurrences/README.md) — Easy (C++)
+- [x] `3530` [Maximum Profit from Valid Topological Order in DAG](./Dynamic-Programming/3530-maximum-profit-from-valid-topological-order-in-dag/README.md) — Hard (C++)
+- [x] `3568` [Minimum Moves to Clean the Classroom](./Graphs/3568-minimum-moves-to-clean-the-classroom/README.md) — Medium (C++)
+- [x] `3702` [Longest Subsequence With Non-Zero Bitwise XOR](./Bit-Manipulation/3702-longest-subsequence-with-non-zero-bitwise-xor/README.md) — Medium (C++)
+- [x] `3720` [Lexicographically Smallest Permutation Greater Than Target](./Strings/3720-lexicographically-smallest-permutation-greater-than-target/README.md) — Medium (C++)
+- [x] `3734` [Lexicographically Smallest Palindromic Permutation Greater Than Target](./Strings/3734-lexicographically-smallest-palindromic-permutation-greater-than-target/README.md) — Hard (C++)
+- [x] `3875` [Construct Uniform Parity Array I](./Math/3875-construct-uniform-parity-array-i/README.md) — Easy (C++)
+- [x] `3876` [Construct Uniform Parity Array II](./Math/3876-construct-uniform-parity-array-ii/README.md) — Medium (C++)
+- [x] `3903` [Smallest Stable Index I](./Arrays/3903-smallest-stable-index-i/README.md) — Easy (Rust)
+- [x] `3904` [Smallest Stable Index II](./Arrays/3904-smallest-stable-index-ii/README.md) — Medium (C++)

@@ -1,6 +1,6 @@
 # LeetCode Solutions & DSA Learning Guide (C++, Rust & Python3)
 
-A beginner-friendly Data Structures and Algorithms learning resource built around **222 accepted LeetCode solutions** (`224` total solved on LeetCode: `217` C++, `3` Rust, `2` Python3, plus `2` Java/Bash-only problems). Every problem folder includes a structured 10-section walkthrough, verified dry runs, Mermaid visual diagrams, the original accepted solution, complexity analysis, and key takeaways — plus **49 self-contained interactive HTML visualizations** and **11 animated GIFs**.
+A beginner-friendly Data Structures and Algorithms learning resource built around **240 accepted LeetCode solutions** (`242` total solved on LeetCode: `232` C++, `5` Rust, `3` Python3, plus `2` Java/Bash-only problems). Every problem folder includes a structured 10-section walkthrough, verified dry runs, Mermaid visual diagrams, the original accepted solution, complexity analysis, and key takeaways — plus **49 self-contained interactive HTML visualizations** and **13 animated GIFs**.
 
 ## Links
 
@@ -15,26 +15,26 @@ A beginner-friendly Data Structures and Algorithms learning resource built aroun
 
 | Difficulty | Problems Solved |
 | :--- | :---: |
-| Easy | 50 |
-| Medium | 125 |
-| Hard | 49 |
-| **Total** | **224** |
+| Easy | 55 |
+| Medium | 136 |
+| Hard | 51 |
+| **Total** | **242** |
 
-- **Languages on Profile:** C++ (217), Rust (3), Python3 (2), Java (2), Bash (1) *(1 problem solved in multiple languages)*
+- **Languages on Profile:** C++ (233), Rust (5), Python3 (4), Java (2), Bash (1) *(multiple languages solved on selected problems)*
 
 ### Documented Solutions in This Repository
 
 | Difficulty | Documented Problems |
 | :--- | :---: |
-| Easy | 49 |
-| Medium | 124 |
-| Hard | 49 |
-| **Total** | **222** |
+| Easy | 54 |
+| Medium | 135 |
+| Hard | 51 |
+| **Total** | **240** |
 
-- **Languages Exported:** C++ (`217`), Rust (`3`), Python3 (`2`)
-- **Mermaid Diagrams:** 223
+- **Languages Exported:** C++ (`232`), Rust (`5`), Python3 (`3`)
+- **Mermaid Diagrams:** 241
 - **Interactive HTML Visualizations:** 49 *(zero external dependencies — download and open in any browser)*
-- **Animated GIF Visualizations:** 11
+- **Animated GIF Visualizations:** 13
 - **Non-Exported Language-Only Problems on Profile:** [192. Word Frequency](https://leetcode.com/problems/word-frequency/) (Medium, Bash) and [231. Power of Two](https://leetcode.com/problems/power-of-two/) (Easy, Java)
 
 ## How to Navigate This Repository
@@ -71,23 +71,23 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 
 | Topic | Easy | Medium | Hard | Documented | Interactive Viz |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| [Arrays](#arrays) | 7 | 11 | 6 | 24 | 5 |
-| [Strings](#strings) | 7 | 6 | 2 | 15 | 2 |
+| [Arrays](#arrays) | 9 | 14 | 6 | 29 | 5 |
+| [Strings](#strings) | 8 | 7 | 3 | 18 | 2 |
 | [Binary-Search](#binary-search) | 2 | 7 | 2 | 11 | 3 |
-| [Linked-List](#linked-list) | 1 | 4 | 1 | 6 | 3 |
+| [Linked-List](#linked-list) | 1 | 5 | 1 | 7 | 3 |
 | [Stack-and-Queue](#stack-and-queue) | 4 | 6 | 1 | 11 | 3 |
 | [Trees](#trees) | 9 | 6 | 1 | 16 | 5 |
-| [Graphs](#graphs) | 2 | 15 | 5 | 22 | 5 |
-| [Dynamic-Programming](#dynamic-programming) | 1 | 22 | 16 | 39 | 9 |
-| [Greedy](#greedy) | 2 | 6 | 2 | 10 | 3 |
+| [Graphs](#graphs) | 2 | 16 | 5 | 23 | 5 |
+| [Dynamic-Programming](#dynamic-programming) | 1 | 22 | 17 | 40 | 9 |
+| [Greedy](#greedy) | 2 | 7 | 2 | 11 | 3 |
 | [Backtracking](#backtracking) | 0 | 8 | 5 | 13 | 3 |
-| [Sliding-Window](#sliding-window) | 0 | 4 | 4 | 8 | 3 |
+| [Sliding-Window](#sliding-window) | 1 | 5 | 4 | 10 | 3 |
 | [Two-Pointers](#two-pointers) | 2 | 6 | 0 | 8 | 2 |
 | [Heap-and-Priority-Queue](#heap-and-priority-queue) | 2 | 5 | 1 | 8 | 1 |
-| [Bit-Manipulation](#bit-manipulation) | 1 | 5 | 1 | 7 | 1 |
-| [Math](#math) | 9 | 9 | 2 | 20 | 0 |
+| [Bit-Manipulation](#bit-manipulation) | 1 | 6 | 1 | 8 | 1 |
+| [Math](#math) | 10 | 11 | 2 | 23 | 0 |
 | [Other](#other) | 0 | 4 | 0 | 4 | 1 |
-| **Total** | **49** | **124** | **49** | **222** | **49** |
+| **Total** | **54** | **135** | **51** | **240** | **49** |
 
 ## Master Problem Index
 
@@ -104,6 +104,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 169 | Majority Element | Easy | [Guide](./Arrays/0169-majority-element/README.md) | [Interactive](./Arrays/0169-majority-element/visualization.html) | [C++](./Arrays/0169-majority-element/0169-majority-element.cpp) |
 | 215 | Kth Largest Element in an Array | Medium | [Guide](./Arrays/0215-kth-largest-element-in-an-array/README.md) | Mermaid | [C++](./Arrays/0215-kth-largest-element-in-an-array/0215-kth-largest-element-in-an-array.cpp) |
 | 217 | Contains Duplicate | Easy | [Guide](./Arrays/0217-contains-duplicate/README.md) | Mermaid | [C++](./Arrays/0217-contains-duplicate/0217-contains-duplicate.cpp) |
+| 289 | Game of Life | Medium | [Guide](./Arrays/0289-game-of-life/README.md) | Mermaid | [C++](./Arrays/0289-game-of-life/0289-game-of-life.cpp) |
 | 315 | Count of Smaller Numbers After Self | Hard | [Guide](./Arrays/0315-count-of-smaller-numbers-after-self/README.md) | [Interactive](./Arrays/0315-count-of-smaller-numbers-after-self/visualization.html) | [C++](./Arrays/0315-count-of-smaller-numbers-after-self/0315-count-of-smaller-numbers-after-self.cpp) |
 | 327 | Count of Range Sum | Hard | [Guide](./Arrays/0327-count-of-range-sum/README.md) | Mermaid | [C++](./Arrays/0327-count-of-range-sum/0327-count-of-range-sum.cpp) |
 | 493 | Reverse Pairs | Hard | [Guide](./Arrays/0493-reverse-pairs/README.md) | Mermaid | [C++](./Arrays/0493-reverse-pairs/0493-reverse-pairs.cpp) |
@@ -112,12 +113,16 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 1470 | Shuffle the Array | Easy | [Guide](./Arrays/1470-shuffle-the-array/README.md) | Mermaid | [C++](./Arrays/1470-shuffle-the-array/1470-shuffle-the-array.cpp) |
 | 1929 | Concatenation of Array | Easy | [Guide](./Arrays/1929-concatenation-of-array/README.md) | Mermaid | [C++](./Arrays/1929-concatenation-of-array/1929-concatenation-of-array.cpp) |
 | 1992 | Find All Groups of Farmland | Medium | [Guide](./Arrays/1992-find-all-groups-of-farmland/README.md) | Mermaid | [C++](./Arrays/1992-find-all-groups-of-farmland/1992-find-all-groups-of-farmland.cpp) |
+| 2053 | Kth Distinct String in an Array | Easy | [Guide](./Arrays/2053-kth-distinct-string-in-an-array/README.md) | [GIF](./Arrays/2053-kth-distinct-string-in-an-array/visual.gif) | [Python3](./Arrays/2053-kth-distinct-string-in-an-array/2053-kth-distinct-string-in-an-array.py) |
 | 2256 | Minimum Average Difference | Medium | [Guide](./Arrays/2256-minimum-average-difference/README.md) | Mermaid | [C++](./Arrays/2256-minimum-average-difference/2256-minimum-average-difference.cpp) |
 | 2295 | Replace Elements in an Array | Medium | [Guide](./Arrays/2295-replace-elements-in-an-array/README.md) | Mermaid | [C++](./Arrays/2295-replace-elements-in-an-array/2295-replace-elements-in-an-array.cpp) |
+| 2948 | Make Lexicographically Smallest Array by Swapping Elements | Medium | [Guide](./Arrays/2948-make-lexicographically-smallest-array-by-swapping-elements/README.md) | Mermaid | [C++](./Arrays/2948-make-lexicographically-smallest-array-by-swapping-elements/2948-make-lexicographically-smallest-array-by-swapping-elements.cpp) |
 | 3525 | Find X Value of Array II | Hard | [Guide](./Arrays/3525-find-x-value-of-array-ii/README.md) | Mermaid | [C++](./Arrays/3525-find-x-value-of-array-ii/3525-find-x-value-of-array-ii.cpp) |
 | 3731 | Find Missing Elements | Easy | [Guide](./Arrays/3731-find-missing-elements/README.md) | Mermaid | [Rust](./Arrays/3731-find-missing-elements/3731-find-missing-elements.rs) |
 | 3842 | Toggle Light Bulbs | Easy | [Guide](./Arrays/3842-toggle-light-bulbs/README.md) | Mermaid | [C++](./Arrays/3842-toggle-light-bulbs/3842-toggle-light-bulbs.cpp) |
 | 3872 | Longest Arithmetic Sequence After Changing At Most One Element | Medium | [Guide](./Arrays/3872-longest-arithmetic-sequence-after-changing-at-most-one-element/README.md) | Mermaid | [C++](./Arrays/3872-longest-arithmetic-sequence-after-changing-at-most-one-element/3872-longest-arithmetic-sequence-after-changing-at-most-one-element.cpp) |
+| 3903 | Smallest Stable Index I | Easy | [Guide](./Arrays/3903-smallest-stable-index-i/README.md) | Mermaid | [Rust](./Arrays/3903-smallest-stable-index-i/3903-smallest-stable-index-i.rs) |
+| 3904 | Smallest Stable Index II | Medium | [Guide](./Arrays/3904-smallest-stable-index-ii/README.md) | Mermaid | [C++](./Arrays/3904-smallest-stable-index-ii/3904-smallest-stable-index-ii.cpp) |
 | 3964 | Minimum Lights to Illuminate a Road | Medium | [Guide](./Arrays/3964-minimum-lights-to-illuminate-a-road/README.md) | [GIF](./Arrays/3964-minimum-lights-to-illuminate-a-road/visual.gif) | [C++](./Arrays/3964-minimum-lights-to-illuminate-a-road/3964-minimum-lights-to-illuminate-a-road.cpp) |
 
 ### Strings
@@ -133,11 +138,14 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 49 | Group Anagrams | Medium | [Guide](./Strings/0049-group-anagrams/README.md) | Mermaid | [C++](./Strings/0049-group-anagrams/0049-group-anagrams.cpp) |
 | 214 | Shortest Palindrome | Hard | [Guide](./Strings/0214-shortest-palindrome/README.md) | [Interactive](./Strings/0214-shortest-palindrome/visualization.html) | [C++](./Strings/0214-shortest-palindrome/0214-shortest-palindrome.cpp) |
 | 242 | Valid Anagram | Easy | [Guide](./Strings/0242-valid-anagram/README.md) | Mermaid | [C++](./Strings/0242-valid-anagram/0242-valid-anagram.cpp) |
+| 290 | Word Pattern | Easy | [Guide](./Strings/0290-word-pattern/README.md) | Mermaid | [Rust](./Strings/0290-word-pattern/0290-word-pattern.rs) |
 | 459 | Repeated Substring Pattern | Easy | [Guide](./Strings/0459-repeated-substring-pattern/README.md) | Mermaid | [C++](./Strings/0459-repeated-substring-pattern/0459-repeated-substring-pattern.cpp) |
 | 686 | Repeated String Match | Medium | [Guide](./Strings/0686-repeated-string-match/README.md) | Mermaid | [C++](./Strings/0686-repeated-string-match/0686-repeated-string-match.cpp) |
 | 1844 | Replace All Digits with Characters | Easy | [Guide](./Strings/1844-replace-all-digits-with-characters/README.md) | Mermaid | [C++](./Strings/1844-replace-all-digits-with-characters/1844-replace-all-digits-with-characters.cpp) |
 | 1961 | Check If String Is a Prefix of Array | Easy | [Guide](./Strings/1961-check-if-string-is-a-prefix-of-array/README.md) | Mermaid | [C++](./Strings/1961-check-if-string-is-a-prefix-of-array/1961-check-if-string-is-a-prefix-of-array.cpp) |
 | 2301 | Match Substring After Replacement | Hard | [Guide](./Strings/2301-match-substring-after-replacement/README.md) | Mermaid | [C++](./Strings/2301-match-substring-after-replacement/2301-match-substring-after-replacement.cpp) |
+| 3720 | Lexicographically Smallest Permutation Greater Than Target | Medium | [Guide](./Strings/3720-lexicographically-smallest-permutation-greater-than-target/README.md) | Mermaid | [C++](./Strings/3720-lexicographically-smallest-permutation-greater-than-target/3720-lexicographically-smallest-permutation-greater-than-target.cpp) |
+| 3734 | Lexicographically Smallest Palindromic Permutation Greater Than Target | Hard | [Guide](./Strings/3734-lexicographically-smallest-palindromic-permutation-greater-than-target/README.md) | Mermaid | [C++](./Strings/3734-lexicographically-smallest-palindromic-permutation-greater-than-target/3734-lexicographically-smallest-palindromic-permutation-greater-than-target.cpp) |
 | 4154 | Permutation Difference Between Two Strings II | Medium | [Guide](./Strings/4154-permutation-difference-between-two-strings-ii/README.md) | Mermaid | [Python3](./Strings/4154-permutation-difference-between-two-strings-ii/4154-permutation-difference-between-two-strings-ii.py) |
 
 ### Binary-Search
@@ -166,6 +174,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 141 | Linked List Cycle | Easy | [Guide](./Linked-List/0141-linked-list-cycle/README.md) | [Interactive](./Linked-List/0141-linked-list-cycle/visualization.html) | [C++](./Linked-List/0141-linked-list-cycle/0141-linked-list-cycle.cpp) |
 | 148 | Sort List | Medium | [Guide](./Linked-List/0148-sort-list/README.md) | Mermaid | [C++](./Linked-List/0148-sort-list/0148-sort-list.cpp) |
 | 328 | Odd Even Linked List | Medium | [Guide](./Linked-List/0328-odd-even-linked-list/README.md) | Mermaid | [C++](./Linked-List/0328-odd-even-linked-list/0328-odd-even-linked-list.cpp) |
+| 2058 | Find the Minimum and Maximum Number of Nodes Between Critical Points | Medium | [Guide](./Linked-List/2058-find-the-minimum-and-maximum-number-of-nodes-between-critical-points/README.md) | Mermaid | [C++](./Linked-List/2058-find-the-minimum-and-maximum-number-of-nodes-between-critical-points/2058-find-the-minimum-and-maximum-number-of-nodes-between-critical-points.cpp) |
 
 ### Stack-and-Queue
 
@@ -229,6 +238,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 2076 | Process Restricted Friend Requests | Hard | [Guide](./Graphs/2076-process-restricted-friend-requests/README.md) | Mermaid | [C++](./Graphs/2076-process-restricted-friend-requests/2076-process-restricted-friend-requests.cpp) |
 | 2097 | Valid Arrangement of Pairs | Hard | [Guide](./Graphs/2097-valid-arrangement-of-pairs/README.md) | Mermaid | [C++](./Graphs/2097-valid-arrangement-of-pairs/2097-valid-arrangement-of-pairs.cpp) |
 | 3310 | Remove Methods From Project | Medium | [Guide](./Graphs/3310-remove-methods-from-project/README.md) | Mermaid | [C++](./Graphs/3310-remove-methods-from-project/3310-remove-methods-from-project.cpp) |
+| 3568 | Minimum Moves to Clean the Classroom | Medium | [Guide](./Graphs/3568-minimum-moves-to-clean-the-classroom/README.md) | Mermaid | [C++](./Graphs/3568-minimum-moves-to-clean-the-classroom/3568-minimum-moves-to-clean-the-classroom.cpp) |
 | 3970 | Shortest Path With At Most K Consecutive Identical Characters | Medium | [Guide](./Graphs/3970-shortest-path-with-at-most-k-consecutive-identical-characters/README.md) | Mermaid | [C++](./Graphs/3970-shortest-path-with-at-most-k-consecutive-identical-characters/3970-shortest-path-with-at-most-k-consecutive-identical-characters.cpp) |
 
 ### Dynamic-Programming
@@ -271,6 +281,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 2262 | Total Appeal of A String | Hard | [Guide](./Dynamic-Programming/2262-total-appeal-of-a-string/README.md) | Mermaid | [C++](./Dynamic-Programming/2262-total-appeal-of-a-string/2262-total-appeal-of-a-string.cpp) |
 | 3500 | Minimum Cost to Divide Array Into Subarrays | Hard | [Guide](./Dynamic-Programming/3500-minimum-cost-to-divide-array-into-subarrays/README.md) | Mermaid | [C++](./Dynamic-Programming/3500-minimum-cost-to-divide-array-into-subarrays/3500-minimum-cost-to-divide-array-into-subarrays.cpp) |
 | 3524 | Find X Value of Array I | Medium | [Guide](./Dynamic-Programming/3524-find-x-value-of-array-i/README.md) | Mermaid | [C++](./Dynamic-Programming/3524-find-x-value-of-array-i/3524-find-x-value-of-array-i.cpp) |
+| 3530 | Maximum Profit from Valid Topological Order in DAG | Hard | [Guide](./Dynamic-Programming/3530-maximum-profit-from-valid-topological-order-in-dag/README.md) | [GIF](./Dynamic-Programming/3530-maximum-profit-from-valid-topological-order-in-dag/visual.gif) | [C++](./Dynamic-Programming/3530-maximum-profit-from-valid-topological-order-in-dag/3530-maximum-profit-from-valid-topological-order-in-dag.cpp) |
 | 3665 | Twisted Mirror Path Count | Medium | [Guide](./Dynamic-Programming/3665-twisted-mirror-path-count/README.md) | Mermaid | [C++](./Dynamic-Programming/3665-twisted-mirror-path-count/3665-twisted-mirror-path-count.cpp) |
 | 3693 | Climbing Stairs II | Medium | [Guide](./Dynamic-Programming/3693-climbing-stairs-ii/README.md) | Mermaid | [C++](./Dynamic-Programming/3693-climbing-stairs-ii/3693-climbing-stairs-ii.cpp) |
 | 3738 | Longest Non-Decreasing Subarray After Replacing at Most One Element | Medium | [Guide](./Dynamic-Programming/3738-longest-non-decreasing-subarray-after-replacing-at-most-one-element/README.md) | Mermaid | [C++](./Dynamic-Programming/3738-longest-non-decreasing-subarray-after-replacing-at-most-one-element/3738-longest-non-decreasing-subarray-after-replacing-at-most-one-element.cpp) |
@@ -287,6 +298,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 452 | Minimum Number of Arrows to Burst Balloons | Medium | [Guide](./Greedy/0452-minimum-number-of-arrows-to-burst-balloons/README.md) | Mermaid | [C++](./Greedy/0452-minimum-number-of-arrows-to-burst-balloons/0452-minimum-number-of-arrows-to-burst-balloons.cpp) |
 | 561 | Array Partition | Easy | [Guide](./Greedy/0561-array-partition/README.md) | Mermaid | [C++](./Greedy/0561-array-partition/0561-array-partition.cpp) |
 | 2086 | Minimum Number of Food Buckets to Feed the Hamsters | Medium | [Guide](./Greedy/2086-minimum-number-of-food-buckets-to-feed-the-hamsters/README.md) | Mermaid | [C++](./Greedy/2086-minimum-number-of-food-buckets-to-feed-the-hamsters/2086-minimum-number-of-food-buckets-to-feed-the-hamsters.cpp) |
+| 2091 | Removing Minimum and Maximum From Array | Medium | [Guide](./Greedy/2091-removing-minimum-and-maximum-from-array/README.md) | Mermaid | [C++](./Greedy/2091-removing-minimum-and-maximum-from-array/2091-removing-minimum-and-maximum-from-array.cpp) |
 | 3545 | Minimum Deletions for At Most K Distinct Characters | Easy | [Guide](./Greedy/3545-minimum-deletions-for-at-most-k-distinct-characters/README.md) | Mermaid | [C++](./Greedy/3545-minimum-deletions-for-at-most-k-distinct-characters/3545-minimum-deletions-for-at-most-k-distinct-characters.cpp) |
 | 3732 | Maximum Product of Three Elements After One Replacement | Medium | [Guide](./Greedy/3732-maximum-product-of-three-elements-after-one-replacement/README.md) | Mermaid | [C++](./Greedy/3732-maximum-product-of-three-elements-after-one-replacement/3732-maximum-product-of-three-elements-after-one-replacement.cpp) |
 
@@ -319,6 +331,8 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 239 | Sliding Window Maximum | Hard | [Guide](./Sliding-Window/0239-sliding-window-maximum/README.md) | [Interactive](./Sliding-Window/0239-sliding-window-maximum/visualization.html) | [C++](./Sliding-Window/0239-sliding-window-maximum/0239-sliding-window-maximum.cpp) |
 | 438 | Find All Anagrams in a String | Medium | [Guide](./Sliding-Window/0438-find-all-anagrams-in-a-string/README.md) | Mermaid | [C++](./Sliding-Window/0438-find-all-anagrams-in-a-string/0438-find-all-anagrams-in-a-string.cpp) |
 | 2747 | Count Zero Request Servers | Medium | [Guide](./Sliding-Window/2747-count-zero-request-servers/README.md) | Mermaid | [C++](./Sliding-Window/2747-count-zero-request-servers/2747-count-zero-request-servers.cpp) |
+| 2904 | Shortest and Lexicographically Smallest Beautiful String | Medium | [Guide](./Sliding-Window/2904-shortest-and-lexicographically-smallest-beautiful-string/README.md) | Mermaid | [C++](./Sliding-Window/2904-shortest-and-lexicographically-smallest-beautiful-string/2904-shortest-and-lexicographically-smallest-beautiful-string.cpp) |
+| 3090 | Maximum Length Substring With Two Occurrences | Easy | [Guide](./Sliding-Window/3090-maximum-length-substring-with-two-occurrences/README.md) | Mermaid | [C++](./Sliding-Window/3090-maximum-length-substring-with-two-occurrences/3090-maximum-length-substring-with-two-occurrences.cpp) |
 | 3420 | Count Non-Decreasing Subarrays After K Operations | Hard | [Guide](./Sliding-Window/3420-count-non-decreasing-subarrays-after-k-operations/README.md) | Mermaid | [C++](./Sliding-Window/3420-count-non-decreasing-subarrays-after-k-operations/3420-count-non-decreasing-subarrays-after-k-operations.cpp) |
 
 ### Two-Pointers
@@ -356,6 +370,7 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 137 | Single Number II | Medium | [Guide](./Bit-Manipulation/0137-single-number-ii/README.md) | [Interactive](./Bit-Manipulation/0137-single-number-ii/visualization.html) | [C++](./Bit-Manipulation/0137-single-number-ii/0137-single-number-ii.cpp) |
 | 371 | Sum of Two Integers | Medium | [Guide](./Bit-Manipulation/0371-sum-of-two-integers/README.md) | Mermaid | [C++](./Bit-Manipulation/0371-sum-of-two-integers/0371-sum-of-two-integers.cpp) |
 | 672 | Bulb Switcher II | Medium | [Guide](./Bit-Manipulation/0672-bulb-switcher-ii/README.md) | Mermaid | [C++](./Bit-Manipulation/0672-bulb-switcher-ii/0672-bulb-switcher-ii.cpp) |
+| 3702 | Longest Subsequence With Non-Zero Bitwise XOR | Medium | [Guide](./Bit-Manipulation/3702-longest-subsequence-with-non-zero-bitwise-xor/README.md) | Mermaid | [C++](./Bit-Manipulation/3702-longest-subsequence-with-non-zero-bitwise-xor/3702-longest-subsequence-with-non-zero-bitwise-xor.cpp) |
 | 4155 | Number of Subarrays With Bitwise AND Equal to GCD I | Medium | [Guide](./Bit-Manipulation/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i/README.md) | Mermaid | [Python3](./Bit-Manipulation/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i/4155-number-of-subarrays-with-bitwise-and-equal-to-gcd-i.py) |
 | 4156 | Number of Subarrays With Bitwise AND Equal to GCD II | Hard | [Guide](./Bit-Manipulation/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii/README.md) | Mermaid | [C++](./Bit-Manipulation/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii/4156-number-of-subarrays-with-bitwise-and-equal-to-gcd-ii.cpp) |
 
@@ -377,10 +392,13 @@ Each problem `README.md` follows a consistent **10-section teaching format**:
 | 587 | Erect the Fence | Hard | [Guide](./Math/0587-erect-the-fence/README.md) | Mermaid | [C++](./Math/0587-erect-the-fence/0587-erect-the-fence.cpp) |
 | 877 | Stone Game | Medium | [Guide](./Math/0877-stone-game/README.md) | Mermaid | [C++](./Math/0877-stone-game/0877-stone-game.cpp) |
 | 1823 | Find the Winner of the Circular Game | Medium | [Guide](./Math/1823-find-the-winner-of-the-circular-game/README.md) | Mermaid | [C++](./Math/1823-find-the-winner-of-the-circular-game/1823-find-the-winner-of-the-circular-game.cpp) |
+| 2029 | Stone Game IX | Medium | [Guide](./Math/2029-stone-game-ix/README.md) | Mermaid | [C++](./Math/2029-stone-game-ix/2029-stone-game-ix.cpp) |
 | 3227 | Vowels Game in a String | Medium | [Guide](./Math/3227-vowels-game-in-a-string/README.md) | Mermaid | [C++](./Math/3227-vowels-game-in-a-string/3227-vowels-game-in-a-string.cpp) |
 | 3345 | Smallest Divisible Digit Product I | Easy | [Guide](./Math/3345-smallest-divisible-digit-product-i/README.md) | Mermaid | [Rust](./Math/3345-smallest-divisible-digit-product-i/3345-smallest-divisible-digit-product-i.rs) |
 | 3432 | Count Partitions with Even Sum Difference | Easy | [Guide](./Math/3432-count-partitions-with-even-sum-difference/README.md) | Mermaid | [C++](./Math/3432-count-partitions-with-even-sum-difference/3432-count-partitions-with-even-sum-difference.cpp) |
 | 3622 | Check Divisibility by Digit Sum and Product | Easy | [Guide](./Math/3622-check-divisibility-by-digit-sum-and-product/README.md) | Mermaid | [C++](./Math/3622-check-divisibility-by-digit-sum-and-product/3622-check-divisibility-by-digit-sum-and-product.cpp) |
+| 3875 | Construct Uniform Parity Array I | Easy | [Guide](./Math/3875-construct-uniform-parity-array-i/README.md) | Mermaid | [C++](./Math/3875-construct-uniform-parity-array-i/3875-construct-uniform-parity-array-i.cpp) |
+| 3876 | Construct Uniform Parity Array II | Medium | [Guide](./Math/3876-construct-uniform-parity-array-ii/README.md) | Mermaid | [C++](./Math/3876-construct-uniform-parity-array-ii/3876-construct-uniform-parity-array-ii.cpp) |
 | 3894 | Traffic Signal Color | Easy | [Guide](./Math/3894-traffic-signal-color/README.md) | [GIF](./Math/3894-traffic-signal-color/visual.gif) | [C++](./Math/3894-traffic-signal-color/3894-traffic-signal-color.cpp) |
 | 4153 | Maximum Reachable Level | Easy | [Guide](./Math/4153-maximum-reachable-level/README.md) | Mermaid | [C++](./Math/4153-maximum-reachable-level/4153-maximum-reachable-level.cpp) |
 
